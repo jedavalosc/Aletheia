@@ -15,6 +15,8 @@ Zona horaria: America/Argentina/Buenos_Aires (ART, UTC−3). Crónica escrita en
 30 medios para ingesta (19 del AMBA, 11 del interior) y dos públicos (Radio Nacional, TV Pública). No hay
 agencia estatal desde el cierre de Télam; la voz oficial es el Boletín Oficial.
 
+**Verificación del 17/12/2026** (`feeds-check` en GitHub Actions): 24 medios con fuente utilizable. Sin fuente por ahora: Página/12, Tiempo Argentino, Chequeado, Radio Mitre, La Voz del Interior, El Litoral, Misiones Online. Se pueden sumar con una URL de feed o sitemap que funcione.
+
 ## Contexto (dic. 2026)
 
 - La Libertad Avanza ganó las legislativas del 26 de octubre de 2025 con más del 40% (Chequeado, Infobae).

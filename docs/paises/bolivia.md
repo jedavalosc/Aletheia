@@ -16,6 +16,10 @@ Zona horaria: America/La_Paz (BOT, UTC−4). Crónica escrita en español y trad
 
 18 medios para ingesta y dos oficiales (ABI, Bolivia TV). Página Siete cerró en 2023.
 
+**Verificación del 17/12/2026** (`feeds-check` en GitHub Actions): 9 medios con fuente utilizable. Sin fuente por ahora: La Razón (Bolivia), Los Tiempos, Correo del Sur, El Potosí, El País (Tarija), Visión 360, Unitel, Erbol, Radio Fides, ABI (agencia estatal). Se pueden sumar con una URL de feed o sitemap que funcione.
+
+Bolivia es el país más flaco: faltan Los Tiempos, La Razón, Unitel, Visión 360 y Erbol. Con 9 medios el índice de posiciones y los puntos ciegos serán poco estables; conviene buscar sus feeds antes de la primera edición.
+
 ## Contexto (dic. 2026)
 
 - Rodrigo Paz (PDC) ganó la segunda vuelta del 19 de octubre de 2025 frente a Tuto Quiroga; vicepresidente

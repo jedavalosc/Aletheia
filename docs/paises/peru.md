@@ -18,6 +18,8 @@ Zona horaria: America/Lima (PET, UTC−5). Crónica escrita en español y traduc
 Piura y Loreto) y tres oficiales: Andina, El Peruano, TV Perú. Sin feed candidato: Willax, América Noticias,
 Latina Noticias, TV Perú.
 
+**Verificación del 17/12/2026** (`feeds-check` en GitHub Actions): 17 medios con fuente utilizable. Sin fuente por ahora: Perú21, Expreso, Ojo Público, Convoca, Los Andes, Pachamama Radio, Diario del Cusco, La Industria, Andina (agencia estatal). Se pueden sumar con una URL de feed o sitemap que funcione.
+
 ## Contexto (dic. 2026)
 
 - JNE proclamó a Keiko Fujimori el 3 de julio de 2026: 50,135% frente a 49,865% de Roberto Sánchez (El Comercio).

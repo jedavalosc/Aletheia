@@ -6,9 +6,9 @@ español e inglés. Un servicio de Render, una base Neon, un chat y un panel edi
 | País | Perfil | Configuración | Fuentes | Términos cargados | Idioma de origen |
 |---|---|---|---|---|---|
 | Brasil | `app/countries.py` (BR) | `app/seed/brasil.py` | `feeds_br.json` (verificadas) | `loaded_terms_br.json` | pt |
-| Perú | PE | `app/seed/peru.py` | `feeds_pe.json` (candidatas) | `loaded_terms_pe.json` | es |
-| Bolivia | BO | `app/seed/bolivia.py` | `feeds_bo.json` (candidatas) | `loaded_terms_bo.json` | es |
-| Argentina | AR | `app/seed/argentina.py` | `feeds_ar.json` (candidatas) | `loaded_terms_ar.json` | es |
+| Perú | PE | `app/seed/peru.py` | `feeds_pe.json` (17 medios verificados) | `loaded_terms_pe.json` | es |
+| Bolivia | BO | `app/seed/bolivia.py` | `feeds_bo.json` (9 medios verificados) | `loaded_terms_bo.json` | es |
+| Argentina | AR | `app/seed/argentina.py` | `feeds_ar.json` (24 medios verificados) | `loaded_terms_ar.json` | es |
 
 ## Activar un país nuevo
 
