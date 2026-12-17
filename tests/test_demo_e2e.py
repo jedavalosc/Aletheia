@@ -72,7 +72,8 @@ def test_site_is_trilingual_light_and_marked(demo_db):
     from app.site.build import build_site, page_weight
     with session() as s:
         site = build_site(s, demo_db["site"])
-    pages = list(site.glob("*/eventos/*.html")) + list(site.glob("*/index.html")) + list(site.glob("*/metodologia.html"))
+    br = site / "br"
+    pages = list(br.glob("*/eventos/*.html")) + list(br.glob("*/index.html")) + list(br.glob("*/metodologia.html"))
     assert len(pages) == 3 * 3 + 3 + 3
     for p in pages:
         html = p.read_text()
@@ -80,11 +81,17 @@ def test_site_is_trilingual_light_and_marked(demo_db):
         assert 'hreflang="pt-BR"' in html and 'hreflang="es"' in html and 'hreflang="en"' in html
         assert "Data de corte" in html or "Fecha de corte" in html or "Data cutoff" in html
         assert page_weight(site, p) < 300 * 1024
-    es = (site / "es" / "eventos" / "itaquara-emergencia-hidrica.html").read_text()
+    es = (br / "es" / "eventos" / "itaquara-emergencia-hidrica.html").read_text()
     assert "Traducción automática sin revisión humana" in es
-    pt = (site / "pt" / "eventos" / "porto-anil-reintegracao-predio.html").read_text()
+    pt = (br / "pt" / "eventos" / "porto-anil-reintegracao-predio.html").read_text()
     assert "<mark>invasão</mark>" in pt or "<mark>Invasores</mark>" in pt
-    assert "O que não sabemos" in (site / "pt" / "eventos" / "itaquara-emergencia-hidrica.html").read_text()
+    assert "O que não sabemos" in (br / "pt" / "eventos" / "itaquara-emergencia-hidrica.html").read_text()
+    assert 'href="/br/pt/metodologia.html"' in pt and "Aletheia News <span class=\"smallcaps\">Brasil</span>" in pt
+    # Old Brazil-only links redirect to the Brazil section, keeping #fragments.
+    old = (site / "pt" / "eventos" / "porto-anil-reintegracao-predio.html").read_text()
+    assert "/br/pt/eventos/porto-anil-reintegracao-predio.html" in old and "location.hash" in old
+    assert "/br/pt/index.html" in (site / "index.html").read_text()
+    assert (br / "index.html").exists()
 
 
 def test_chat_offline_answers_are_verified(demo_db):

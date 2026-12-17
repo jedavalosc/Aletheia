@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ ev.titulo }} · {{ t('site_name', lang) }}{% endblock %}
+{% block title %}{{ ev.titulo }} · {{ site_name }}{% endblock %}
 {% block description %}{{ ev.paras[0].sentences[0].texto }}{% endblock %}
 {% block version %}{{ t('version', lang) }} {{ ev.version }} · <a href="#historico">{{ t('version_history', lang) }}</a>{% endblock %}
 {% block event_slug %}{{ ev.slug|tojson }}{% endblock %}
@@ -14,7 +14,7 @@
   </div>
 {% endmacro %}
 {% block main %}
-<p class="ui small"><a href="/{{ lang }}/index.html">← {{ t('back', lang) }}</a></p>
+<p class="ui small"><a href="{{ root }}/{{ lang }}/index.html">← {{ t('back', lang) }}</a></p>
 <span class="sec {{ ev.seccion }}">{{ ev.seccion_label }}</span>
 {% if ev.excepcional %}<p class="ui small"><span class="badge">{{ t('exceptional', lang) }}</span> {{ ev.excepcional }}</p>{% endif %}
 <h1 class="col">{{ ev.titulo }}</h1>
@@ -109,7 +109,7 @@
 <section id="historico" aria-labelledby="hist-h">
   <h2 id="hist-h">{{ t('version_history', lang) }}</h2>
   <ul class="ui small"><li>{{ t('version_line', lang, v=ev.version, d=ed.publicada) }} — {{ t('cutoff', lang) }}: {{ ed.corte }}{% if ed.aprobada_por %} · {{ t('approved_by', lang) }}: {{ ed.aprobada_por }}{% endif %}</li></ul>
-  <p class="ui small"><a href="/{{ lang }}/contestar.html?ref={{ ev.slug }}">{{ t('dispute_long', lang) }}</a></p>
+  <p class="ui small"><a href="{{ root }}/{{ lang }}/contestar.html?ref={{ ev.slug }}">{{ t('dispute_long', lang) }}</a></p>
 </section>
 </div>
 {% endblock %}

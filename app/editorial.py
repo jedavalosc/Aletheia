@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 from .config import LANGS
+from .countries import profile
 from .rules.loaded_terms import Term
 from .rules.language import allowed_numbers
 from .rules.verifier import ClaimRef, verify_brief
@@ -53,12 +54,13 @@ def verify_brief_all_languages(s: Session, brief: m.NeutralBrief) -> dict:
     out = {}
     sents = s.scalars(select(m.BriefSentence).where(m.BriefSentence.brief_id == brief.id)
                       .order_by(m.BriefSentence.orden)).all()
+    src = profile(event.country_id).source_lang
     for lang in LANGS:
         terms = load_terms(s, event.country_id, lang)
         rows = []
         missing = []
         for st in sents:
-            if lang == "pt":
+            if lang == src:
                 rows.append({"orden": st.orden, "texto": st.texto, "claim_ids": st.claim_ids})
             else:
                 tr = translation_of(s, "brief_sentence", st.id, "texto", lang)

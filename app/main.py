@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Aletheia News Brasil", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Aletheia News", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(admin_router)
 
 
@@ -105,6 +105,7 @@ def client_key(request: Request) -> str:
 class ChatIn(BaseModel):
     pergunta: str = Field(min_length=1, max_length=800)
     idioma: str = "pt"
+    pais: str | None = Field(default=None, max_length=2)  # BR, PE, BO, AR; default: COUNTRY
     edicao: int | None = None
     evento: str | None = None
     modo_factual: bool = False
@@ -123,7 +124,8 @@ async def chat(body: ChatIn, request: Request):
 
     def work():
         with session() as s:
-            return handle(s, body.pergunta, lang, body.edicao, body.evento, body.modo_factual, body.sessao)
+            return handle(s, body.pergunta, lang, body.edicao, body.evento, body.modo_factual, body.sessao,
+                          body.pais)
 
     async def stream():
         yield _sse("status", {"estado": "verificando"})
@@ -172,6 +174,27 @@ async def dispute(body: DisputeIn, request: Request):
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}
+
+
+@app.get("/", include_in_schema=False)
+async def home(request: Request):
+    """Open the visitor's edition (D63); ?elegir shows the country chooser."""
+    from fastapi.responses import FileResponse, RedirectResponse
+    from .geo import COOKIE, available, pick_country, pick_lang
+    settings = get_settings()
+    root = settings.site_dir / "index.html"
+    vary = f"Cookie, Accept-Language, {settings.geo_header}"
+    prof = None
+    if "elegir" not in request.query_params:
+        prof = pick_country(request.cookies.get(COOKIE), request.headers.get(settings.geo_header),
+                            available(settings.site_dir, settings.site_countries))
+    if prof is None:
+        if not root.exists():
+            raise HTTPException(404)
+        return FileResponse(root, media_type="text/html", headers={"Cache-Control": "private, no-cache", "Vary": vary})
+    lang = pick_lang(request.headers.get("accept-language"), prof)
+    return RedirectResponse(f"/{prof.slug}/{lang}/index.html", status_code=302,
+                            headers={"Cache-Control": "private, no-store", "Vary": vary})
 
 
 site_dir = get_settings().site_dir

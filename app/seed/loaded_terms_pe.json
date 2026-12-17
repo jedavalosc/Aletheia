@@ -1,0 +1,306 @@
+[
+ {
+  "idioma": "es",
+  "termino": "terruco",
+  "patron": "terruc(?:o|a|os|as)|terruque(?:o|os|ar|an|aron|ó)",
+  "permitido_si": "cita",
+  "alternativa": "[X] acusó a [Y] de vínculos con Sendero Luminoso, sin pruebas citadas / según [fuente]",
+  "nota": "Estigma que asocia a opositores o manifestantes con el terrorismo. Solo como cita textual."
+ },
+ {
+  "idioma": "es",
+  "termino": "caviar",
+  "patron": "caviar(?:es)?",
+  "permitido_si": "cita",
+  "alternativa": "nombrar la organización, el grupo o el cargo",
+  "nota": "Etiqueta despectiva para sectores progresistas, ONG y funcionarios. Solo como cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "golpe",
+  "patron": "golpe(?:s)?(?: de estado)?|golpista(?:s)?|autogolpe(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describir el acto (anuncio de disolución del Congreso, vacancia) y su calificación judicial, atribuida",
+  "nota": "Solo atribuido a una decisión judicial o como cita. Usado por ambos polos para hechos distintos (1992, 2022, vacancias)."
+ },
+ {
+  "idioma": "es",
+  "termino": "dictadura",
+  "patron": "dictadura(?:s)?|dictador(?:a|es|as)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "gobierno de Alberto Fujimori (1990-2000); para el periodo posterior al 5 de abril de 1992, atribuir la calificación",
+  "nota": "La calificación del gobierno de 1992-2000 está en disputa entre los polos del eje principal: atribuir."
+ },
+ {
+  "idioma": "es",
+  "termino": "régimen",
+  "patron": "r[ée]gimen(?:es)? (?:fujimorista|autoritario|dictatorial|de facto|corrupto)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "Gobierno de [nombre]",
+  "nota": "'Régimen de X' califica; 'régimen tributario' o 'régimen laboral' no están en la lista."
+ },
+ {
+  "idioma": "es",
+  "termino": "fujimontesinismo",
+  "patron": "fujimontesinis(?:mo|ta|tas)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "seguidores de Fuerza Popular / exfuncionarios del gobierno de 1990-2000",
+  "nota": "Etiqueta de un polo."
+ },
+ {
+  "idioma": "es",
+  "termino": "comunista",
+  "patron": "comunista(?:s)?|comunismo|rojos?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar el partido o la organización",
+  "nota": "Como etiqueta de un rival político. 'Rojo' solo en ese uso: el editor descarta falsos positivos de color."
+ },
+ {
+  "idioma": "es",
+  "termino": "terrorista",
+  "patron": "terrorista(?:s)?|terrorismo|senderista(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "condenado / procesado por terrorismo según [tribunal o fiscalía]",
+  "nota": "Solo atribuido a una tipificación legal o como cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "violentistas",
+  "patron": "violentista(?:s)?|v[áa]ndal(?:o|a|os|as)|azuzador(?:es|a|as)?|revoltos(?:o|a|os|as)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "manifestantes; describir el acto (bloquearon la vía, incendiaron [lugar])",
+  "nota": "Califica a quienes protestan."
+ },
+ {
+  "idioma": "es",
+  "termino": "masacre",
+  "patron": "masacre(?:s)?|matanza(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[n] personas murieron durante las protestas de [fecha], según [Defensoría del Pueblo / fiscalía]",
+  "nota": "La calificación de las muertes en las protestas de 2022-2023 está en disputa: atribuir."
+ },
+ {
+  "idioma": "es",
+  "termino": "mafia",
+  "patron": "pacto mafioso|coalici[óo]n mafiosa|mafia(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar la investigación fiscal o el grupo y su estado procesal",
+  "nota": "Salvo nombre de una investigación fiscal, atribuir."
+ },
+ {
+  "idioma": "es",
+  "termino": "invasión",
+  "patron": "invasi[óo]n(?:es)?|invasor(?:es|a|as)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "ocupación de un terreno por [grupo] desde [fecha]; el propietario denunció usurpación ante [instancia]",
+  "nota": "Uso corriente para terrenos, pero carga juicio. 'Usurpación' solo como delito atribuido."
+ },
+ {
+  "idioma": "es",
+  "termino": "usurpación",
+  "patron": "usurpaci[óo]n(?:es)?|usurpador(?:es|a|as)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "denuncia o proceso por usurpación, atribuido",
+  "nota": "Tipo penal: atribuir a la denuncia, la fiscalía o el tribunal."
+ },
+ {
+  "idioma": "es",
+  "termino": "leyes procrimen",
+  "patron": "leyes? pro ?crimen",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar la ley (número y fecha) y quién la critica",
+  "nota": "Término de un polo para leyes aprobadas por el Congreso 2021-2026."
+ },
+ {
+  "idioma": "es",
+  "termino": "fraude",
+  "patron": "fraude(?:s)?(?: electoral(?:es)?)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[partido] pidió la nulidad de [n] actas ante el JNE; estado del recurso",
+  "nota": "Toda denuncia de fraude se atribuye; la crónica da el estado de los recursos."
+ },
+ {
+  "idioma": "es",
+  "termino": "ilegítimo",
+  "patron": "ileg[íi]tim(?:o|a|os|as|idad)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] calificó de ilegítimo a [Y]",
+  "nota": "Calificación de un polo sobre el otro: solo atribuida."
+ },
+ {
+  "idioma": "pt",
+  "termino": "terruco",
+  "patron": "terruc(?:o|a|os|as)|terruque(?:o|ar)",
+  "permitido_si": "cita",
+  "alternativa": "[X] acusou [Y] de vínculos com o Sendero Luminoso, segundo [fonte]",
+  "nota": "Equivalente de 'terruco'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "caviar",
+  "patron": "caviar(?:es|s)?",
+  "permitido_si": "cita",
+  "alternativa": "nomear a organização ou o grupo",
+  "nota": "Equivalente de 'caviar'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "golpe",
+  "patron": "golpe(?:s)?|golpista(?:s)?|autogolpe(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "descrever o ato e a qualificação judicial atribuída",
+  "nota": "Equivalente de 'golpe'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "ditadura",
+  "patron": "ditadura(?:s)?|ditador(?:a|es|as)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "governo de Alberto Fujimori (1990-2000); atribuir a qualificação",
+  "nota": "Equivalente de 'dictadura'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "regime",
+  "patron": "regime (?:fujimorista|autoritário|ditatorial|de fato)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "Governo de [nome]",
+  "nota": "Equivalente de 'régimen de X'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "terrorista",
+  "patron": "terrorista(?:s)?|terrorismo|senderista(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "condenado / processado por terrorismo segundo [tribunal]",
+  "nota": "Equivalente de 'terrorista'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "vândalos",
+  "patron": "v[âa]ndal(?:o|a|os|as)|baderneir(?:o|a|os|as)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "manifestantes; descrever o ato",
+  "nota": "Equivalente de 'violentistas'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "massacre",
+  "patron": "massacre(?:s)?|matança(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[n] pessoas morreram durante os protestos de [data], segundo [fonte]",
+  "nota": "Equivalente de 'masacre'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "fraude",
+  "patron": "fraude(?:s)?(?: eleitora(?:l|is))?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[partido] pediu a nulidade de [n] atas ao JNE",
+  "nota": "Equivalente de 'fraude'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "ilegítimo",
+  "patron": "ileg[íi]tim(?:o|a|os|as|idade)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] qualificou [Y] de ilegítimo",
+  "nota": "Equivalente de 'ilegítimo'."
+ },
+ {
+  "idioma": "pt",
+  "termino": "comunista",
+  "patron": "comunista(?:s)?|comunismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nomear o partido",
+  "nota": "Equivalente de 'comunista'."
+ },
+ {
+  "idioma": "en",
+  "termino": "terruco",
+  "patron": "terruc(?:o|a|os|as)|terruqueo",
+  "permitido_si": "cita",
+  "alternativa": "[X] accused [Y] of links to the Shining Path, according to [source]",
+  "nota": "Equivalent of 'terruco'."
+ },
+ {
+  "idioma": "en",
+  "termino": "caviar",
+  "patron": "caviar(?: left)?",
+  "permitido_si": "cita",
+  "alternativa": "name the organisation or group",
+  "nota": "Equivalent of 'caviar'."
+ },
+ {
+  "idioma": "en",
+  "termino": "coup",
+  "patron": "coup(?:s)?(?: d'[ée]tat)?|self-coup|putschist(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describe the act and the court's attributed characterisation",
+  "nota": "Equivalent of 'golpe'."
+ },
+ {
+  "idioma": "en",
+  "termino": "dictatorship",
+  "patron": "dictatorship(?:s)?|dictator(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "government of Alberto Fujimori (1990-2000); attribute the characterisation",
+  "nota": "Equivalent of 'dictadura'."
+ },
+ {
+  "idioma": "en",
+  "termino": "regime",
+  "patron": "(?:fujimorista|authoritarian|de facto) regime",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[name]'s government",
+  "nota": "Equivalent of 'régimen de X'."
+ },
+ {
+  "idioma": "en",
+  "termino": "terrorist",
+  "patron": "terrorist(?:s)?|terrorism|senderista(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "convicted of / charged with terrorism according to [court]",
+  "nota": "Equivalent of 'terrorista'."
+ },
+ {
+  "idioma": "en",
+  "termino": "rioters",
+  "patron": "rioter(?:s)?|vandal(?:s)?|agitator(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "protesters; describe the act",
+  "nota": "Equivalent of 'violentistas'."
+ },
+ {
+  "idioma": "en",
+  "termino": "massacre",
+  "patron": "massacre(?:s)?|slaughter",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[n] people died during the protests of [date], according to [source]",
+  "nota": "Equivalent of 'masacre'."
+ },
+ {
+  "idioma": "en",
+  "termino": "fraud",
+  "patron": "(?:electoral )?fraud",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[party] asked the JNE to annul [n] tally sheets",
+  "nota": "Equivalent of 'fraude'."
+ },
+ {
+  "idioma": "en",
+  "termino": "illegitimate",
+  "patron": "illegitima(?:te|cy)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] called [Y] illegitimate",
+  "nota": "Equivalent of 'ilegítimo'."
+ },
+ {
+  "idioma": "en",
+  "termino": "communist",
+  "patron": "communist(?:s)?|communism",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "name the party",
+  "nota": "Equivalent of 'comunista'."
+ }
+]

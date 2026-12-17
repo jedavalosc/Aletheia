@@ -1,5 +1,8 @@
-# Weekly pipeline (free on GitHub Actions). Runs Saturday 06:00 UTC = 03:00 BRT,
-# inside the production window (Saturday 00:00 to Monday 06:00 BRT).
+# Weekly pipeline (free on GitHub Actions). Runs Saturday 06:00 UTC = 03:00 BRT / 03:00 ART /
+# 02:00 BOT / 01:00 PET, inside every country's production window (Saturday 00:00 to Monday 06:00 local).
+# One job per country, one after another (max-parallel 1) so the Kimi budget is spent in order (D62).
+# The repository variable PIPELINE_COUNTRIES (JSON list, e.g. ["BR","PE"]) chooses which; without it only
+# Brazil runs, so a new country spends nothing on the model until the editor enables it.
 # Needs the repository secrets DATABASE_URL (same Neon string as on Render) and CHAT_API_KEY (Kimi key):
 # Settings → Secrets and variables → Actions → New repository secret.
 name: weekly-pipeline
@@ -12,8 +15,17 @@ on:
         description: "Run outside the production window"
         type: boolean
         default: false
+      paises:
+        description: 'Countries, JSON list (empty = PIPELINE_COUNTRIES or ["BR"])'
+        type: string
+        default: ""
 jobs:
   pipeline:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        pais: ${{ fromJSON(inputs.paises || vars.PIPELINE_COUNTRIES || '["BR"]') }}
     runs-on: ubuntu-latest
     # Collection, grouping, positions (up to ~25 min the first time), claims, drafting and translation.
     timeout-minutes: 120
@@ -27,7 +39,7 @@ jobs:
       - name: Migrate and run pipeline
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          COUNTRY: BR
+          COUNTRY: ${{ matrix.pais }}
           # Agents use the same model provider as the chat. The key is a repository secret.
           CHAT_PROVIDER: openai_compatible
           CHAT_BASE_URL: https://api.moonshot.ai/v1
@@ -42,4 +54,5 @@ jobs:
           VERIFIER_THINKING: disabled
         run: |
           alembic upgrade head
+          python -m app.cli seed-pais
           if [ "${{ inputs.forcar }}" = "true" ]; then python -m app.pipeline.weekly --forcar; else python -m app.pipeline.weekly; fi

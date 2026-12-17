@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 
@@ -12,9 +13,15 @@ from .db import session
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m app.cli")
+    ap.add_argument("--pais", default=None, help="País (BR, PE, BO, AR); padrão: variável COUNTRY ou BR")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("migrate", help="Aplica as migrações (alembic upgrade head)")
     sub.add_parser("seed-brasil", help="Carrega a configuração do Brasil (eixos, veículos para ingestão, termos)")
+    sp = sub.add_parser("seed-pais", help="Carrega a configuração de um ou mais países (padrão: o de --pais/COUNTRY)")
+    sp.add_argument("paises", nargs="*", help="Códigos (BR PE BO AR); 'todos' para todos os perfis")
+    cf = sub.add_parser("check-feeds", help="Testa as fontes de ingestão de um país (sem base de dados)")
+    cf.add_argument("paises", nargs="*", help="Códigos; padrão: o de --pais/COUNTRY")
+    cf.add_argument("--json", default=None, help="Grava o relatório neste arquivo")
     sd = sub.add_parser("seed-demo", help="Carrega a edição de demonstração fictícia")
     sd.add_argument("--aprovar-como", default=None,
                     help="Nome do editor que aprova explicitamente a demonstração (sem isso, fica em revisão)")
@@ -52,6 +59,8 @@ def main(argv=None):
     ev = sub.add_parser("eval-chat", help="Roda o conjunto de avaliação do chat")
     ev.add_argument("--out", default=str(ROOT / "build" / "eval"))
     a = ap.parse_args(argv)
+    if a.pais:
+        os.environ["COUNTRY"] = a.pais.upper()
 
     if a.cmd == "migrate":
         sys.exit(subprocess.call(["alembic", "-c", str(ROOT / "alembic.ini"), "upgrade", "head"], cwd=ROOT))
@@ -60,6 +69,28 @@ def main(argv=None):
         with session() as s:
             seed_brasil(s)
         print("Configuração do Brasil carregada.")
+    elif a.cmd == "seed-pais":
+        from .countries import PROFILES
+        from .seed.country import seed_country
+        codes = list(PROFILES) if a.paises == ["todos"] else [c.upper() for c in a.paises] or [get_settings().country_code]
+        for code in codes:
+            with session() as s:
+                seed_country(s, code)
+            print(f"Configuração de {code} carregada.")
+    elif a.cmd == "check-feeds":
+        from .agents.feedcheck import check_country
+        codes = [c.upper() for c in a.paises] or [get_settings().country_code]
+        report = {code: check_country(code) for code in codes}
+        if a.json:
+            with open(a.json, "w", encoding="utf-8") as f:
+                json.dump(report, f, ensure_ascii=False, indent=1)
+        bad = 0
+        for code, rows in report.items():
+            for r in rows:
+                mark = "OK " if r["ok"] else "-- "
+                bad += 0 if r["ok"] else 1
+                print(f"{mark}{code} {r['medio']}: {r['url']} · {r['detalle']}")
+        print(f"{sum(len(v) for v in report.values()) - bad} fontes utilizáveis, {bad} com problema.")
     elif a.cmd == "seed-demo":
         from sqlalchemy import select
         from . import models as m

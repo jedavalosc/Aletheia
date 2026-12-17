@@ -2,6 +2,8 @@
 # Many feeds keep only their latest 10–20 items, so collecting rarely would
 # miss articles from low-volume feeds and create false blind spots.
 # Needs the repository secret DATABASE_URL (Neon connection string).
+# One job per country (D62). The repository variable COLLECT_COUNTRIES (JSON list, e.g. ["BR","PE"])
+# chooses which; without it only Brazil is collected, so a new country starts when the editor enables it.
 name: collect
 on:
   schedule:
@@ -10,6 +12,10 @@ on:
 concurrency: { group: collect, cancel-in-progress: false }
 jobs:
   collect:
+    strategy:
+      fail-fast: false
+      matrix:
+        pais: ${{ fromJSON(vars.COLLECT_COUNTRIES || '["BR"]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -20,8 +26,8 @@ jobs:
       - name: Migrate and collect
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          COUNTRY: BR
+          COUNTRY: ${{ matrix.pais }}
         run: |
           alembic upgrade head
-          python -m app.cli seed-brasil
+          python -m app.cli seed-pais
           python -m app.cli collect --disparado-por cron

@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from . import models as m
 
 UI = {
-    "site_name": {"pt": "Aletheia News Brasil", "es": "Aletheia News Brasil", "en": "Aletheia News Brasil"},
+    "site_name": {"pt": "Aletheia News", "es": "Aletheia News", "en": "Aletheia News"},  # + country: Profile.site_name
     "tagline": {"pt": "Edição semanal. Cada oração ligada às fontes que a sustentam.",
                 "es": "Edición semanal. Cada oración enlazada a las fuentes que la respaldan.",
                 "en": "Weekly edition. Every sentence linked to the sources behind it."},
@@ -162,9 +162,9 @@ UI = {
     "chat_intro": {"pt": "Responde só com o que está publicado nesta edição, com as fontes de cada afirmação. Não navega na internet nem dá opinião.",
                    "es": "Responde solo con lo publicado en esta edición, con las fuentes de cada afirmación. No navega por internet ni opina.",
                    "en": "Answers only from what this edition published, citing sources for every claim. It does not browse the web or give opinions."},
-    "chat_privacy": {"pt": "Sem conta e sem identificador persistente. As conversas são guardadas por {d} dias só para auditoria de qualidade e depois apagadas (LGPD).",
-                     "es": "Sin cuenta ni identificador persistente. Las conversaciones se guardan {d} días solo para auditoría de calidad y luego se borran (LGPD).",
-                     "en": "No account and no persistent identifier. Conversations are kept for {d} days for quality audits only, then deleted (LGPD)."},
+    "chat_privacy": {"pt": "Sem conta e sem identificador persistente. As conversas são guardadas por {d} dias só para auditoria de qualidade e depois apagadas ({law}).",
+                     "es": "Sin cuenta ni identificador persistente. Las conversaciones se guardan {d} días solo para auditoría de calidad y luego se borran ({law}).",
+                     "en": "No account and no persistent identifier. Conversations are kept for {d} days for quality audits only, then deleted ({law})."},
     "chat_placeholder": {"pt": "Pergunte sobre a edição…", "es": "Pregunte sobre la edición…", "en": "Ask about the edition…"},
     "chat_send": {"pt": "Enviar", "es": "Enviar", "en": "Send"},
     "chat_close": {"pt": "Fechar", "es": "Cerrar", "en": "Close"},
@@ -197,6 +197,8 @@ UI = {
     "chat_rate": {"pt": "Muitas perguntas em pouco tempo. Tente de novo em alguns minutos.",
                   "es": "Demasiadas preguntas en poco tiempo. Intente de nuevo en unos minutos.",
                   "en": "Too many questions in a short time. Please try again in a few minutes."},
+    "countries": {"pt": "Países", "es": "Países", "en": "Countries"},
+    "all_countries": {"pt": "Todos os países", "es": "Todos los países", "en": "All countries"},
     "no_edition": {"pt": "Nenhuma edição publicada ainda.", "es": "Todavía no hay ediciones publicadas.",
                    "en": "No edition has been published yet."},
     "archive": {"pt": "Edições anteriores", "es": "Ediciones anteriores", "en": "Past editions"},
@@ -250,13 +252,20 @@ def fmt_date(d, lang: str) -> str:
     return f"{d.day} de {mo} de {d.year}"
 
 
-def fmt_datetime_brt(dt, lang: str) -> str:
-    from zoneinfo import ZoneInfo
-    local = dt.astimezone(ZoneInfo("America/Sao_Paulo"))
+def fmt_datetime_local(dt, lang: str, country_id: str = "BR") -> str:
+    """Date and time in the country's local time, with its zone label (Brazil: Brasília time)."""
+    from .countries import profile
+    p = profile(country_id)
+    local = dt.astimezone(p.zone)
     hhmm = local.strftime("%H:%M")
     if lang == "en":
-        return f"{fmt_date(local, lang)}, {hhmm} BRT"
-    return f"{fmt_date(local, lang)}, {hhmm} (horário de Brasília)" if lang == "pt" else f"{fmt_date(local, lang)}, {hhmm} (hora de Brasilia)"
+        return f"{fmt_date(local, lang)}, {hhmm} {p.tz_label['en']}"
+    return f"{fmt_date(local, lang)}, {hhmm} ({p.tz_label[lang]})"
+
+
+def fmt_datetime_brt(dt, lang: str) -> str:
+    """Brazil (kept for callers that predate the other countries)."""
+    return fmt_datetime_local(dt, lang, "BR")
 
 
 def fmt_pct(x: float | None, lang: str) -> str:

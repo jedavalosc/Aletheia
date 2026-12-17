@@ -1,4 +1,6 @@
-# Aletheia News Brasil — fase 1 (esqueleto)
+# Aletheia News — Brasil, Perú, Bolivia y Argentina
+
+Un solo sitio con una sección por país (`/br/`, `/pe/`, `/bo/`, `/ar/`). Cómo activar un país: [docs/paises/](docs/paises/README.md).
 
 Edición semanal brasileña de Aletheia News: cada oración de la crónica enlazada a las afirmaciones y fuentes que la respaldan, cobertura medida por polo, piezas visuales justificadas, capa académica separada y una conversación con IA que solo habla de la edición publicada.
 
@@ -17,6 +19,7 @@ Esta entrega es la **fase 1** del prompt: modelo de datos completo, panel editor
 | Panel editorial | `app/admin.py` | `/admin` con contraseña |
 | Pipeline semanal | `app/pipeline/weekly.py` | Ventana y etapas sobre eventos cargados; ingesta en fase 2 |
 | Edición de demostración ficticia | `app/seed/demo_content.py` | 3 eventos en el estado inventado de Itaquara |
+| Perfiles de país | `app/countries.py` | Zona horaria, idioma de origen y ejemplos de prompts por país (D62) |
 | Configuración de Brasil | `app/seed/brasil.py` | Ejes como hipótesis versionadas, medios solo para ingesta (sin posición) |
 | Pruebas, evaluación del chat (70 preguntas), auditoría de accesibilidad | `tests/`, `evals/`, `scripts/qa/` | Ver resultados abajo |
 
@@ -143,7 +146,7 @@ app/
   site/                generador estático, plantillas, CSS, JS, fuentes
   admin.py             panel editorial
   pipeline/weekly.py   pipeline semanal
-  seed/                configuración de Brasil y demostración ficticia
+  seed/                configuración por país (brasil, peru, bolivia, argentina), fuentes y demostración ficticia
 docs/                  guía de redacción y decisiones
 evals/                 set de evaluación del chat y ejecutor
 tests/                 pruebas unitarias y de punta a punta

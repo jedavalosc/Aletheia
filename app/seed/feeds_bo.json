@@ -1,0 +1,22 @@
+{
+  "_nota": "Fuentes verificadas el 17/12/2026 con el flujo feeds-check desde GitHub Actions (eju.tv respondió en la primera prueba y dio timeout en la segunda; el recolector cuenta los fallos seguidos): responden, tienen entradas de los últimos 3 días y robots.txt las permite. tipo rss = titular + resumen; tipo news_sitemap = Google News sitemap (titular + fecha, ~48 h). Sin fuente utilizable por ahora: La Razón (Bolivia), Los Tiempos, Correo del Sur, El Potosí, El País (Tarija), Visión 360, Unitel, Erbol, Radio Fides, ABI (agencia estatal).",
+  "El Deber": [{"tipo": "news_sitemap", "url": "https://eldeber.com.bo/sitemap-news.xml"}],
+  "La Razón (Bolivia)": [],
+  "Los Tiempos": [],
+  "Opinión": [{"tipo": "rss", "url": "https://www.opinion.com.bo/rss/"}],
+  "Correo del Sur": [],
+  "El Diario (Bolivia)": [{"tipo": "rss", "url": "https://www.eldiario.net/portal/feed/"}],
+  "El Potosí": [],
+  "El País (Tarija)": [],
+  "Brújula Digital": [{"tipo": "rss", "url": "https://brujuladigital.net/rss.xml"}, {"tipo": "news_sitemap", "url": "https://brujuladigital.net/sitemap-news.xml"}],
+  "Visión 360": [],
+  "eju.tv": [{"tipo": "rss", "url": "https://eju.tv/feed/"}],
+  "Urgente.bo": [{"tipo": "rss", "url": "https://urgente.bo/rss.xml"}],
+  "Unitel": [],
+  "Red Uno": [{"tipo": "news_sitemap", "url": "https://www.reduno.com.bo/sitemap-news.xml"}],
+  "ATB": [{"tipo": "rss", "url": "https://www.atb.com.bo/feed/"}],
+  "Erbol": [],
+  "Radio Fides": [],
+  "Kawsachun Coca": [{"tipo": "rss", "url": "https://www.kawsachuncoca.com/feed/"}],
+  "ABI (agencia estatal)": []
+}

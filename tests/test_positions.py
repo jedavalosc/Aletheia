@@ -35,7 +35,7 @@ def _world(s, n_events=24):
     from app.seed.brasil import seed_brasil
     seed_brasil(s)
     start, _ = week_bounds(current_monday())
-    outs = s.scalars(select(m.Outlet).where(m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))
+    outs = s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BR", m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))
                      .order_by(m.Outlet.id)).all()[:9]
     lean = {o.id: ("AA" if k < 3 else "BB" if k < 6 else "NN") for k, o in enumerate(outs)}
     for e in range(n_events):
@@ -110,7 +110,7 @@ def test_positions_end_to_end_gate_then_publish(demo_db, monkeypatch):
         # 3. Renewal: within 28 days nothing happens unless forced.
         assert "omitido" in estimate_positions(s, "BR", current_monday())
         # 4. Territorial axis comes from the head-office region.
-        terr = s.scalars(select(m.Cleavage).where(m.Cleavage.tipo == "territorial")).one()
+        terr = s.scalars(select(m.Cleavage).where(m.Cleavage.tipo == "territorial", m.Cleavage.country_id == "BR")).one()
         assert s.scalars(select(m.OutletPosition).where(m.OutletPosition.cleavage_id == terr.id)).first()
         # 5. Editor agreement.
         coders = sorted(set(s.scalars(select(m.PositionAnnotation.codificador).where(

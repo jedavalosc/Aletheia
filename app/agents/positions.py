@@ -25,6 +25,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m
+from ..countries import profile
 from ..rules.positions import ALPHA_GATE, MIN_EVENT_OUTLETS, Item, estimate, krippendorff_alpha_interval
 from .base import BudgetExceeded, agent_run
 
@@ -38,7 +39,7 @@ SECTIONS = ("politica", "justica", "economia")
 BRT = ZoneInfo("America/Sao_Paulo")
 NORTE_NORDESTE = {"N", "NE"}
 
-SYSTEM = """You code Brazilian news headlines for Aletheia News, an impartial news platform.
+SYSTEM = """You code {{ADJ}} news headlines for Aletheia News, an impartial news platform.
 Axis: {axis}. Camp A: {pole_a}. Camp B: {pole_b}.
 For EACH numbered text (headline and, when present, the outlet's summary) code how the TEXT frames the
 two camps, judging wording and emphasis, not whether the underlying fact is good or bad for a camp.
@@ -69,8 +70,9 @@ def monday_of(d: date) -> date:
 
 def sample_articles(s: Session, country_id: str, monday: date) -> list[tuple[m.Article, m.Event]]:
     """One article per outlet per event, events with most outlets first, capped per outlet."""
-    start = datetime.combine(monday - timedelta(weeks=WINDOW_WEEKS - 1), time(0, 0), BRT)
-    end = datetime.combine(monday, time(0, 0), BRT) + timedelta(days=7)
+    zone = profile(country_id).zone
+    start = datetime.combine(monday - timedelta(weeks=WINDOW_WEEKS - 1), time(0, 0), zone)
+    end = datetime.combine(monday, time(0, 0), zone) + timedelta(days=7)
     events = s.scalars(select(m.Event).where(m.Event.country_id == country_id, m.Event.es_ficticio.is_(False),
                                              m.Event.fuera_de_alcance.is_(False), m.Event.seccion.in_(SECTIONS),
                                              m.Event.semana_inicio >= start, m.Event.semana_inicio < end)).all()
@@ -115,7 +117,7 @@ def annotate(run, s: Session, axis: m.Cleavage, sample: list[tuple[m.Article, m.
     random.Random(f"{coder}-{axis.id}").shuffle(todo)  # outlets and events mixed in every batch
     poles = sorted(axis.poles, key=lambda p: p.orden)
     a_lab, b_lab = poles[0].slug, poles[1].slug
-    system = SYSTEM.format(axis=axis.nombre, pole_a=poles[0].etiqueta, pole_b=poles[1].etiqueta, a=a_lab, b=b_lab)
+    system = profile(axis.country_id).render(SYSTEM).format(axis=axis.nombre, pole_a=poles[0].etiqueta, pole_b=poles[1].etiqueta, a=a_lab, b=b_lab)
     label_value = {f"{a_lab}_forte": -2, a_lab: -1, "neutro": 0, b_lab: 1, f"{b_lab}_forte": 2, "nao_se_aplica": None}
     new = 0
     for k in range(0, len(todo), BATCH):
@@ -172,9 +174,12 @@ def territorial_positions(s: Session, country_id: str, monday: date) -> int:
     if axis is None:
         return 0
     n = 0
+    prof = profile(country_id)
     for o in s.scalars(select(m.Outlet).where(m.Outlet.country_id == country_id, m.Outlet.es_ficticio.is_(False),
                                               m.Outlet.es_fuente_oficial.is_(False))):
-        sc = 1.0 if (o.region or "") in NORTE_NORDESTE else -1.0
+        sc = prof.territorial_score(o.region)
+        if sc is None:  # region outside both poles of this country's territorial axis (docs/paises/)
+            continue
         last = s.scalars(select(m.OutletPosition).where(m.OutletPosition.outlet_id == o.id,
                                                         m.OutletPosition.cleavage_id == axis.id)
                          .order_by(m.OutletPosition.vigente_desde.desc(), m.OutletPosition.id.desc())).first()
@@ -190,7 +195,7 @@ def territorial_positions(s: Session, country_id: str, monday: date) -> int:
 
 def estimate_positions(s: Session, country_id: str = "BR", monday: date | None = None, disparado_por: str = "cli",
                        force: bool = False) -> dict:
-    monday = monday_of(monday or datetime.now(BRT).date())
+    monday = monday_of(monday or datetime.now(profile(country_id).zone).date())
     axis = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == country_id, m.Cleavage.tipo == "principal",
                                               m.Cleavage.activo.is_(True))).first()
     stats: dict = {"semana": monday.isoformat(), "eixo": axis.slug}
