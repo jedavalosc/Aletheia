@@ -19,6 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import models as m
 from .config import get_settings
+from .countries import PROFILES, profile
 from .db import session
 from .editorial import approve_brief, approve_edition, edition_gates, mark_translation_reviewed, verify_brief_all_languages
 
@@ -48,8 +49,19 @@ def check_csrf(user: str, token: str) -> None:
         raise HTTPException(403, "CSRF")
 
 
-def page(name: str, user: str, **kw) -> HTMLResponse:
-    return HTMLResponse(env.get_template(name).render(user=user, csrf=csrf_token(user), **kw))
+COUNTRY_COOKIE = "aletheia_pais"
+
+
+def current_country(request: Request) -> str:
+    """Country the editor is working on: chosen in the panel header (cookie), else COUNTRY."""
+    c = (request.cookies.get(COUNTRY_COOKIE) or "").upper()
+    return c if c in PROFILES else get_settings().country_code
+
+
+def page(name: str, user: str, pais: str | None = None, **kw) -> HTMLResponse:
+    paises = [{"id": p.id, "nombre": p.name("pt")} for p in PROFILES.values()]
+    return HTMLResponse(env.get_template(name).render(user=user, csrf=csrf_token(user), pais=pais, paises=paises,
+                                                      pais_nombre=profile(pais).name("pt") if pais else None, **kw))
 
 
 def _back(url: str, msg: str = "") -> RedirectResponse:
@@ -57,17 +69,30 @@ def _back(url: str, msg: str = "") -> RedirectResponse:
     return RedirectResponse(f"{url}?msg={quote(msg)}" if msg else url, status_code=303)
 
 
+@router.get("/pais/{code}")
+def choose_country(code: str, request: Request, user: str = Depends(editor)):
+    code = code.upper()
+    if code not in PROFILES:
+        raise HTTPException(404)
+    resp = RedirectResponse("/admin", status_code=303)
+    resp.set_cookie(COUNTRY_COOKIE, code, httponly=True, samesite="strict", secure=request.url.scheme == "https",
+                    max_age=60 * 60 * 24 * 365, path="/admin")
+    return resp
+
+
 @router.get("", response_class=HTMLResponse)
-def home(request: Request, user: str = Depends(editor)):
+def home(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
     with session() as s:
-        eds = s.scalars(select(m.Edition).order_by(m.Edition.numero.desc())).all()
+        eds = s.scalars(select(m.Edition).where(m.Edition.country_id == pais).order_by(m.Edition.numero.desc())).all()
         rows = [{"ed": e, "gates": edition_gates(s, e) if e.estado != "publicada" else []} for e in eds]
         disputes = s.scalars(select(m.Dispute).where(m.Dispute.estado == "recibida")).all()
         sugs = s.scalars(select(m.ChatSuggestion).where(m.ChatSuggestion.estado == "pendiente")).all()
-        country = s.get(m.Country, get_settings().country_code)
-        n_queue = len(s.scalars(select(m.ReviewItem.id).where(m.ReviewItem.estado == "pendiente")).all())
-        last_runs = s.scalars(select(m.AgentRun).order_by(m.AgentRun.id.desc()).limit(5)).all()
-        return page("home.html", user, rows=rows, n_disputes=len(disputes), n_sugs=len(sugs), country=country,
+        country = s.get(m.Country, pais)
+        n_queue = len(s.scalars(select(m.ReviewItem.id).where(m.ReviewItem.estado == "pendiente",
+                                                              m.ReviewItem.country_id == pais)).all())
+        last_runs = s.scalars(select(m.AgentRun).where(m.AgentRun.country_id == pais)
+                              .order_by(m.AgentRun.id.desc()).limit(5)).all()
+        return page("home.html", user, pais=pais, rows=rows, n_disputes=len(disputes), n_sugs=len(sugs), country=country,
                     n_queue=n_queue, last_runs=last_runs, msg=request.query_params.get("msg"))
 
 
@@ -238,13 +263,15 @@ def edit_sentence(sent_id: int, background: BackgroundTasks, texto: str = Form(.
 
 
 @router.get("/posicoes", response_class=HTMLResponse)
-def positions_page(request: Request, user: str = Depends(editor)):
+def positions_page(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
     from .agents.positions import POSITION_VERSION, editor_agreement, editor_sample
     from .analytics.core import positions_in_force
     with session() as s:
-        country = get_settings().country_code
+        country = pais
         axis = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == country, m.Cleavage.tipo == "principal",
                                                   m.Cleavage.activo.is_(True))).first()
+        if axis is None:
+            return _back("/admin", f"{country}: sem eixo principal ativo (rode seed-pais --pais {country}).")
         poles = sorted(axis.poles, key=lambda p: p.orden)
         from datetime import datetime, timezone
         pos = positions_in_force(s, axis.id, datetime.now(timezone.utc))
@@ -259,8 +286,9 @@ def positions_page(request: Request, user: str = Depends(editor)):
             m.PositionAnnotation.cleavage_id == axis.id, m.PositionAnnotation.codificador.like("modelo:%")))))
         agreement = editor_agreement(s, axis.id, coders) if coders else None
         sample = editor_sample(s, axis.id, user, n=20)
-        last_run = s.scalars(select(m.AgentRun).where(m.AgentRun.tipo == "posiciones").order_by(m.AgentRun.id.desc())).first()
-        return page("positions.html", user, axis=axis, poles=poles, rows=rows, agreement=agreement, sample=sample,
+        last_run = s.scalars(select(m.AgentRun).where(m.AgentRun.tipo == "posiciones", m.AgentRun.country_id == country)
+                             .order_by(m.AgentRun.id.desc())).first()
+        return page("positions.html", user, pais=pais, axis=axis, poles=poles, rows=rows, agreement=agreement, sample=sample,
                     last_run=last_run, prompt=POSITION_VERSION, msg=request.query_params.get("msg"))
 
 
@@ -293,18 +321,19 @@ async def positions_code(request: Request, user: str = Depends(editor)):
         return _back("/admin/posicoes", f"{n} textos codificados.")
 
 
-def _positions_job(user: str) -> None:
+def _positions_job(user: str, pais: str) -> None:
     from .agents.positions import estimate_positions
     with session() as s:
-        estimate_positions(s, get_settings().country_code, disparado_por=f"editor:{user}", force=True)
+        estimate_positions(s, pais, disparado_por=f"editor:{user}", force=True)
 
 
 @router.post("/posicoes/estimar")
-def positions_estimate(background: BackgroundTasks, csrf: str = Form(...), user: str = Depends(editor)):
+def positions_estimate(background: BackgroundTasks, csrf: str = Form(...), user: str = Depends(editor),
+                       pais: str = Depends(current_country)):
     check_csrf(user, csrf)
     if not get_settings().agent_api_key:
         return _back("/admin/posicoes", "Sem chave de modelo configurada.")
-    background.add_task(_positions_job, user)
+    background.add_task(_positions_job, user, pais)
     return _back("/admin/posicoes", "Estimativa iniciada (alguns minutos); ver Corridas dos agentes.")
 
 
@@ -348,15 +377,17 @@ async def approve_edition_route(ed_id: int, nome: str = Form(...), csrf: str = F
 # ---- configuration: loaded terms, axes, exclusions
 
 @router.get("/termos", response_class=HTMLResponse)
-def terms(request: Request, user: str = Depends(editor)):
+def terms(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
     with session() as s:
-        rows = s.scalars(select(m.LoadedTerm).order_by(m.LoadedTerm.idioma, m.LoadedTerm.termino)).all()
-        return page("terms.html", user, rows=rows, today=date.today(), msg=request.query_params.get("msg"))
+        rows = s.scalars(select(m.LoadedTerm).where(m.LoadedTerm.country_id == pais)
+                         .order_by(m.LoadedTerm.idioma, m.LoadedTerm.termino)).all()
+        return page("terms.html", user, pais=pais, rows=rows, today=date.today(), msg=request.query_params.get("msg"))
 
 
 @router.post("/termos")
 def add_term(idioma: str = Form(...), termino: str = Form(...), patron: str = Form(...), permitido_si: str = Form(...),
-             alternativa: str = Form(""), nota: str = Form(""), csrf: str = Form(...), user: str = Depends(editor)):
+             alternativa: str = Form(""), nota: str = Form(""), csrf: str = Form(...), user: str = Depends(editor),
+             pais: str = Depends(current_country)):
     check_csrf(user, csrf)
     import re
     try:
@@ -364,7 +395,7 @@ def add_term(idioma: str = Form(...), termino: str = Form(...), patron: str = Fo
     except re.error as e:
         return _back("/admin/termos", f"Padrão inválido: {e}")
     with session() as s:
-        s.add(m.LoadedTerm(country_id=get_settings().country_code, idioma=idioma, termino=termino.strip(),
+        s.add(m.LoadedTerm(country_id=pais, idioma=idioma, termino=termino.strip(),
                            patron=patron.strip(), permitido_si=permitido_si, alternativa=alternativa or None,
                            nota=nota, vigente_desde=date.today()))
     return _back("/admin/termos", "Termo adicionado.")
@@ -380,11 +411,11 @@ def end_term(term_id: int, csrf: str = Form(...), user: str = Depends(editor)):
 
 
 @router.get("/eixos", response_class=HTMLResponse)
-def axes(request: Request, user: str = Depends(editor)):
+def axes(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
     with session() as s:
-        rows = s.scalars(select(m.Cleavage).order_by(m.Cleavage.orden)).all()
-        excl = s.scalars(select(m.ExclusionList)).all()
-        return page("axes.html", user, rows=rows, excl=excl, msg=request.query_params.get("msg"))
+        rows = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == pais).order_by(m.Cleavage.orden)).all()
+        excl = s.scalars(select(m.ExclusionList).where(m.ExclusionList.country_id == pais)).all()
+        return page("axes.html", user, pais=pais, rows=rows, excl=excl, msg=request.query_params.get("msg"))
 
 
 @router.post("/eixos/{axis_id}")
@@ -399,11 +430,12 @@ def update_axis(axis_id: int, activo: str = Form("0"), descripcion: str = Form(.
 
 @router.post("/eixos/novo")
 def new_axis(slug: str = Form(...), nombre: str = Form(...), tipo: str = Form(...), polo_a: str = Form(...),
-             polo_b: str = Form(...), descripcion: str = Form(""), csrf: str = Form(...), user: str = Depends(editor)):
+             polo_b: str = Form(...), descripcion: str = Form(""), csrf: str = Form(...), user: str = Depends(editor),
+             pais: str = Depends(current_country)):
     check_csrf(user, csrf)
     with session() as s:
-        n = len(s.scalars(select(m.Cleavage)).all())
-        c = m.Cleavage(country_id=get_settings().country_code, slug=slug, nombre=nombre, tipo=tipo, activo=False,
+        n = len(s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == pais)).all())
+        c = m.Cleavage(country_id=pais, slug=slug, nombre=nombre, tipo=tipo, activo=False,
                        es_hipotesis=True, orden=n, descripcion=descripcion, vigente_desde=date.today())
         s.add(c)
         s.flush()
@@ -414,11 +446,11 @@ def new_axis(slug: str = Form(...), nombre: str = Form(...), tipo: str = Form(..
 
 @router.post("/exclusoes")
 def add_exclusion(elemento: str = Form(...), motivo: str = Form(...), colores: str = Form(""), csrf: str = Form(...),
-                  user: str = Depends(editor)):
+                  user: str = Depends(editor), pais: str = Depends(current_country)):
     check_csrf(user, csrf)
     cols = [c.strip() for c in colores.split(",") if c.strip()]
     with session() as s:
-        s.add(m.ExclusionList(country_id=get_settings().country_code, elemento=elemento, colores=cols, motivo=motivo,
+        s.add(m.ExclusionList(country_id=pais, elemento=elemento, colores=cols, motivo=motivo,
                               confirmado=True, vigente_desde=date.today()))
     return _back("/admin/eixos", "Exclusão adicionada.")
 
@@ -462,9 +494,10 @@ def suggestion_state(s_id: int, estado: str = Form(...), csrf: str = Form(...), 
 # ---- agentic process: exception queue, run log, candidate events, autonomy (docs/agentes.md)
 
 @router.get("/fila", response_class=HTMLResponse)
-def queue(request: Request, estado: str = "pendiente", user: str = Depends(editor)):
+def queue(request: Request, estado: str = "pendiente", user: str = Depends(editor),
+          pais: str = Depends(current_country)):
     with session() as s:
-        items = s.scalars(select(m.ReviewItem).where(m.ReviewItem.estado == estado)
+        items = s.scalars(select(m.ReviewItem).where(m.ReviewItem.estado == estado, m.ReviewItem.country_id == pais)
                           .order_by(m.ReviewItem.prioridad, m.ReviewItem.id.desc()).limit(300)).all()
         events = {int(i.target_id): s.get(m.Event, int(i.target_id)) for i in items
                   if i.target_tipo == "event" and i.target_id.isdigit()}
@@ -475,7 +508,7 @@ def queue(request: Request, estado: str = "pendiente", user: str = Depends(edito
                 if c is not None:
                     claims[int(i.target_id)] = {"c": c, "ev": s.get(m.Event, c.event_id),
                                                 "sups": [(sp, s.get(m.Outlet, sp.article.outlet_id)) for sp in c.supports]}
-        return page("queue.html", user, items=items, events=events, claims=claims, estado=estado,
+        return page("queue.html", user, pais=pais, items=items, events=events, claims=claims, estado=estado,
                     msg=request.query_params.get("msg"))
 
 
@@ -513,10 +546,11 @@ def resolve_item(item_id: int, estado: str = Form(...), nome: str = Form(...), r
 
 
 @router.get("/corridas", response_class=HTMLResponse)
-def runs(request: Request, user: str = Depends(editor)):
+def runs(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
     with session() as s:
-        rows = s.scalars(select(m.AgentRun).order_by(m.AgentRun.id.desc()).limit(60)).all()
-        return page("runs.html", user, rows=rows, msg=request.query_params.get("msg"))
+        rows = s.scalars(select(m.AgentRun).where(m.AgentRun.country_id == pais).order_by(m.AgentRun.id.desc())
+                         .limit(60)).all()
+        return page("runs.html", user, pais=pais, rows=rows, msg=request.query_params.get("msg"))
 
 
 @router.get("/corridas/{run_id}", response_class=HTMLResponse)
@@ -527,18 +561,20 @@ def run_detail(run_id: int, request: Request, user: str = Depends(editor)):
         return page("run.html", user, r=r, steps=steps, msg=request.query_params.get("msg"))
 
 
-def _week_start(semana: str | None):
+def _week_start(semana: str | None, pais: str = "BR"):
     from .agents.cluster import current_monday, week_bounds
-    wk = date.fromisoformat(semana) if semana else current_monday()
-    return wk, week_bounds(wk)[0]
+    wk = date.fromisoformat(semana) if semana else current_monday(country_id=pais)
+    return wk, week_bounds(wk, pais)[0]
 
 
 @router.get("/eventos", response_class=HTMLResponse)
-def week_events(request: Request, semana: str | None = None, user: str = Depends(editor)):
+def week_events(request: Request, semana: str | None = None, user: str = Depends(editor),
+                pais: str = Depends(current_country)):
     from datetime import timedelta
-    wk, start = _week_start(semana)
+    wk, start = _week_start(semana, pais)
     with session() as s:
-        evs = s.scalars(select(m.Event).where(m.Event.semana_inicio == start, m.Event.es_ficticio.is_(False))
+        evs = s.scalars(select(m.Event).where(m.Event.country_id == pais, m.Event.semana_inicio == start,
+                                              m.Event.es_ficticio.is_(False))
                         .order_by(m.Event.fuera_de_alcance, m.Event.impacto.desc())).all()
         rows = []
         for ev in evs:
@@ -547,7 +583,7 @@ def week_events(request: Request, semana: str | None = None, user: str = Depends
                              .where(m.ArticleEvent.event_id == ev.id).order_by(m.Article.fecha_pub)).all()
             claims = s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id).order_by(m.Claim.id)).all()
             rows.append({"ev": ev, "arts": arts, "n_outlets": len({o.id for _, o in arts}), "claims": claims})
-        return page("events.html", user, rows=rows, wk=wk, prev=(wk - timedelta(days=7)).isoformat(),
+        return page("events.html", user, pais=pais, rows=rows, wk=wk, prev=(wk - timedelta(days=7)).isoformat(),
                     next=(wk + timedelta(days=7)).isoformat(), msg=request.query_params.get("msg"))
 
 
@@ -562,10 +598,11 @@ def edit_event(ev_id: int, accion: str = Form(...), nome: str = Form(...), titul
     from .rules.loaded_terms import violations
     with session() as s:
         ev = s.get(m.Event, ev_id) or _404()
-        wk = ev.semana_inicio.astimezone(__import__("zoneinfo").ZoneInfo("America/Sao_Paulo")).date().isoformat() if ev.semana_inicio else ""
+        wk = ev.semana_inicio.astimezone(profile(ev.country_id).zone).date().isoformat() if ev.semana_inicio else ""
         if accion == "confirmar":
             if titulo.strip():
-                bad = violations(titulo, load_terms(s, ev.country_id, "pt"), "pt")
+                src = profile(ev.country_id).source_lang
+                bad = violations(titulo, load_terms(s, ev.country_id, src), src)
                 if bad:
                     return _back(f"/admin/eventos?semana={wk}", "Título com termo carregado: " + ", ".join(h.termino for h in bad))
                 ev.titulo_provisional = titulo.strip()
@@ -615,12 +652,12 @@ async def handoff_panel(fresh: bool = False, user: str = Depends(editor)):
 
 @router.post("/autonomia")
 def set_autonomy(nivel: int = Form(...), nome: str = Form(...), razon: str = Form(...), csrf: str = Form(...),
-                 user: str = Depends(editor)):
+                 user: str = Depends(editor), pais: str = Depends(current_country)):
     check_csrf(user, csrf)
     if nivel not in (0, 1, 2, 3):
         raise HTTPException(422)
     with session() as s:
-        c = s.get(m.Country, get_settings().country_code) or _404()
+        c = s.get(m.Country, pais) or _404()
         old = c.autonomy_level
         c.autonomy_level = nivel
         s.add(m.HumanReview(target_tipo="autonomia", target_id=0, revisor=nome.strip(), decision=f"{old}->{nivel}",

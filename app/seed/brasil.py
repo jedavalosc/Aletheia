@@ -9,16 +9,13 @@ government are deliberately absent from code.
 """
 from __future__ import annotations
 
-import json
 from datetime import date
-from pathlib import Path
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m
+from .country import _tr  # noqa: F401  (re-exported for app.seed.demo)
 
-HERE = Path(__file__).parent
 START = date(2026, 10, 1)
 
 AXES = [
@@ -157,61 +154,10 @@ SECTIONS = [
 ]
 
 
+PHOTO_DIRECTION = "Luz natural, território com escala humana, paridade Norte/Nordeste/Centro-Sul."
+LOADED_TERMS_FILE = "loaded_terms_br.json"
+
+
 def seed_brasil(s: Session) -> m.Country:
-    country = s.get(m.Country, "BR")
-    if country is None:
-        country = m.Country(id="BR", nombre="Brasil", idiomas=["pt", "es", "en"], zona_horaria="America/Sao_Paulo",
-                            fecha_inicializacion=START, contexto=CONTEXT, data_gaps=DATA_GAPS)
-        s.add(country)
-        s.flush()
-    if len(country.data_gaps or []) < len(DATA_GAPS):
-        country.data_gaps = DATA_GAPS
-    if not s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == "BR")).first():
-        for slug, nombre, tipo, activo, orden, desc, poles in AXES:
-            c = m.Cleavage(country_id="BR", slug=slug, nombre=nombre, tipo=tipo, activo=activo, orden=orden,
-                           descripcion=desc, es_hipotesis=True, vigente_desde=START)
-            s.add(c)
-            s.flush()
-            for i, (pslug, etq) in enumerate(poles):
-                s.add(m.Pole(cleavage_id=c.id, slug=pslug, etiqueta=etq, orden=i))
-            s.flush()
-            for lang, table in TRANSLATED_AXES.items():
-                _tr(s, "cleavage", c.id, "nombre", lang, table.get(nombre, nombre))
-                for p in c.poles:
-                    _tr(s, "pole", p.id, "etiqueta", lang, table.get(p.etiqueta, p.etiqueta))
-            s.add(m.Palette(country_id="BR", cleavage_id=c.id, provisional=True, contraste_verificado=True,
-                            asignacion_polo_color={poles[0][0]: THEME_TOKENS["pole_a"], poles[1][0]: THEME_TOKENS["pole_b"]}))
-    if not s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BR", m.Outlet.es_ficticio.is_(False))).first():
-        for nombre, tipo, alcance, region, url in OUTLETS:
-            s.add(m.Outlet(country_id="BR", nombre=nombre, tipo=tipo, alcance=alcance, region=region, url=url,
-                           idioma="pt", activo=True, feeds=[]))
-        for nombre, tipo, alcance, region, url in OFFICIAL:
-            s.add(m.Outlet(country_id="BR", nombre=nombre, tipo=tipo, alcance=alcance, region=region, url=url,
-                           idioma="pt", es_fuente_oficial=True, activo=True, feeds=[]))
-    if not s.scalars(select(m.LoadedTerm).where(m.LoadedTerm.country_id == "BR")).first():
-        for t in json.loads((HERE / "loaded_terms_br.json").read_text(encoding="utf-8")):
-            s.add(m.LoadedTerm(country_id="BR", vigente_desde=START, **t))
-    if not s.scalars(select(m.ExclusionList).where(m.ExclusionList.country_id == "BR")).first():
-        for elemento, colores, motivo in EXCLUSIONS:
-            s.add(m.ExclusionList(country_id="BR", elemento=elemento, colores=colores, motivo=motivo,
-                                  confirmado=False, vigente_desde=START))
-        for nombre, fam, dec, just in CULTURAL_CANDIDATES:
-            s.add(m.CulturalReference(country_id="BR", nombre=nombre, familia=fam, decision=dec, justificacion=just))
-    if not s.scalars(select(m.ThemeCountry).where(m.ThemeCountry.country_id == "BR")).first():
-        th = m.ThemeCountry(country_id="BR", tipografia_titulares=THEME_TOKENS["font_headline"],
-                            color_marca=THEME_TOKENS["brand"], textura_id=None, provisional=True,
-                            direccion_foto="Luz natural, território com escala humana, paridade Norte/Nordeste/Centro-Sul.",
-                            tokens=THEME_TOKENS, vigente_desde=START)
-        s.add(th)
-        s.flush()
-        for sec, tono, tex, img, aust in SECTIONS:
-            s.add(m.ThemeSection(theme_country_id=th.id, seccion=sec, tono_derivado=tono, uso_textura=tex,
-                                 direccion_imagen=img, austeridad=aust))
-    s.flush()
-    return country
-
-
-def _tr(s: Session, tipo: str, sid: int, campo: str, lang: str, texto: str, claim_ids=None,
-        metodo: str = "maquina_sin_revisar", revisor: str | None = None) -> None:
-    s.add(m.Translation(source_tipo=tipo, source_id=sid, campo=campo, idioma=lang, texto=texto,
-                        claim_ids=claim_ids or [], metodo=metodo, revisor=revisor))
+    from .country import seed_country
+    return seed_country(s, "BR")

@@ -81,7 +81,7 @@ async def lifespan(app: FastAPI):
         task.cancel()
 
 
-app = FastAPI(title="Aletheia News Brasil", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="Aletheia News", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(admin_router)
 
 
@@ -105,6 +105,7 @@ def client_key(request: Request) -> str:
 class ChatIn(BaseModel):
     pergunta: str = Field(min_length=1, max_length=800)
     idioma: str = "pt"
+    pais: str | None = Field(default=None, max_length=2)  # BR, PE, BO, AR; default: COUNTRY
     edicao: int | None = None
     evento: str | None = None
     modo_factual: bool = False
@@ -123,7 +124,8 @@ async def chat(body: ChatIn, request: Request):
 
     def work():
         with session() as s:
-            return handle(s, body.pergunta, lang, body.edicao, body.evento, body.modo_factual, body.sessao)
+            return handle(s, body.pergunta, lang, body.edicao, body.evento, body.modo_factual, body.sessao,
+                          body.pais)
 
     async def stream():
         yield _sse("status", {"estado": "verificando"})

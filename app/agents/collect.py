@@ -31,9 +31,15 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..config import get_settings
+from ..countries import profile
 from .base import Run, agent_run
 
-FEEDS_FILE = Path(__file__).resolve().parent.parent / "seed" / "feeds_br.json"
+SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
+FEEDS_FILE = SEED_DIR / "feeds_br.json"
+
+
+def feeds_file(country_id: str) -> Path:
+    return SEED_DIR / profile(country_id).feeds_file
 SUMMARY_MAX = 400
 FAIL_STREAK_ALERT = 3
 STALE_HOURS = 48
@@ -80,7 +86,10 @@ def _parse_date(value) -> datetime | None:
 
 def sync_feeds(s: Session, country_id: str = "BR") -> int:
     """Copy the verified source list into outlet.feeds (idempotent)."""
-    conf = json.loads(FEEDS_FILE.read_text(encoding="utf-8"))
+    path = feeds_file(country_id)
+    if not path.exists():
+        return 0
+    conf = json.loads(path.read_text(encoding="utf-8"))
     n = 0
     for name, feeds in conf.items():
         if name.startswith("_"):
@@ -101,9 +110,9 @@ def sync_feeds(s: Session, country_id: str = "BR") -> int:
 
 
 class Fetcher:
-    def __init__(self, user_agent: str):
+    def __init__(self, user_agent: str, accept_language: str = "pt-BR,pt;q=0.9"):
         self.ua = user_agent
-        self.client = httpx.Client(headers={"User-Agent": user_agent, "Accept-Language": "pt-BR,pt;q=0.9"},
+        self.client = httpx.Client(headers={"User-Agent": user_agent, "Accept-Language": accept_language},
                                    timeout=25, follow_redirects=True)
         self.robots: dict[str, RobotFileParser] = {}
         self.last_hit: dict[str, float] = {}
@@ -205,7 +214,7 @@ def collect(s: Session, country_id: str = "BR", disparado_por: str = "cli", only
                 a.url, a.hash_texto = cu, h
                 fixed += 1
             st.salida = {"corregidos": fixed}
-        fetcher = Fetcher(cfg.collector_user_agent)
+        fetcher = Fetcher(cfg.collector_user_agent, profile(country_id).accept_language)
         now = datetime.now(timezone.utc)
         outlets = s.scalars(select(m.Outlet).where(m.Outlet.country_id == country_id, m.Outlet.activo.is_(True),
                                                    m.Outlet.es_ficticio.is_(False))).all()

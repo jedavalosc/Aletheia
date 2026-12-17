@@ -27,9 +27,11 @@ services:
         value: "4000"
       - key: PUBLIC_BASE_URL      # custom domain; links for search engines and sharing use it
         value: https://aletheia-news.org
-      - key: COUNTRY
+      - key: COUNTRY              # default country (admin panel, CLI); the site serves SITE_COUNTRIES
         value: BR
-      - key: AUTO_SEED            # loads Brazil config + fictional demo on first start; set to "" later
+      - key: SITE_COUNTRIES       # sections of the public site, in this order (D62). Add PE,BO,AR when their
+        value: BR                 # feeds are verified and their first edition is approved.
+      - key: AUTO_SEED            # loads every country's config (idempotent) + fictional demo on first start
         value: demo
       - key: ADMIN_USER
         value: editor

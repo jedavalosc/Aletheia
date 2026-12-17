@@ -100,7 +100,7 @@ def test_extract_end_to_end_with_fake_agents(demo_db, monkeypatch):
         from app.seed.brasil import seed_brasil
         seed_brasil(s)
         start, _ = week_bounds(current_monday())
-        outs = s.scalars(select(m.Outlet).where(m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[:3]
+        outs = s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BR", m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[:3]
         ev = m.Event(country_id="BR", slug="t-ipca", titulo_provisional="IPCA sobe em setembro", seccion="economia",
                      fecha_inicio=start, estado="candidato", impacto=99, origen="agente", semana_inicio=start)
         s.add(ev)

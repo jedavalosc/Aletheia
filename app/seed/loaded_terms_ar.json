@@ -1,0 +1,282 @@
+[
+ {
+  "idioma": "es",
+  "termino": "casta",
+  "patron": "(?:la )?casta",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar a los dirigentes o instituciones aludidos",
+  "nota": "Etiqueta de campaña del oficialismo. Atribuida o en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "kuka / kirchnerista despectivo",
+  "patron": "kuk(?:a|as|ita|itas)|kirchnerch(?:o|os)",
+  "permitido_si": "cita",
+  "alternativa": "kirchneristas, militantes del PJ",
+  "nota": "Insulto. Solo en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "chorro",
+  "patron": "chorr(?:o|a|os|as)",
+  "permitido_si": "cita",
+  "alternativa": "nombrar la causa judicial y su estado",
+  "nota": "Imputación coloquial de delito."
+ },
+ {
+  "idioma": "es",
+  "termino": "planero",
+  "patron": "planer(?:o|a|os|as)",
+  "permitido_si": "cita",
+  "alternativa": "beneficiarios de [programa]",
+  "nota": "Estigma sobre beneficiarios de programas sociales. Solo en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "gorila",
+  "patron": "gorila(?:s)?",
+  "permitido_si": "cita",
+  "alternativa": "antiperonistas",
+  "nota": "Insulto político. Solo en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "facho / fascista / nazi",
+  "patron": "fach(?:o|a|os|as)|fascista(?:s)?|nazi(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describir la posición o el acto concreto",
+  "nota": "Calificación política: atribuida o en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "zurdo / comunista",
+  "patron": "zurd(?:o|a|os|as)|comunista(?:s)?|comunismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar el partido o la posición",
+  "nota": "Etiqueta usada como insulto. Atribuida o en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "destituyente",
+  "patron": "destituyente(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] acusó a [Y] de buscar la salida anticipada del gobierno",
+  "nota": "Acusación en disputa."
+ },
+ {
+  "idioma": "es",
+  "termino": "negacionista",
+  "patron": "negacionista(?:s)?|negacionismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describir la declaración concreta",
+  "nota": "Calificación en disputa."
+ },
+ {
+  "idioma": "es",
+  "termino": "ajuste salvaje / motosierra",
+  "patron": "ajuste salvaje|motosierra",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "recorte de [monto] en [partida], según [fuente]",
+  "nota": "Consigna de campaña o de oposición; dar la cifra."
+ },
+ {
+  "idioma": "es",
+  "termino": "usurpación / recuperación territorial",
+  "patron": "usurpaci[óo]n(?:es)?|toma(?:s)? de tierras?|recuperaci[óo]n territorial",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "ocupación de [predio] por [grupo]; estado judicial",
+  "nota": "Cada término toma partido; describir y atribuir."
+ },
+ {
+  "idioma": "es",
+  "termino": "ensobrados",
+  "patron": "ensobrad(?:o|a|os|as)",
+  "permitido_si": "cita",
+  "alternativa": "periodistas a quienes [X] acusa de recibir pagos",
+  "nota": "Acusación sin prueba contra periodistas. Solo en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "degenerados fiscales",
+  "patron": "degenerad(?:o|a|os|as) fiscal(?:es)?",
+  "permitido_si": "cita",
+  "alternativa": "nombrar a los legisladores y la votación",
+  "nota": "Insulto del oficialismo. Solo en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "golpe",
+  "patron": "golpe(?:s)?(?: de estado)?|golpista(?:s)?|autogolpe(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describir el acto y su calificación judicial, atribuida",
+  "nota": "Calificación en disputa: solo atribuida a quien la hace o en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "dictadura",
+  "patron": "dictadura(?:s)?|dictador(?:a|es)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nombrar el gobierno y el hecho concreto que se le reprocha, atribuido",
+  "nota": "Calificación política: atribuida o en cita, salvo hechos históricos juzgados."
+ },
+ {
+  "idioma": "es",
+  "termino": "régimen",
+  "patron": "r[ée]gimen(?:es)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "gobierno de [nombre]",
+  "nota": "Connotación peyorativa para un gobierno electo."
+ },
+ {
+  "idioma": "es",
+  "termino": "terrorista",
+  "patron": "terrorista(?:s)?|terrorismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describir el hecho y citar la imputación judicial, si existe",
+  "nota": "Imputación penal: solo con fuente judicial o atribuida."
+ },
+ {
+  "idioma": "es",
+  "termino": "masacre",
+  "patron": "masacre(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "número de muertos, lugar, fecha y quién investiga",
+  "nota": "Calificación de un hecho violento en disputa."
+ },
+ {
+  "idioma": "es",
+  "termino": "persecución política",
+  "patron": "persecuci[óo]n pol[íi]tica|lawfare|pres[oa]s? pol[íi]tic[oa]s?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] afirma que el proceso contra [Y] es político; la Fiscalía sostiene [Z]",
+  "nota": "Calificación de un proceso judicial en disputa."
+ },
+ {
+  "idioma": "pt",
+  "termino": "casta",
+  "patron": "(?:a )?casta",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nomear os dirigentes ou instituições aludidos",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "caste",
+  "patron": "(?:the )?(?:political )?caste",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "name the officials or institutions referred to",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "pt",
+  "termino": "golpe",
+  "patron": "golpe(?:s)?(?: de estado)?|golpista(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "descrever o ato e sua qualificação judicial, atribuída",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "ditadura",
+  "patron": "ditadura(?:s)?|ditador(?:a|es)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "nomear o governo e o fato concreto, atribuído",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "regime",
+  "patron": "regime(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "governo de [nome]",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "terrorista",
+  "patron": "terrorista(?:s)?|terrorismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "descrever o fato e a imputação judicial, se houver",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "fraude",
+  "patron": "fraude(?:s)?(?: eleitora(?:l|is))?|fraudulent[oa]s?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] denunciou irregularidades; o órgão eleitoral respondeu [Z]",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "massacre",
+  "patron": "massacre(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "número de mortos, lugar, data e quem investiga",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "perseguição política",
+  "patron": "persegui[çc][ãa]o pol[íi]tica|lawfare|pres[oa]s? pol[íi]tic[oa]s?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] afirma que o processo é político; a promotoria sustenta [Z]",
+  "nota": "Calificación en disputa: solo atribuida o en cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "coup",
+  "patron": "coup(?:s)?(?: d'[ée]tat)?|coup-plotter(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describe the act and its legal characterisation, attributed",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "dictatorship",
+  "patron": "dictatorship(?:s)?|dictator(?:s)?|dictatorial",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "name the government and the specific act, attributed",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "regime",
+  "patron": "regime(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[name] government",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "terrorist",
+  "patron": "terrorist(?:s)?|terrorism",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "describe the act and cite the charge, if any",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "fraud",
+  "patron": "(?:electoral |vote |voter )?fraud(?:s)?|fraudulent",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] alleged irregularities; the electoral body replied [Z]",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "massacre",
+  "patron": "massacre(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "number killed, place, date and who investigates",
+  "nota": "Disputed label: attributed or quoted only."
+ },
+ {
+  "idioma": "en",
+  "termino": "political persecution",
+  "patron": "political persecution|lawfare|political prisoner(?:s)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[X] says the case is political; prosecutors say [Z]",
+  "nota": "Disputed label: attributed or quoted only."
+ }
+]

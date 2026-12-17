@@ -1,0 +1,36 @@
+# Bolivia
+
+Perfil `BO` en `app/countries.py`; configuración en `app/seed/bolivia.py`; sección `/bo/` del sitio.
+Zona horaria: America/La_Paz (BOT, UTC−4). Crónica escrita en español y traducida a portugués e inglés.
+
+## Ejes (hipótesis)
+
+1. **Masismo / antimasismo** (principal). Con Rodrigo Paz en el gobierno desde el 8 de noviembre de 2025 y el
+   MAS dividido (evistas y arcistas), puede que gobierno/oposición lo reemplace como eje principal.
+2. **Occidente andino / oriente** (territorial, no se estima): LP, OR, PT = −1; SC, BE, PA, TJ = +1;
+   Cochabamba y Chuquisaca quedan fuera del eje.
+3. **Gobierno / oposición** (secundario).
+4. **Agenda indígena originaria / urbana** (candidato, inactivo).
+
+## Fuentes
+
+18 medios para ingesta y dos oficiales (ABI, Bolivia TV). Página Siete cerró en 2023.
+
+## Contexto (dic. 2026)
+
+- Rodrigo Paz (PDC) ganó la segunda vuelta del 19 de octubre de 2025 frente a Tuto Quiroga; vicepresidente
+  Edman Lara (eju.tv, proclamación del TSE).
+- Estado de excepción desde el 20 de junio de 2026 por bloqueos; el DS 5707 lo extendió al 17 de diciembre
+  (Infobae, 17/12/2026).
+- Oposición: Tuto Quiroga (Alianza Libre), Samuel Doria Medina (Unidad Nacional) (Visión 360).
+
+## Brechas de datos
+
+Radio comunitaria y sindical en aimara, quechua y guaraní; grupos de WhatsApp y Facebook.
+
+## Preguntas abiertas para el editor
+
+- ¿Los polos del eje principal ordenan la cobertura? Se revisa con el primer índice de medios (paso 5).
+- ¿Qué fuentes de `feeds_bo.json` responden desde GitHub Actions? (flujo `feeds-check`).
+- Contexto: cada línea de `CONTEXT` lleva fuente y fecha y está marcada `verificado: False` hasta su revisión.
+- Colores de polos: CIELAB L* 44, croma 22, sin colores partidarios; falta la prueba ciega de lectura.

@@ -79,7 +79,11 @@ class Settings:
     # Render sets RENDER_EXTERNAL_URL automatically; PUBLIC_BASE_URL overrides it (custom domain).
     public_base_url: str = field(default_factory=lambda: os.environ.get("PUBLIC_BASE_URL")
                                  or os.environ.get("RENDER_EXTERNAL_URL") or "http://localhost:8080")
-    country_code: str = field(default_factory=lambda: os.environ.get("COUNTRY", "BR"))
+    # Country the pipeline and CLI act on (one per run). The site, chat and panel serve every configured country.
+    country_code: str = field(default_factory=lambda: os.environ.get("COUNTRY", "BR").upper())
+    # Countries shown on the public site, in this order (only those configured in the database appear).
+    site_countries: tuple = field(default_factory=lambda: tuple(
+        c.strip().upper() for c in os.environ.get("SITE_COUNTRIES", "BR,PE,BO,AR").split(",") if c.strip()))
     # Agents (docs/agentes.md). Default to the chat provider unless overridden.
     agent_provider: str = field(default_factory=lambda: os.environ.get("AGENT_PROVIDER")
                                 or os.environ.get("CHAT_PROVIDER", "anthropic"))
@@ -121,7 +125,8 @@ class Settings:
         "COLLECTOR_USER_AGENT", "AletheiaNewsBot/0.1 (+https://aletheia-news.org/pt/metodologia.html)"))
 
 
-LANGS = ("pt", "es", "en")
+from .countries import LANGS  # noqa: E402  (pt, es, en: every edition is published in all three)
+
 DEFAULT_LANG = "pt"
 
 

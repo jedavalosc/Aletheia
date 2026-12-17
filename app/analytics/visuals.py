@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..config import LANGS
+from ..countries import profile
 from ..editorial import load_terms
 from ..i18n import Tr, fmt_date, fmt_num, fmt_pct, t
 from ..rules.visual import verify_visual
@@ -38,7 +39,7 @@ def _n_outlets(s: Session, ed: m.Edition) -> int:
 def footer(s: Session, ed: m.Edition, lang: str, source_line: str, extra: list[str] | None = None) -> list[str]:
     country = s.get(m.Country, ed.country_id)
     lines = [f"{t('source', lang)}: {source_line}",
-             f"{t('cutoff', lang)}: {fmt_date(ed.corte_ingesta, lang)} · {t('edition_n', lang, n=ed.numero)} · Aletheia News Brasil"]
+             f"{t('cutoff', lang)}: {fmt_date(ed.corte_ingesta, lang)} · {t('edition_n', lang, n=ed.numero)} · {profile(ed.country_id).site_name(lang)}"]
     lines += extra or []
     for gap in country.data_gaps:
         lines.append(f"{t('data_gap', lang)}: {gap[lang]}")

@@ -1,6 +1,8 @@
-"""Static site generator. Builds /pt, /es, /en from PUBLISHED editions only
-(state 'publicada', i.e. approved by a named editor). Regenerated on approval
-and at app start (the Fly filesystem is ephemeral)."""
+"""Static site generator. One section per country, each in three languages:
+/br/pt, /br/es, /br/en, /pe/es, ... built from PUBLISHED editions only (state
+'publicada', i.e. approved by a named editor). The root page lists the countries;
+the old Brazil-only paths (/pt/..., /es/..., /en/...) redirect to /br/.
+Regenerated on approval and at app start (the host filesystem is ephemeral)."""
 from __future__ import annotations
 
 import json
@@ -17,9 +19,10 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..analytics.visuals import render, texts_for, variants
 from ..config import DEFAULT_LANG, LANGS, get_settings
+from ..countries import PROFILES, Profile, profile
 from ..editorial import load_terms
 from ..methodology_text import METHOD
-from ..i18n import Tr, fmt_date, fmt_datetime_brt, fmt_num, fmt_pct, t
+from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
 
 HERE = Path(__file__).parent
@@ -38,8 +41,8 @@ def published_editions(s: Session, country: str) -> list[m.Edition]:
                      .order_by(m.Edition.numero.desc())).all()
 
 
-def _tr_note(tr: Tr, tipo: str, sid: int, campo: str, lang: str) -> str | None:
-    if lang == "pt":
+def _tr_note(tr: Tr, tipo: str, sid: int, campo: str, lang: str, source_lang: str = "pt") -> str | None:
+    if lang == source_lang:
         return None
     row = tr.row(tipo, sid, campo, lang)
     if row is None or row.metodo == "maquina_sin_revisar":
@@ -65,6 +68,8 @@ class Ctx:
             self.pole_of[a.id] = {oid: pm.pole for pm in pole_members(s, a, ed.corte_ingesta) for oid in pm.outlet_ids}
         self.terms = {lang: load_terms(s, ed.country_id, lang) for lang in LANGS}
         self.country = s.get(m.Country, ed.country_id)
+        self.prof = profile(ed.country_id)
+        self.root = f"/{self.prof.slug}"
 
     def pole_label(self, pole: m.Pole, lang: str) -> str:
         return self.tr.get("pole", pole.id, "etiqueta", lang, pole.etiqueta)
@@ -85,7 +90,8 @@ class Ctx:
 
 
 def _headline_html(text: str, ctx: Ctx) -> Markup:
-    parts = highlight(text, ctx.terms["pt"], "pt")
+    src = ctx.prof.source_lang
+    parts = highlight(text, ctx.terms[src], src)
     return Markup("".join(f"<mark>{escape(c)}</mark>" if hot else str(escape(c)) for c, hot in parts))
 
 
@@ -182,13 +188,13 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                                 for c in group]})
 
     return {
-        "slug": ev.slug, "url": f"/{lang}/eventos/{ev.slug}.html",
+        "slug": ev.slug, "url": f"{ctx.root}/{lang}/eventos/{ev.slug}.html",
         "titulo": tr.get("neutral_brief", brief.id, "titulo", lang, brief.titulo),
         "seccion": ev.seccion, "seccion_label": t(f"section_{ev.seccion}", lang),
         "impacto": ev.impacto, "version": ee.version_evento, "brief_version": brief.version,
         "excepcional": tr.get("event", ev.id, "razon_inclusion", lang, ev.razon_inclusion) if ev.tema_excepcional else None,
         "paras": paras, "axes": axes_views, "figures": figures, "tables": tables,
-        "tr_note": _tr_note(tr, "neutral_brief", brief.id, "titulo", lang),
+        "tr_note": _tr_note(tr, "neutral_brief", brief.id, "titulo", lang, ctx.prof.source_lang),
         "flip": flip, "academic": academic_view(ctx, ev, lang),
         "cover_bars": _cover_bars(ctx, ev, lang),
     }
@@ -285,8 +291,95 @@ def _claims_json(ctx: Ctx, ed: m.Edition, lang: str) -> dict:
         title = ctx.tr.get("neutral_brief", brief.id, "titulo", lang, brief.titulo)
         for c in ctx.s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id)):
             out[c.codigo] = {"texto": ctx.tr.get("claim", c.id, "texto", lang, c.texto_normalizado),
-                             "modo": t(f"mode_{c.modo}", lang), "evento": title, "url": f"/{lang}/eventos/{ev.slug}.html"}
+                             "modo": t(f"mode_{c.modo}", lang), "evento": title, "url": f"{ctx.root}/{lang}/eventos/{ev.slug}.html"}
     return out
+
+
+def site_countries(s: Session) -> list[Profile]:
+    """Countries on the site: SITE_COUNTRIES order, only those configured in the database (at least COUNTRY)."""
+    settings = get_settings()
+    configured = set(s.scalars(select(m.Country.id)))
+    out = [profile(c) for c in settings.site_countries if c in PROFILES and c in configured]
+    if not out:
+        out = [profile(settings.country_code)]
+    return out
+
+
+def _method_for(p: Profile) -> dict:
+    """Methodology texts with the country's name and official sources."""
+    out = {}
+    for lang, d in METHOD.items():
+        out[lang] = {k: (v.replace("Aletheia News Brasil", p.site_name(lang))
+                          .replace("Agência Brasil/EBC", p.official_note.get(lang, "")) if isinstance(v, str) else v)
+                     for k, v in d.items()}
+    return out
+
+
+def _htmllang(p: Profile) -> dict:
+    region = p.id
+    return {lang: (f"{lang}-{region}" if lang == p.source_lang else lang) for lang in LANGS}
+
+
+def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dict, nav: list[dict]) -> dict:
+    root = f"/{p.slug}"
+    croot = tmp / p.slug
+    eds = published_editions(s, p.id)
+    common = {**base, "root": root, "country_id": p.id, "country_name": "", "site_name": "",
+              "source_lang": p.source_lang, "htmllang": _htmllang(p), "countries": nav,
+              "privacy_law": ""}
+
+    def c(lang: str) -> dict:
+        return {**common, "country_name": p.name(lang), "site_name": p.site_name(lang),
+                "privacy_law": p.privacy_law.get(lang, "")}
+
+    for lang in LANGS:
+        (croot / lang / "eventos").mkdir(parents=True, exist_ok=True)
+    pages = ["index.html"]
+    if not eds:
+        for lang in LANGS:
+            _write(croot / lang / "index.html", env.get_template("empty.html").render(lang=lang, path="index.html", **c(lang)))
+    else:
+        ed = eds[0]
+        ctx = Ctx(s, ed)
+        zone = p.zone
+        ed_meta = lambda lang: {
+            "numero": ed.numero, "demo": ed.es_demo, "corte": fmt_datetime_local(ed.corte_ingesta, lang, p.id),
+            "corte_dia": fmt_date(ed.corte_ingesta.astimezone(zone), lang),
+            "semana": f"{fmt_date(ed.semana_inicio.astimezone(zone), lang)} – {fmt_date(ed.semana_fin.astimezone(zone), lang)}",
+            "publicada": fmt_date((ed.publicada_en or ed.publicacion_prevista).astimezone(zone), lang),
+            "aprobada_por": ed.aprobada_por}
+        method = _method_for(p)
+        for lang in LANGS:
+            evs = [event_view(ctx, ee, lang, i) for i, ee in enumerate(ed.events)]
+            ordered = sorted(evs, key=lambda e: -e["impacto"])
+            meta = ed_meta(lang)
+            cl = c(lang)
+            _write(croot / lang / "index.html", env.get_template("cover.html").render(
+                lang=lang, path="index.html", ed=meta, events=ordered, archive=[e.numero for e in eds], **cl))
+            for e in evs:
+                _write(croot / lang / "eventos" / f"{e['slug']}.html", env.get_template("event.html").render(
+                    lang=lang, path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **cl))
+            _write(croot / lang / "metodologia.html", env.get_template("methodology.html").render(
+                lang=lang, path="metodologia.html", ed=meta, mv=methodology_view(ctx, lang), method=method,
+                pole_order=[{"slug": e["slug"], "titulo": e["titulo"], "flip": e["flip"]} for e in evs], **cl))
+            _write(croot / lang / "contestar.html", env.get_template("dispute.html").render(
+                lang=lang, path="contestar.html", ed=meta, **cl))
+            (croot / lang / "claims.json").write_text(json.dumps(_claims_json(ctx, ed, lang), ensure_ascii=False),
+                                                      encoding="utf-8")
+        pages += ["metodologia.html", "contestar.html", "claims.json"] + [f"eventos/{e['slug']}.html" for e in evs]
+    # /pe/ -> /pe/es/index.html (the source language of the country).
+    _write(croot / "index.html", _redirect_html(f"{root}/{p.source_lang}/index.html"))
+    return {"id": p.id, "root": root, "pages": pages, "edition": eds[0].numero if eds else None,
+            "demo": bool(eds and eds[0].es_demo)}
+
+
+def _redirect_html(target: str) -> str:
+    """Static redirect that keeps the query string and the #fragment (claim links)."""
+    t_json = json.dumps(target)
+    return ("<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"robots\" content=\"noindex\">"
+            f"<link rel=\"canonical\" href=\"{escape(target)}\"><meta http-equiv=\"refresh\" content=\"0; url={escape(target)}\">"
+            f"<script>location.replace({t_json}+location.search+location.hash);</script></head>"
+            f"<body><a href=\"{escape(target)}\">{escape(target)}</a></body></html>")
 
 
 def build_site(s: Session, out: Path | None = None) -> Path:
@@ -298,48 +391,24 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     tmp.mkdir(parents=True)
     shutil.copytree(HERE / "static", tmp / "static")
     env = _env()
-    eds = published_editions(s, settings.country_code)
-    base_url = settings.public_base_url.rstrip("/")
-    common = {"base_url": base_url, "retention": settings.chat_retention_days}
-    for lang in LANGS:
-        (tmp / lang / "eventos").mkdir(parents=True, exist_ok=True)
-    if not eds:
+    base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days}
+    profiles = site_countries(s)
+    nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
+            "source_lang": p.source_lang} for p in profiles]
+    built = [build_country(s, env, tmp, p, base, nav) for p in profiles]
+    # Links from before the country sections (/pt/..., /es/..., /en/...) keep working: they were Brazil's.
+    br = next((b for b in built if b["id"] == "BR"), None)
+    if br is not None:
         for lang in LANGS:
-            _write(tmp / lang / "index.html", env.get_template("empty.html").render(lang=lang, path="index.html", **common))
-    else:
-        ed = eds[0]
-        ctx = Ctx(s, ed)
-        ed_meta = lambda lang: {
-            "numero": ed.numero, "demo": ed.es_demo, "corte": fmt_datetime_brt(ed.corte_ingesta, lang),
-            "corte_dia": fmt_date(ed.corte_ingesta.astimezone(_tz()), lang),
-            "semana": f"{fmt_date(ed.semana_inicio.astimezone(_tz()), lang)} – {fmt_date(ed.semana_fin.astimezone(_tz()), lang)}",
-            "publicada": fmt_date((ed.publicada_en or ed.publicacion_prevista).astimezone(_tz()), lang),
-            "aprobada_por": ed.aprobada_por}
-        for lang in LANGS:
-            evs = [event_view(ctx, ee, lang, i) for i, ee in enumerate(ed.events)]
-            ordered = sorted(evs, key=lambda e: -e["impacto"])
-            meta = ed_meta(lang)
-            _write(tmp / lang / "index.html", env.get_template("cover.html").render(
-                lang=lang, path="index.html", ed=meta, events=ordered, archive=[e.numero for e in eds], **common))
-            for e in evs:
-                _write(tmp / lang / "eventos" / f"{e['slug']}.html", env.get_template("event.html").render(
-                    lang=lang, path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **common))
-            _write(tmp / lang / "metodologia.html", env.get_template("methodology.html").render(
-                lang=lang, path="metodologia.html", ed=meta, mv=methodology_view(ctx, lang), method=METHOD,
-                pole_order=[{"slug": e["slug"], "titulo": e["titulo"], "flip": e["flip"]} for e in evs], **common))
-            _write(tmp / lang / "contestar.html", env.get_template("dispute.html").render(
-                lang=lang, path="contestar.html", ed=meta, **common))
-            (tmp / lang / "claims.json").write_text(json.dumps(_claims_json(ctx, ed, lang), ensure_ascii=False), encoding="utf-8")
-    _write(tmp / "index.html", env.get_template("root.html").render(lang=DEFAULT_LANG, **common))
+            for page in br["pages"]:
+                if page.endswith(".html"):
+                    _write(tmp / lang / page, _redirect_html(f"/br/{lang}/{page}"))
+    _write(tmp / "index.html", env.get_template("root.html").render(
+        lang=DEFAULT_LANG, countries=nav, built={b["id"]: b for b in built}, LANGS=LANGS, **base))
     if out.exists():
         shutil.rmtree(out)
     tmp.rename(out)
     return out
-
-
-def _tz():
-    from zoneinfo import ZoneInfo
-    return ZoneInfo("America/Sao_Paulo")
 
 
 def _write(path: Path, html: str) -> None:

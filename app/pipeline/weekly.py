@@ -30,6 +30,7 @@ from ..analytics.core import run_event
 from ..analytics.visuals import build_standard_visuals
 from ..chat.store import purge_expired
 from ..config import get_settings
+from ..countries import profile
 from ..db import session
 from ..editorial import verify_brief_all_languages
 from ..llm import ProviderUnavailable, balance, complete
@@ -38,9 +39,13 @@ BRT = ZoneInfo("America/Sao_Paulo")
 log = logging.getLogger("aletheia.pipeline")
 
 
-def week_window(now: datetime) -> dict | None:
-    """Return the edition window if the pipeline should run now, else None."""
-    local = now.astimezone(BRT)
+def _zone(country_id: str | None = None):
+    return profile(country_id or get_settings().country_code).zone
+
+
+def week_window(now: datetime, country_id: str | None = None) -> dict | None:
+    """Return the edition window if the pipeline should run now, else None (local time of the country)."""
+    local = now.astimezone(_zone(country_id))
     wd = local.weekday()  # Monday = 0
     if wd in (5, 6):
         monday = (local - timedelta(days=wd)).replace(hour=0, minute=0, second=0, microsecond=0)
@@ -53,10 +58,10 @@ def week_window(now: datetime) -> dict | None:
             "publicacion_prevista": monday + timedelta(days=7, hours=6)}
 
 
-def window_for_monday(monday) -> dict:
+def window_for_monday(monday, country_id: str | None = None) -> dict:
     """Edition window of the week starting on `monday` (a date)."""
-    start = datetime.combine(monday, datetime.min.time(), BRT)
-    return week_window(start + timedelta(days=5))
+    start = datetime.combine(monday, datetime.min.time(), _zone(country_id))
+    return week_window(start + timedelta(days=5), country_id)
 
 
 def ensure_edition(s, country: str, win: dict) -> m.Edition:
@@ -159,16 +164,17 @@ def _alert(country: str, tipo: str, target_tipo: str, target_id, motivo: str, da
 def run(force: bool = False, now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     country = get_settings().country_code
+    tzl = profile(country).tz_label["pt"]
     with session() as s:
         purge_expired(s)
-    win = week_window(now)
+    win = week_window(now, country)
     if win is None and not force:
-        log.info("Fora da janela de produção (sábado 00:00 a segunda 06:00 BRT). Nada a fazer.")
+        log.info("[%s] Fora da janela de produção (sábado 00:00 a segunda 06:00, %s). Nada a fazer.", country, tzl)
         return 0
     if win is None:
-        local = now.astimezone(BRT)
+        local = now.astimezone(_zone(country))
         monday = (local - timedelta(days=local.weekday())).replace(hour=0, minute=0, second=0, microsecond=0)
-        win = week_window(monday + timedelta(days=5))
+        win = week_window(monday + timedelta(days=5), country)
     with session() as s:
         ed = s.scalars(select(m.Edition).where(m.Edition.country_id == country,
                                                m.Edition.semana_inicio == win["semana_inicio"],
@@ -189,7 +195,7 @@ def run(force: bool = False, now: datetime | None = None) -> int:
     except ProviderUnavailable as e:
         msg = (f"O provedor de modelos recusou a conta: a edição n.º {ed_num} ficou em rascunho, sem crônicas. "
                f"Recarregue o saldo (ou corrija a chave) e rode o pipeline de novo pelo GitHub (weekly-pipeline, "
-               f"opção forçar) antes de segunda 06:00 BRT.")
+               f"opção forçar) antes de segunda 06:00 ({tzl}).")
         _alert(country, "provedor_sem_credito", "edition", ed_id, msg, {"erro": str(e)[:500]})
         log.error("%s Erro: %s", msg, e)
         print(f"::error title=Pipeline parado::{msg}", flush=True)
@@ -245,5 +251,5 @@ def _ingestion_alerts(s, ed: m.Edition) -> None:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     ap = argparse.ArgumentParser()
-    ap.add_argument("--forcar", action="store_true", help="Roda fora da janela (sábado a segunda 06:00 BRT)")
+    ap.add_argument("--forcar", action="store_true", help="Roda fora da janela (sábado a segunda 06:00, hora local do país em COUNTRY)")
     sys.exit(run(ap.parse_args().forcar))

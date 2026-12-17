@@ -43,7 +43,7 @@ def _setup(s):
     from app.seed.brasil import seed_brasil
     seed_brasil(s)
     start, _ = week_bounds(current_monday())
-    outs = s.scalars(select(m.Outlet).where(m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[:3]
+    outs = s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BR", m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[:3]
     ev = m.Event(country_id="BR", slug="t-draft", titulo_provisional="Senado marca votação da PEC", seccion="politica",
                  fecha_inicio=start, estado="candidato", impacto=98, origen="agente", semana_inicio=start)
     s.add(ev)
@@ -191,7 +191,7 @@ def test_rerun_later_in_week_keeps_worked_events_and_refreshes_them(demo_db, mon
             c.verificacion = {"articulos_evento": sorted(before)}
         for b in s.scalars(select(m.NeutralBrief).where(m.NeutralBrief.event_id == ev.id)):
             b.estado = "verificada"
-        o = s.scalars(select(m.Outlet).where(m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[5]
+        o = s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BR", m.Outlet.es_ficticio.is_(False), m.Outlet.es_fuente_oficial.is_(False))).all()[5]
         new = m.Article(outlet_id=o.id, url="https://ex.com/pec-new", titular="Senado marca votação da PEC 7",
                         fecha_pub=start + timedelta(hours=30), hash_texto="pec-test-new", es_ficticio=False)
         s.add(new)

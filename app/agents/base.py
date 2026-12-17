@@ -87,7 +87,7 @@ def agent_run(s: Session, tipo: str, country_id: str, edition_id: int | None = N
               budget_cents: float | None = None):
     country = s.get(m.Country, country_id)
     if country is None:
-        raise SystemExit(f"País {country_id} não configurado: rode seed-brasil.")
+        raise SystemExit(f"País {country_id} não configurado: rode seed-pais --pais {country_id}.")
     cfg = get_settings()
     row = m.AgentRun(country_id=country_id, tipo=tipo, edition_id=edition_id, autonomy_level=country.autonomy_level,
                      estado="corriendo", tope_centavos=budget_cents if budget_cents is not None else cfg.agent_budget_cents_per_run,

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..config import LANGS, get_settings
+from ..countries import PROFILES, profile
 from ..editorial import load_terms
 from ..i18n import t
 from .corpus import Corpus, Doc, build_corpus
@@ -43,7 +44,10 @@ def corpus_for(s: Session, numero: int | None, country: str) -> Corpus | None:
         return None
     key = (ed.id, str(ed.publicada_en))
     if key not in _CORPUS:
-        _CORPUS.clear()
+        for old in [k for k in _CORPUS if k[0] == ed.id]:  # an older publication of the same edition
+            del _CORPUS[old]
+        while len(_CORPUS) >= 8:  # a few editions per country stay warm
+            del _CORPUS[next(iter(_CORPUS))]
         _CORPUS[key] = build_corpus(s, ed)
     return _CORPUS[key]
 
@@ -195,7 +199,8 @@ def answer(s: Session, corpus: Corpus, question: str, lang: str, event: str | No
            hist: list[dict]) -> Answer:
     settings = get_settings()
     lang = lang if lang in LANGS else "pt"
-    terms = load_terms(s, "BR", lang)
+    terms = load_terms(s, corpus.country_id, lang)
+    system = profile(corpus.country_id).render(SYSTEM)
     use_model = bool(settings.chat_key) and budget_left(s)
     if not use_model:
         segs = offline_answer(corpus, question, lang, event, factual)
@@ -213,7 +218,7 @@ def answer(s: Session, corpus: Corpus, question: str, lang: str, event: str | No
     issues: list[str] = []
     attempts = []
     for attempt in range(2):
-        raw, i_tok, o_tok = call_model(settings, messages)
+        raw, i_tok, o_tok = call_model(settings, messages, system)
         tin += i_tok
         tout += o_tok
         attempts.append(raw)
@@ -240,18 +245,18 @@ def answer(s: Session, corpus: Corpus, question: str, lang: str, event: str | No
                   "fallback", tin, tout, rejections, raw_attempts=attempts)
 
 
-def call_model(settings, messages: list[dict]) -> tuple[str, int, int]:
+def call_model(settings, messages: list[dict], system: str = SYSTEM) -> tuple[str, int, int]:
     """One completion from the configured provider. Returns (text, input tokens, output tokens)."""
     if settings.chat_provider == "anthropic":
         import anthropic
         client = anthropic.Anthropic(api_key=settings.chat_key)
         resp = client.messages.create(model=settings.chat_model, max_tokens=settings.chat_max_tokens,
-                                      system=SYSTEM, messages=messages)
+                                      system=system, messages=messages)
         text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
         return text, resp.usage.input_tokens, resp.usage.output_tokens
     import httpx
     payload = {"model": settings.chat_model, "max_tokens": settings.chat_max_tokens,
-               "messages": [{"role": "system", "content": SYSTEM}] + messages,
+               "messages": [{"role": "system", "content": system}] + messages,
                "response_format": {"type": "json_object"}}
     import time
     for attempt in range(4):
@@ -281,8 +286,11 @@ def _fallback(corpus: Corpus, question: str, lang: str, event: str | None, factu
 
 
 def handle(s: Session, question: str, lang: str, numero: int | None, event: str | None, factual: bool,
-           session_id: str | None) -> tuple[str | None, Answer | None]:
-    corpus = corpus_for(s, numero, get_settings().country_code)
+           session_id: str | None, country: str | None = None) -> tuple[str | None, Answer | None]:
+    country = (country or get_settings().country_code).upper()
+    if country not in PROFILES:
+        return None, None
+    corpus = corpus_for(s, numero, country)
     if corpus is None:
         return None, None
     if session_id:

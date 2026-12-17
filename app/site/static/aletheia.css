@@ -186,3 +186,7 @@ form.dispute button{margin-top:16px;background:var(--ink);color:var(--bg);border
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.chat-open,.chat,.controls,.tabs{display:none!important}}
+.masthead .paises{margin-top:8px}
+.masthead .paises a[aria-current]{font-weight:600}
+.countries{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:calc(var(--u)*3)}
+.countries h2{margin:0 0 4px}

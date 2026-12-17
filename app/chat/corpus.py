@@ -22,7 +22,7 @@ from ..editorial import claim_ref
 from .. import models as m
 from ..analytics.visuals import texts_for
 from ..config import LANGS
-from ..i18n import Tr, fmt_date, fmt_datetime_brt, fmt_pct, t
+from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_pct, t
 from ..methodology_text import METHOD
 
 
@@ -47,6 +47,7 @@ class Corpus:
     claims: dict[str, dict]  # codigo -> {modo, medida, valor, event_id, texts}
     events: dict[str, dict]  # slug -> {titulo per lang, omitted: claims some pole barely covers}
     index: "BM25 | None" = None
+    country_id: str = "BR"
 
 
 _STOP = set("""a o as os de da do das dos e em no na nos nas um uma uns umas que se por para com como ao aos à às é foi ser sobre
@@ -106,7 +107,7 @@ def build_corpus(s: Session, ed: m.Edition) -> Corpus:
     docs: dict[str, Doc] = {}
     claims: dict[str, dict] = {}
     events: dict[str, dict] = {}
-    corte = {lang: fmt_datetime_brt(ed.corte_ingesta, lang) for lang in LANGS}
+    corte = {lang: fmt_datetime_local(ed.corte_ingesta, lang, ed.country_id) for lang in LANGS}
 
     def add(d: Doc):
         docs[d.id] = d
@@ -214,6 +215,6 @@ def build_corpus(s: Session, ed: m.Edition) -> Corpus:
     for gi, gap in enumerate(country.data_gaps):
         add(Doc(f"metodo:vazio{gi}", "metodo", None, {lang: f"{t('data_gap', lang)}: {gap[lang]}" for lang in LANGS}))
 
-    corpus = Corpus(ed.id, ed.numero, ed.es_demo, corte, docs, claims, events)
+    corpus = Corpus(ed.id, ed.numero, ed.es_demo, corte, docs, claims, events, country_id=ed.country_id)
     corpus.index = BM25(list(docs.values()))
     return corpus

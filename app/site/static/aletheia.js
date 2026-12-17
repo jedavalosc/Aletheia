@@ -131,7 +131,7 @@
     log.scrollTop = log.scrollHeight;
     fetch("/api/chat", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
-      body: JSON.stringify({ pergunta: q, idioma: L.lang, edicao: L.edition, evento: L.event || null,
+      body: JSON.stringify({ pergunta: q, idioma: L.lang, pais: L.country || null, edicao: L.edition, evento: L.event || null,
                              modo_factual: doc.classList.contains("factual"), sessao: sessionId })
     }).then(function (r) {
       if (!r.ok || !r.body) throw new Error(r.status);

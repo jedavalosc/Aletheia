@@ -1,0 +1,22 @@
+{
+  "_nota": "Candidatas sin verificar (17/12/2026): el contenedor de desarrollo no llega a los medios. El flujo feeds-check las prueba desde GitHub Actions; las que fallen se quitan antes de activar el país. tipo rss = titular + resumen; tipo news_sitemap = Google News sitemap (titular + fecha, ~48 h).",
+  "El Deber": [{"tipo": "rss", "url": "https://eldeber.com.bo/rss"}, {"tipo": "news_sitemap", "url": "https://eldeber.com.bo/sitemap-news.xml"}],
+  "La Razón (Bolivia)": [{"tipo": "rss", "url": "https://www.la-razon.com/arc/outboundfeeds/rss/?outputType=xml"}, {"tipo": "news_sitemap", "url": "https://www.la-razon.com/arc/outboundfeeds/news-sitemap/?outputType=xml"}],
+  "Los Tiempos": [{"tipo": "rss", "url": "https://www.lostiempos.com/rss.xml"}],
+  "Opinión": [{"tipo": "rss", "url": "https://www.opinion.com.bo/rss/"}],
+  "Correo del Sur": [{"tipo": "rss", "url": "https://correodelsur.com/rss.xml"}],
+  "El Diario (Bolivia)": [{"tipo": "rss", "url": "https://www.eldiario.net/portal/feed/"}],
+  "El Potosí": [{"tipo": "rss", "url": "https://elpotosi.net/feed/"}],
+  "El País (Tarija)": [{"tipo": "rss", "url": "https://www.elpais.bo/feed/"}],
+  "Brújula Digital": [{"tipo": "rss", "url": "https://brujuladigital.net/feed/"}],
+  "Visión 360": [{"tipo": "rss", "url": "https://www.vision360.bo/rss"}],
+  "eju.tv": [{"tipo": "rss", "url": "https://eju.tv/feed/"}],
+  "Urgente.bo": [{"tipo": "rss", "url": "https://urgente.bo/feed/"}],
+  "Unitel": [{"tipo": "rss", "url": "https://unitel.bo/rss"}],
+  "Red Uno": [{"tipo": "rss", "url": "https://www.reduno.com.bo/feed/"}],
+  "ATB": [{"tipo": "rss", "url": "https://www.atb.com.bo/feed/"}],
+  "Erbol": [{"tipo": "rss", "url": "https://www.erbol.com.bo/rss.xml"}],
+  "Radio Fides": [{"tipo": "rss", "url": "https://www.radiofides.com/feed/"}],
+  "Kawsachun Coca": [{"tipo": "rss", "url": "https://www.kawsachuncoca.com/feed/"}],
+  "ABI (agencia estatal)": [{"tipo": "rss", "url": "https://abi.bo/feed/"}]
+}

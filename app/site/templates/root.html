@@ -1,12 +1,19 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aletheia News Brasil</title>
-<link rel="alternate" hreflang="pt-BR" href="{{ base_url }}/pt/index.html">
-<link rel="alternate" hreflang="es" href="{{ base_url }}/es/index.html">
-<link rel="alternate" hreflang="en" href="{{ base_url }}/en/index.html">
-<meta http-equiv="refresh" content="3; url=/pt/index.html">
-<style>body{font-family:system-ui,sans-serif;background:#FBFAF7;color:#1E1D1A;padding:16px}a{color:#1F5E8C}</style>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aletheia News</title>
+<meta name="description" content="Aletheia News: edições semanais com cada oração ligada às suas fontes · ediciones semanales con cada oración enlazada a sus fuentes · weekly editions, every sentence linked to its sources.">
+{% for c in countries %}<link rel="alternate" hreflang="{{ c.source_lang }}-{{ c.id }}" href="{{ base_url }}{{ c.root }}/{{ c.source_lang }}/index.html">
+{% endfor %}<link rel="stylesheet" href="/static/aletheia.css">
 </head><body>
-<p><a href="/pt/index.html">Português</a> · <a href="/es/index.html" lang="es">Español</a> · <a href="/en/index.html" lang="en">English</a></p>
-<script>(function(){var l=(navigator.language||"pt").slice(0,2);location.replace("/"+(l==="es"||l==="en"?l:"pt")+"/index.html");})();</script>
+<header class="masthead"><div class="wrap"><div class="name">Aletheia News</div>
+<div class="tag">{{ t('tagline', 'pt') }} · <span lang="es">{{ t('tagline', 'es') }}</span> · <span lang="en">{{ t('tagline', 'en') }}</span></div></div></header>
+<main id="main" class="wrap">
+<ul class="countries">
+{% for c in countries %}{% set b = built[c.id] %}
+  <li><h2><a href="{{ c.root }}/{{ c.source_lang }}/index.html" lang="{{ c.source_lang }}">{{ c.names[c.source_lang] }}</a></h2>
+  <p class="ui small">{% if b.edition %}{{ t('edition_n', c.source_lang, n=b.edition) }}{% if b.demo %} · {{ t('demo_banner', c.source_lang) }}{% endif %}{% else %}<span lang="{{ c.source_lang }}">{{ t('no_edition', c.source_lang) }}</span>{% endif %}</p>
+  <p class="ui small">{% for l in LANGS %}<a href="{{ c.root }}/{{ l }}/index.html" hreflang="{{ l }}" lang="{{ l }}">{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p></li>
+{% endfor %}
+</ul>
+</main>
 </body></html>

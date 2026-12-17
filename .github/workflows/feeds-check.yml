@@ -1,0 +1,27 @@
+# Checks the ingestion sources of the new countries from GitHub's network (the development
+# container cannot reach news sites). No database, no model, no secrets: it only fetches
+# robots.txt and each feed, and reports which ones answer with recent items (D62).
+name: feeds-check
+on:
+  workflow_dispatch:
+    inputs:
+      paises:
+        description: "Countries (space separated)"
+        default: "PE BO AR"
+  pull_request:
+    paths: ["app/seed/feeds_*.json", "app/agents/feedcheck.py"]
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Check feeds
+        run: python -m app.cli check-feeds ${{ inputs.paises || 'PE BO AR' }} --json feeds-check.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: feeds-check, path: feeds-check.json}
