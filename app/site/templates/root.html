@@ -16,4 +16,29 @@
 {% endfor %}
 </ul>
 </main>
+<script>
+/* D63: "/" opens the visitor's edition. The server already used the saved choice and the CDN country;
+   here the browser's time zone is the last hint. Nothing leaves the browser. ?elegir keeps the chooser. */
+(function () {
+  var roots = {{ countries|map(attribute='root')|list|tojson }};
+  function save(slug) { document.cookie = "aletheia_sitio=" + slug + "; Max-Age=31536000; Path=/; SameSite=Lax"; }
+  document.querySelectorAll(".countries a").forEach(function (a) {
+    a.addEventListener("click", function () { save(a.getAttribute("href").split("/")[1]); });
+  });
+  if (/[?&]elegir\b/.test(location.search)) return;
+  var tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+  var br = ["Sao_Paulo","Bahia","Fortaleza","Recife","Belem","Manaus","Cuiaba","Campo_Grande","Porto_Velho","Boa_Vista",
+            "Rio_Branco","Araguaina","Maceio","Santarem","Noronha","Eirunepe"];
+  var slug = tz === "America/Lima" ? "pe" : tz === "America/La_Paz" ? "bo" :
+             tz.indexOf("America/Argentina/") === 0 || tz === "America/Buenos_Aires" ? "ar" :
+             br.indexOf(tz.replace("America/", "")) >= 0 && tz.indexOf("America/") === 0 ? "br" : "";
+  if (!slug || roots.indexOf("/" + slug) < 0) return;
+  var src = {{ countries|map(attribute='source_lang')|list|tojson }}[roots.indexOf("/" + slug)], lang = src;
+  var prefs = navigator.languages || [navigator.language || ""];
+  for (var i = 0; i < prefs.length; i++) { var l = (prefs[i] || "").slice(0, 2).toLowerCase();
+    if (l === "pt" || l === "es" || l === "en") { lang = l; break; } }
+  location.replace("/" + slug + "/" + lang + "/index.html");
+})();
+</script>
 </body></html>

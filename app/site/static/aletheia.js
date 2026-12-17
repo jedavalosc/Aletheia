@@ -16,6 +16,14 @@
     b.addEventListener("click", function () { setFactual(!doc.classList.contains("factual")); });
   });
   setFactual(store("aletheia-factual") === "1");
+
+  // --- Country choice (D63): picking a country makes "/" open it next time. Only the country slug is kept.
+  document.querySelectorAll(".paises a[href^='/']").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var slug = a.getAttribute("href").split("/")[1];
+      if (/^[a-z]{2}$/.test(slug)) document.cookie = "aletheia_sitio=" + slug + "; Max-Age=31536000; Path=/; SameSite=Lax";
+    });
+  });
   document.querySelectorAll("[data-leave-factual]").forEach(function (a) {
     a.addEventListener("click", function () { setFactual(false); });
   });

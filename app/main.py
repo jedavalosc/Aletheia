@@ -176,6 +176,27 @@ async def healthz():
     return {"ok": True}
 
 
+@app.get("/", include_in_schema=False)
+async def home(request: Request):
+    """Open the visitor's edition (D63); ?elegir shows the country chooser."""
+    from fastapi.responses import FileResponse, RedirectResponse
+    from .geo import COOKIE, available, pick_country, pick_lang
+    settings = get_settings()
+    root = settings.site_dir / "index.html"
+    vary = f"Cookie, Accept-Language, {settings.geo_header}"
+    prof = None
+    if "elegir" not in request.query_params:
+        prof = pick_country(request.cookies.get(COOKIE), request.headers.get(settings.geo_header),
+                            available(settings.site_dir, settings.site_countries))
+    if prof is None:
+        if not root.exists():
+            raise HTTPException(404)
+        return FileResponse(root, media_type="text/html", headers={"Cache-Control": "private, no-cache", "Vary": vary})
+    lang = pick_lang(request.headers.get("accept-language"), prof)
+    return RedirectResponse(f"/{prof.slug}/{lang}/index.html", status_code=302,
+                            headers={"Cache-Control": "private, no-store", "Vary": vary})
+
+
 site_dir = get_settings().site_dir
 site_dir.mkdir(parents=True, exist_ok=True)
 app.mount("/", StaticFiles(directory=str(site_dir), html=True, check_dir=False), name="site")

@@ -31,7 +31,7 @@
 <header class="masthead"><div class="wrap">
   <a href="{{ root }}/{{ lang }}/index.html"><div class="name">Aletheia News <span class="smallcaps">{{ country_name }}</span></div></a>
   <div class="tag">{{ t('tagline', lang) }}</div>
-  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>{% endif %}
+  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> · {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
 </div></header>
 <main id="main" class="wrap">
 {% block main %}{% endblock %}

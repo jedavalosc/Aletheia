@@ -198,6 +198,7 @@ UI = {
                   "es": "Demasiadas preguntas en poco tiempo. Intente de nuevo en unos minutos.",
                   "en": "Too many questions in a short time. Please try again in a few minutes."},
     "countries": {"pt": "Países", "es": "Países", "en": "Countries"},
+    "all_countries": {"pt": "Todos os países", "es": "Todos los países", "en": "All countries"},
     "no_edition": {"pt": "Nenhuma edição publicada ainda.", "es": "Todavía no hay ediciones publicadas.",
                    "en": "No edition has been published yet."},
     "archive": {"pt": "Edições anteriores", "es": "Ediciones anteriores", "en": "Past editions"},

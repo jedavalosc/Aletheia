@@ -69,3 +69,31 @@ def test_chat_rejects_unknown_country(demo_db):
         assert handle(s, "¿Qué pasó?", "es", None, None, False, None, country="XX") == (None, None)
         # A country without a published edition has no corpus yet.
         assert handle(s, "¿Qué pasó?", "es", None, None, False, None, country="PE") == (None, None)
+
+
+def test_home_opens_the_visitors_edition(demo_db, monkeypatch):
+    from fastapi.testclient import TestClient
+    from app.db import session
+    from app.geo import pick_lang
+    from app.main import app
+    from app.site.build import build_site
+    monkeypatch.setenv("SITE_COUNTRIES", "BR,PE,BO,AR")
+    monkeypatch.setenv("SITE_DIR", str(demo_db["site"]))
+    with session() as s:
+        build_site(s, demo_db["site"])
+    c = TestClient(app)
+    r = c.get("/", headers={"CF-IPCountry": "PE", "Accept-Language": "es-PE,es;q=0.9"}, follow_redirects=False)
+    assert r.status_code == 302 and r.headers["location"] == "/pe/es/index.html" and "no-store" in r.headers["cache-control"]
+    r = c.get("/", headers={"CF-IPCountry": "AR", "Accept-Language": "en-US,en;q=0.8"}, follow_redirects=False)
+    assert r.headers["location"] == "/ar/en/index.html"
+    # A saved choice beats the IP country.
+    r = c.get("/", headers={"CF-IPCountry": "AR", "Cookie": "aletheia_sitio=bo"}, follow_redirects=False)
+    assert r.headers["location"] == "/bo/es/index.html"
+    # Uncovered country, or a country not on the site: the chooser (with the time-zone hint).
+    monkeypatch.setenv("SITE_COUNTRIES", "BR")
+    for h in ({"CF-IPCountry": "CL"}, {"CF-IPCountry": "PE"}, {}):
+        r = c.get("/", headers=h, follow_redirects=False)
+        assert r.status_code == 200 and "America/Lima" in r.text
+    assert c.get("/?elegir", headers={"CF-IPCountry": "BR"}, follow_redirects=False).status_code == 200
+    assert pick_lang("fr-FR, pt;q=0.5, en;q=0.7", PROFILES["BR"]) == "en"
+    assert pick_lang(None, PROFILES["PE"]) == "es"
