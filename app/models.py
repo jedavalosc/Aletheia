@@ -833,7 +833,7 @@ class AgentRun(Base):
     tipo: Mapped[str] = mapped_column(String(20))
     edition_id: Mapped[int | None] = mapped_column(ForeignKey("edition.id"), nullable=True)
     autonomy_level: Mapped[int] = mapped_column(Integer)
-    estado: Mapped[str] = mapped_column(String(20), default="corriendo")  # corriendo/ok/fallo/tope_gasto
+    estado: Mapped[str] = mapped_column(String(20), default="corriendo")  # corriendo/ok/fallo/tope_gasto/sin_credito
     iniciado_en: Mapped[datetime] = _now()
     terminado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     costo_centavos: Mapped[float] = mapped_column(Float, default=0)

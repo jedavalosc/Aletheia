@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..config import get_settings
-from ..llm import Completion, complete, parse_json
+from ..llm import Completion, ProviderUnavailable, complete, parse_json
 
 log = logging.getLogger("aletheia.agents")
 
@@ -40,6 +40,9 @@ class Run:
                 st.estado = "ok"
         except BudgetExceeded:
             st.estado, st.error = "omitido", "tope de gasto alcanzado"
+            raise
+        except ProviderUnavailable as e:  # every later call would fail too: stop the run
+            st.estado, st.error = "fallo", f"{type(e).__name__}: {e}"[:2000]
             raise
         except Exception as e:  # noqa: BLE001 - recorded, run continues
             st.estado, st.error = "fallo", f"{type(e).__name__}: {e}"[:2000]
@@ -99,6 +102,10 @@ def agent_run(s: Session, tipo: str, country_id: str, edition_id: int | None = N
     except BudgetExceeded:
         row.estado = "tope_gasto"
         log.warning("run %s stopped at spending cap (%.2f cents)", row.id, row.costo_centavos)
+    except ProviderUnavailable as e:
+        row.estado = "sin_credito"
+        row.resumen = {**(row.resumen or {}), "error": f"{type(e).__name__}: {e}"[:2000]}
+        raise
     except Exception as e:
         row.estado = "fallo"
         row.resumen = {**(row.resumen or {}), "error": f"{type(e).__name__}: {e}"[:2000]}

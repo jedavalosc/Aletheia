@@ -32,6 +32,7 @@ from ..chat.store import purge_expired
 from ..config import get_settings
 from ..db import session
 from ..editorial import verify_brief_all_languages
+from ..llm import ProviderUnavailable, balance, complete
 
 BRT = ZoneInfo("America/Sao_Paulo")
 log = logging.getLogger("aletheia.pipeline")
@@ -111,6 +112,50 @@ def draft(window: dict) -> dict:
         return draft_edition(s, ed, disparado_por="pipeline")
 
 
+def preflight() -> dict:
+    """Before spending an hour on the week: check that the model account answers at all.
+
+    Raises ProviderUnavailable when the account is refused (no credit, suspended, bad key), so the run
+    stops before collection instead of failing hundreds of calls one by one (editions 8 to 10, D61).
+    A low balance only warns."""
+    cfg = get_settings()
+    out: dict = {}
+    seen = set()
+    for role, key, base_url in (("agent", cfg.agent_api_key, cfg.agent_base_url),
+                                ("verifier", cfg.verifier_api_key, cfg.verifier_base_url)):
+        if not key:
+            raise ProviderUnavailable(f"Sem chave de modelo para o papel {role}.")
+        b = balance(cfg, role)
+        if b is not None:
+            out[f"saldo_{role}"] = b
+            if b <= 0:
+                raise ProviderUnavailable(f"Saldo do provedor esgotado ({b}) para o papel {role}.")
+        if (key, base_url) in seen:
+            continue
+        seen.add((key, base_url))
+        try:
+            complete(cfg, "Answer with one word.", "ping", json_mode=False, max_tokens=16, role=role)
+        except ProviderUnavailable:
+            raise
+        except Exception as e:  # noqa: BLE001 - a transient error is not a reason to skip the week
+            log.warning("Pré-verificação do modelo (%s) falhou sem recusar a conta: %s", role, e)
+        out[f"ok_{role}"] = True
+    return out
+
+
+def _alert(country: str, tipo: str, target_tipo: str, target_id, motivo: str, datos: dict | None = None) -> None:
+    """A priority-1 item in the editor's queue, deduplicated while pending."""
+    with session() as s:
+        existing = s.scalars(select(m.ReviewItem).where(m.ReviewItem.tipo == tipo, m.ReviewItem.target_tipo == target_tipo,
+                                                        m.ReviewItem.target_id == str(target_id),
+                                                        m.ReviewItem.estado == "pendiente")).first()
+        if existing:
+            existing.motivo, existing.datos = motivo, {**existing.datos, **(datos or {})}
+            return
+        s.add(m.ReviewItem(country_id=country, tipo=tipo, target_tipo=target_tipo, target_id=str(target_id),
+                           motivo=motivo, datos=datos or {}, prioridad=1))
+
+
 def run(force: bool = False, now: datetime | None = None) -> int:
     now = now or datetime.now(timezone.utc)
     country = get_settings().country_code
@@ -133,11 +178,22 @@ def run(force: bool = False, now: datetime | None = None) -> int:
             return 0
         if ed is None:
             ed = ensure_edition(s, country, win)
-    log.info("Recoleção: %s", ingest(win))
-    log.info("Agrupamento: %s", group(win))
-    log.info("Posições: %s", positions(win))
-    log.info("Afirmações: %s", extract(win))
-    log.info("Redação: %s", draft(win))
+        ed_id, ed_num = ed.id, ed.numero
+    try:
+        log.info("Pré-verificação: %s", preflight())
+        log.info("Recoleção: %s", ingest(win))
+        log.info("Agrupamento: %s", group(win))
+        log.info("Posições: %s", positions(win))
+        log.info("Afirmações: %s", extract(win))
+        log.info("Redação: %s", draft(win))
+    except ProviderUnavailable as e:
+        msg = (f"O provedor de modelos recusou a conta: a edição n.º {ed_num} ficou em rascunho, sem crônicas. "
+               f"Recarregue o saldo (ou corrija a chave) e rode o pipeline de novo pelo GitHub (weekly-pipeline, "
+               f"opção forçar) antes de segunda 06:00 BRT.")
+        _alert(country, "provedor_sem_credito", "edition", ed_id, msg, {"erro": str(e)[:500]})
+        log.error("%s Erro: %s", msg, e)
+        print(f"::error title=Pipeline parado::{msg}", flush=True)
+        return 2
     with session() as s:
         ed = s.scalars(select(m.Edition).where(m.Edition.country_id == country,
                                                m.Edition.semana_inicio == win["semana_inicio"],
@@ -155,8 +211,17 @@ def run(force: bool = False, now: datetime | None = None) -> int:
         n_art = len(set(s.scalars(select(m.Article.outlet_id).where(m.Article.fecha_pub >= ed.semana_inicio,
                                                                    m.Article.fecha_pub <= ed.corte_ingesta))))
         _ingestion_alerts(s, ed)
+        n_briefs = len(list(s.scalars(select(m.NeutralBrief.id).where(m.NeutralBrief.edition_id == ed.id))))
         ed.estado = "en_revision"
         log.info("Edição n.º %s em revisão: %d eventos, %d veículos ativos.", ed.numero, len(ed.events), n_art)
+        ed_id, ed_num, n_events = ed.id, ed.numero, len(ed.events)
+    if n_events == 0 or n_briefs == 0:
+        msg = (f"A edição n.º {ed_num} terminou sem {'eventos' if n_events == 0 else 'crônicas'}. "
+               f"Veja em Corridas qual etapa falhou antes de rodar de novo.")
+        _alert(country, "edicion_vacia", "edition", ed_id, msg, {"eventos": n_events, "cronicas": n_briefs})
+        log.error(msg)
+        print(f"::error title=Edição vazia::{msg}", flush=True)
+        return 3
     return 0
 
 

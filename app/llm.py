@@ -9,6 +9,20 @@ from dataclasses import dataclass
 import httpx
 
 
+class ProviderUnavailable(RuntimeError):
+    """The provider refuses the account itself (no credit, suspended, bad key), not this one request.
+    Every later call will fail the same way, so the pipeline must stop instead of retrying."""
+
+
+_ACCOUNT_MARKERS = ("quota", "balance", "suspended", "billing", "recharge", "insufficient", "credit")
+
+
+def is_account_error(status: int, body: str) -> bool:
+    if status in (401, 402, 403):
+        return True
+    return status == 429 and any(k in body.lower() for k in _ACCOUNT_MARKERS)
+
+
 @dataclass
 class Completion:
     text: str
@@ -61,11 +75,29 @@ def complete(settings, system: str, user: str, json_mode: bool = True, max_token
             if not text and choice.get("finish_reason") == "length":
                 raise RuntimeError(f"{model}: max_tokens={mt} exhausted before any answer (reasoning budget)")
             return Completion(text, u.get("prompt_tokens", 0), u.get("completion_tokens", 0), d.get("model", model))
+        if is_account_error(r.status_code, r.text):
+            raise ProviderUnavailable(f"Provider refused the account ({r.status_code}): {r.text[:300]}")
         if 400 <= r.status_code < 500 and r.status_code != 429:
             raise RuntimeError(f"Provider error {r.status_code}: {r.text[:300]}")
         last = f"{r.status_code}: {r.text[:300]}"
         time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"Provider error: {last}")
+
+
+def balance(settings, role: str = "agent") -> float | None:
+    """Available balance on Moonshot (GET /users/me/balance), or None where the provider has no such endpoint
+    or the call fails. Best effort: never raises."""
+    base_url, key = ((settings.verifier_base_url, settings.verifier_api_key) if role == "verifier"
+                     else (settings.agent_base_url, settings.agent_api_key))
+    if not key or "moonshot" not in (base_url or ""):
+        return None
+    try:
+        r = httpx.get(base_url.rstrip("/") + "/users/me/balance", timeout=20, headers={"Authorization": f"Bearer {key}"})
+        if r.status_code != 200:
+            return None
+        return float(r.json()["data"]["available_balance"])
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def parse_json(text: str) -> dict:
