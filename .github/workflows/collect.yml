@@ -11,11 +11,23 @@ on:
   workflow_dispatch:
 concurrency: { group: collect, cancel-in-progress: false }
 jobs:
+  paises:
+    # Tolerates a variable typed as BR,PE or [BR, PE] instead of strict JSON (D64).
+    runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.p.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          RAW: ${{ vars.COLLECT_COUNTRIES }}
+        run: python3 scripts/country_list.py
   collect:
+    needs: paises
     strategy:
       fail-fast: false
       matrix:
-        pais: ${{ fromJSON(vars.COLLECT_COUNTRIES || '["BR"]') }}
+        pais: ${{ fromJSON(needs.paises.outputs.lista) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

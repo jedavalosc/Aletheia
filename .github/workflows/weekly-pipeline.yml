@@ -20,12 +20,24 @@ on:
         type: string
         default: ""
 jobs:
+  paises:
+    # Tolerates a list typed as BR,PE or [BR, PE] instead of strict JSON (D64).
+    runs-on: ubuntu-latest
+    outputs:
+      lista: ${{ steps.p.outputs.lista }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          RAW: ${{ inputs.paises || vars.PIPELINE_COUNTRIES }}
+        run: python3 scripts/country_list.py
   pipeline:
+    needs: paises
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
-        pais: ${{ fromJSON(inputs.paises || vars.PIPELINE_COUNTRIES || '["BR"]') }}
+        pais: ${{ fromJSON(needs.paises.outputs.lista) }}
     runs-on: ubuntu-latest
     # Collection, grouping, positions (up to ~25 min the first time), claims, drafting and translation.
     timeout-minutes: 120
