@@ -217,7 +217,7 @@ UI = {
     "wip_note": {"pt": "{site} está em preparação. A primeira edição sai em breve.", "es": "{site} está en preparación. La primera edición sale pronto.", "en": "{site} is being prepared. The first edition is coming soon."},
     "wip_hero": {"pt": "Animação de abertura do Aletheia News", "es": "Animación de apertura de Aletheia News", "en": "Aletheia News opening animation"},
     "wip_play": {"pt": "Ver o manifesto", "es": "Ver el manifiesto", "en": "Watch the manifesto"},
-    "wip_play_note": {"pt": "45 s, com música", "es": "45 s, con música", "en": "45 s, with music"},
+    "wip_play_note": {"pt": "52 s, com música", "es": "52 s, con música", "en": "52 s, with music"},
     "wip_manifesto": {"pt": "Manifesto audiovisual do Aletheia News", "es": "Manifiesto audiovisual de Aletheia News", "en": "Aletheia News audiovisual manifesto"},
     "wip_back_loop": {"pt": "Fechar o manifesto", "es": "Cerrar el manifiesto", "en": "Close the manifesto"},
     "archive": {"pt": "Edições anteriores", "es": "Ediciones anteriores", "en": "Past editions"},
