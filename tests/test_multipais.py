@@ -56,7 +56,7 @@ def test_site_has_a_section_per_country(demo_db, monkeypatch):
     assert '<html lang="es-PE"' in pe or 'lang="es' in pe
     assert 'aria-current="true">Perú' in pe
     # No edition yet: a coming-soon page with why/what/how, and no links to pages that do not exist yet.
-    assert "Próximamente" in pe and "Por qué lo hacemos" in pe and "Cómo lo hacemos" in pe
+    assert "Próximamente" in pe and "Por qué" in pe and "Cómo" in pe and pe.index("Por qué<") < pe.index("Cómo<") < pe.index("Qué<")
     assert "metodologia.html" not in pe and "contestar.html" not in pe
     assert not (site / "pe" / "es" / "metodologia.html").exists()
     for slug in ("pe", "bo", "ar"):
@@ -89,7 +89,7 @@ def test_home_opens_the_visitors_edition(demo_db, monkeypatch):
     r = c.get("/", headers={"CF-IPCountry": "PE", "Accept-Language": "es-PE,es;q=0.9"}, follow_redirects=False)
     assert r.status_code == 302 and r.headers["location"] == "/pe/es/index.html" and "no-store" in r.headers["cache-control"]
     r = c.get("/", headers={"CF-IPCountry": "AR", "Accept-Language": "en-US,en;q=0.8"}, follow_redirects=False)
-    assert r.headers["location"] == "/ar/en/index.html"
+    assert r.headers["location"] == "/ar/es/index.html"  # local language first, even for an English browser (D67)
     # A saved choice beats the IP country.
     r = c.get("/", headers={"CF-IPCountry": "AR", "Cookie": "aletheia_sitio=bo"}, follow_redirects=False)
     assert r.headers["location"] == "/bo/es/index.html"
@@ -99,7 +99,7 @@ def test_home_opens_the_visitors_edition(demo_db, monkeypatch):
         r = c.get("/", headers=h, follow_redirects=False)
         assert r.status_code == 200 and "America/Lima" in r.text
     assert c.get("/?elegir", headers={"CF-IPCountry": "BR"}, follow_redirects=False).status_code == 200
-    assert pick_lang("fr-FR, pt;q=0.5, en;q=0.7", PROFILES["BR"]) == "en"
+    assert pick_lang("fr-FR, pt;q=0.5, en;q=0.7", PROFILES["BR"]) == "pt"
     assert pick_lang(None, PROFILES["PE"]) == "es"
 
 
