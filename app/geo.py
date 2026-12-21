@@ -30,22 +30,7 @@ def pick_country(cookie: str | None, header: str | None, avail: list[Profile]) -
 
 
 def pick_lang(accept_language: str | None, prof: Profile) -> str:
-    """First pt/es/en in Accept-Language (by q order); otherwise the country's source language."""
-    items = []
-    for i, part in enumerate((accept_language or "").split(",")):
-        bits = part.strip().split(";")
-        tag = bits[0].strip().lower()
-        q = 1.0
-        for b in bits[1:]:
-            b = b.strip()
-            if b.startswith("q="):
-                try:
-                    q = float(b[2:])
-                except ValueError:
-                    q = 0.0
-        if tag:
-            items.append((-q, i, tag.split("-")[0]))
-    for _, _, lang in sorted(items):
-        if lang in LANGS:
-            return lang
+    """The country's own language, whatever the browser prefers (D67): each edition is written for its
+    country, so it opens in Portuguese (BR) or Spanish (PE, BO, AR). The other languages, English
+    included, stay one click away in the language switcher."""
     return prof.source_lang

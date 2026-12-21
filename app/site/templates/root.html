@@ -34,10 +34,8 @@
              tz.indexOf("America/Argentina/") === 0 || tz === "America/Buenos_Aires" ? "ar" :
              br.indexOf(tz.replace("America/", "")) >= 0 && tz.indexOf("America/") === 0 ? "br" : "";
   if (!slug || roots.indexOf("/" + slug) < 0) return;
-  var src = {{ countries|map(attribute='source_lang')|list|tojson }}[roots.indexOf("/" + slug)], lang = src;
-  var prefs = navigator.languages || [navigator.language || ""];
-  for (var i = 0; i < prefs.length; i++) { var l = (prefs[i] || "").slice(0, 2).toLowerCase();
-    if (l === "pt" || l === "es" || l === "en") { lang = l; break; } }
+  // D67: the country's own language first; English and the others are in the language switcher.
+  var lang = {{ countries|map(attribute='source_lang')|list|tojson }}[roots.indexOf("/" + slug)];
   location.replace("/" + slug + "/" + lang + "/index.html");
 })();
 </script>
