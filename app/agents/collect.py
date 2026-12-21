@@ -27,6 +27,7 @@ from xml.etree import ElementTree as ET
 import feedparser
 import httpx
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from .. import models as m
@@ -171,9 +172,9 @@ def parse_news_sitemap(content: bytes) -> list[dict]:
 
 def store(s: Session, outlet: m.Outlet, items: list[dict], tipo: str, now: datetime) -> tuple[int, int]:
     new = enriched = 0
-    for it in items:
-        cu = canonical_url(it["url"])
-        h = hashlib.sha256(cu.encode()).hexdigest()
+    keyed = sorted(((hashlib.sha256(canonical_url(it["url"]).encode()).hexdigest(), canonical_url(it["url"]), it)
+                    for it in items), key=lambda x: x[0])  # one lock order for every job: no deadlocks
+    for h, cu, it in keyed:
         row = s.scalars(select(m.Article).where(m.Article.hash_texto == h)).first()
         if row is not None:
             # A sitemap entry may arrive before the RSS one: keep the richer record.
@@ -185,10 +186,21 @@ def store(s: Session, outlet: m.Outlet, items: list[dict], tipo: str, now: datet
         fecha = it["fecha"] or now
         if fecha > now + timedelta(hours=2):
             fecha = now  # wrong future dates in some feeds
-        s.add(m.Article(outlet_id=outlet.id, url=cu, titular=it["titular"], resumen=it.get("resumen"), cuerpo=None,
-                        cuerpo_permitido=False, fecha_pub=fecha, autor=it.get("autor"), idioma=outlet.idioma or "pt",
-                        hash_texto=h, es_ficticio=False, fuente_ingesta=tipo, recolectado_en=now))
-        new += 1
+        values = dict(outlet_id=outlet.id, url=cu, titular=it["titular"], resumen=it.get("resumen"), cuerpo=None,
+                      cuerpo_permitido=False, fecha_pub=fecha, autor=it.get("autor"), idioma=outlet.idioma or "pt",
+                      hash_texto=h, es_ficticio=False, fuente_ingesta=tipo, recolectado_en=now)
+        if s.get_bind().dialect.name == "postgresql":
+            # Countries are collected by parallel jobs and each run commits only at its end, so two jobs can
+            # both see a shared URL (an outlet's feed carrying another country's story) as new. The first
+            # insert wins; the other skips instead of failing the whole run (D65).
+            res = s.execute(pg_insert(m.Article).values(**values)
+                            .on_conflict_do_nothing(index_elements=["hash_texto"]).returning(m.Article.id))
+            if res.first() is not None:
+                new += 1
+        else:
+            s.add(m.Article(**values))
+            s.flush()
+            new += 1
     s.flush()
     return new, enriched
 
@@ -248,6 +260,10 @@ def collect(s: Session, country_id: str = "BR", disparado_por: str = "cli", only
                     totals["nuevos"] += new
                     totals["enriquecidos"] += enr
                 feeds[i] = f
+                try:
+                    s.commit()  # short transactions: parallel country jobs never wait long on each other's rows
+                except Exception:  # noqa: BLE001 - a failed feed must not take the rest of the run down
+                    s.rollback()
             o.feeds = feeds  # reassign so the JSON change is persisted
         with run.step("vigilancia_ingesta") as st:
             stale = []
