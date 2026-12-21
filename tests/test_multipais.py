@@ -114,3 +114,18 @@ def test_coming_soon_page_has_hero_loop_and_manifesto(demo_db, monkeypatch):
     for f in ("hero-loop.webm", "hero-loop.mp4", "hero-poster.jpg", "manifiesto.webm", "manifiesto.mp4"):
         assert f"/static/video/{f}" in pe and (site / "static" / "video" / f).exists()
     assert "autoplay muted loop playsinline" in pe and 'id="manifesto"' in pe
+
+
+def test_public_site_hides_demo_unless_asked(demo_db, monkeypatch):
+    from app.db import session
+    from app.site.build import build_site
+    monkeypatch.setenv("SITE_COUNTRIES", "BR")
+    monkeypatch.setenv("SITE_SHOW_DEMO", "0")
+    with session() as s:
+        site = build_site(s, demo_db["site"])
+    br = (site / "br" / "pt" / "index.html").read_text()
+    assert "Em breve" in br and "Itaquara" not in br
+    monkeypatch.setenv("SITE_SHOW_DEMO", "1")
+    with session() as s:
+        site = build_site(s, demo_db["site"])
+    assert "Itaquara" in (site / "br" / "pt" / "index.html").read_text()

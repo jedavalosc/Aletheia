@@ -84,6 +84,9 @@ class Settings:
     # Countries shown on the public site, in this order (only those configured in the database appear).
     site_countries: tuple = field(default_factory=lambda: tuple(
         c.strip().upper() for c in os.environ.get("SITE_COUNTRIES", "BR,PE,BO,AR").split(",") if c.strip()))
+    # Show the fictional demo edition on the public site. Off by default: a country whose only published
+    # edition is the demo shows the coming-soon page. Local development and tests turn it on.
+    site_show_demo: bool = field(default_factory=lambda: os.environ.get("SITE_SHOW_DEMO", "0").lower() in ("1", "true", "yes"))
     # Header with the visitor's ISO country code set by a CDN in front of the site (Cloudflare: CF-IPCountry).
     # Read only to pick the edition on "/"; never stored or logged (D63).
     geo_header: str = field(default_factory=lambda: os.environ.get("GEO_COUNTRY_HEADER", "cf-ipcountry").lower())

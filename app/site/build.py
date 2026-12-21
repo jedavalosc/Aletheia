@@ -37,8 +37,10 @@ def _env() -> Environment:
 
 
 def published_editions(s: Session, country: str) -> list[m.Edition]:
-    return s.scalars(select(m.Edition).where(m.Edition.country_id == country, m.Edition.estado == "publicada")
-                     .order_by(m.Edition.numero.desc())).all()
+    q = select(m.Edition).where(m.Edition.country_id == country, m.Edition.estado == "publicada")
+    if not get_settings().site_show_demo:
+        q = q.where(m.Edition.es_demo.is_(False))
+    return s.scalars(q.order_by(m.Edition.numero.desc())).all()
 
 
 def _tr_note(tr: Tr, tipo: str, sid: int, campo: str, lang: str, source_lang: str = "pt") -> str | None:

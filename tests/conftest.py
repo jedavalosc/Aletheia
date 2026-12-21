@@ -27,6 +27,7 @@ def demo_db(db_url, tmp_path_factory):
     os.environ["DATABASE_URL"] = db_url
     site = tmp_path_factory.mktemp("site") / "site"
     os.environ["SITE_DIR"] = str(site)
+    os.environ["SITE_SHOW_DEMO"] = "1"
     from app import db
     db._engine = None
     db._Session = None
