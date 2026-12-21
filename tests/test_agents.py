@@ -121,3 +121,29 @@ def test_review_queue_dedupes(demo_db):
             run.review("fuente_fallando", "outlet", 1, "falhou de novo")
         n = s.scalars(select(m.ReviewItem).where(m.ReviewItem.tipo == "fuente_fallando")).all()
         assert len(n) == 1
+
+
+def test_store_skips_url_another_job_already_inserted(demo_db):
+    """Two country jobs may both see a shared URL as new; the second insert must skip, not fail (D65)."""
+    from datetime import datetime, timezone
+    from sqlalchemy import select
+    from app import models as m
+    from app.agents.collect import store
+    from app.db import session
+    now = datetime.now(timezone.utc)
+    item = {"url": "https://www.infobae.com/politica/2026/12/21/shared-story", "titular": "Shared story",
+            "fecha": now, "resumen": None, "autor": None}
+    with session() as s1, session() as s2:
+        o1, o2 = s1.scalars(select(m.Outlet)).all()[:2]
+        assert store(s1, o1, [item, dict(item)], "rss", now) == (1, 0)  # duplicate inside one feed too
+        s1.commit()
+        o2 = s2.get(m.Outlet, o2.id)
+
+        class _Nothing:
+            def first(self):
+                return None
+        # The race: s2's existence check ran before s1 committed, so it saw nothing. ON CONFLICT must skip.
+        s2.scalars = lambda *a, **k: _Nothing()
+        assert store(s2, o2, [item], "rss", now) == (0, 0)
+    with session() as s:
+        assert len(s.scalars(select(m.Article).where(m.Article.url == item["url"])).all()) == 1
