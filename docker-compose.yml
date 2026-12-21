@@ -19,6 +19,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://aletheia:aletheia@db:5432/aletheia
       PUBLIC_BASE_URL: http://localhost:8080
+      SITE_SHOW_DEMO: "1"
     ports: ["8080:8080"]
   pipeline:
     build: .
