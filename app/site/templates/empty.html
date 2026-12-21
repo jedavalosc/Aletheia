@@ -1,5 +1,42 @@
 {% extends "base.html" %}
 {% block main %}
-<div class="col"><h1>{{ site_name }}</h1><p>{{ t('no_edition', lang) }}</p>
+<figure class="hero">
+  <video id="hero" class="hero-video" autoplay muted loop playsinline preload="auto" poster="/static/video/hero-poster.jpg" aria-label="{{ t('wip_hero', lang) }}">
+    <source src="/static/video/hero-loop.webm" type="video/webm"><source src="/static/video/hero-loop.mp4" type="video/mp4"></video>
+  <video id="manifesto" class="hero-video" controls playsinline preload="none" poster="/static/video/hero-poster.jpg" aria-label="{{ t('wip_manifesto', lang) }}" hidden>
+    <source src="/static/video/manifiesto.webm" type="video/webm"><source src="/static/video/manifiesto.mp4" type="video/mp4"></video>
+  <div class="hero-bar ui">
+    <button type="button" id="hero-play" class="hero-play"><span aria-hidden="true">▶</span> {{ t('wip_play', lang) }}</button>
+    <span class="small">{{ t('wip_play_note', lang) }}</span>
+    <button type="button" id="hero-close" class="hero-close" hidden>{{ t('wip_back_loop', lang) }}</button>
+  </div>
+</figure>
+<div class="col wip">
+  <p class="wip-badge ui">{{ t('wip_badge', lang) }}</p>
+  <h1>{{ site_name }}</h1>
+  <p class="wip-lead">{{ t('wip_lead', lang, site=site_name) }}</p>
+  <h2 class="ui">{{ t('wip_why_h', lang) }}</h2>
+  <p>{{ t('wip_why', lang) }}</p>
+  <h2 class="ui">{{ t('wip_what_h', lang) }}</h2>
+  <ul class="wip-list">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul>
+  <h2 class="ui">{{ t('wip_how_h', lang) }}</h2>
+  <ol class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ol>
+  <p class="ui small wip-note">{{ t('wip_note', lang) }}</p>
+  <nav class="lang ui small" aria-label="{{ t('language', lang) }}">{% for l in LANGS %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>
 </div>
+<script>
+(function () {
+  var hero = document.getElementById("hero"), man = document.getElementById("manifesto"),
+      play = document.getElementById("hero-play"), close = document.getElementById("hero-close");
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { hero.removeAttribute("autoplay"); hero.pause(); }
+  function back() { man.pause(); man.hidden = true; close.hidden = true; play.hidden = false; hero.hidden = false;
+    if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) hero.play(); play.focus(); }
+  play.addEventListener("click", function () {
+    hero.pause(); hero.hidden = true; man.hidden = false; play.hidden = true; close.hidden = false;
+    man.currentTime = 0; man.muted = false; man.play(); man.focus();
+  });
+  close.addEventListener("click", back);
+  man.addEventListener("ended", back);
+})();
+</script>
 {% endblock %}

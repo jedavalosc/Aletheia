@@ -54,7 +54,11 @@ def test_site_has_a_section_per_country(demo_db, monkeypatch):
         assert f"/{slug}/" in root and name in root
     pe = (site / "pe" / "es" / "index.html").read_text()
     assert '<html lang="es-PE"' in pe or 'lang="es' in pe
-    assert 'href="/pe/es/metodologia.html"' in pe and 'aria-current="true">Perú' in pe
+    assert 'aria-current="true">Perú' in pe
+    # No edition yet: a coming-soon page with why/what/how, and no links to pages that do not exist yet.
+    assert "Próximamente" in pe and "Por qué lo hacemos" in pe and "Cómo lo hacemos" in pe
+    assert "metodologia.html" not in pe and "contestar.html" not in pe
+    assert not (site / "pe" / "es" / "metodologia.html").exists()
     for slug in ("pe", "bo", "ar"):
         for lang in ("es", "pt", "en"):
             assert (site / slug / lang / "index.html").exists()
@@ -97,3 +101,16 @@ def test_home_opens_the_visitors_edition(demo_db, monkeypatch):
     assert c.get("/?elegir", headers={"CF-IPCountry": "BR"}, follow_redirects=False).status_code == 200
     assert pick_lang("fr-FR, pt;q=0.5, en;q=0.7", PROFILES["BR"]) == "en"
     assert pick_lang(None, PROFILES["PE"]) == "es"
+
+
+
+def test_coming_soon_page_has_hero_loop_and_manifesto(demo_db, monkeypatch):
+    from app.db import session
+    from app.site.build import build_site
+    monkeypatch.setenv("SITE_COUNTRIES", "BR,PE")
+    with session() as s:
+        site = build_site(s, demo_db["site"])
+    pe = (site / "pe" / "es" / "index.html").read_text()
+    for f in ("hero-loop.webm", "hero-loop.mp4", "hero-poster.jpg", "manifiesto.webm", "manifiesto.mp4"):
+        assert f"/static/video/{f}" in pe and (site / "static" / "video" / f).exists()
+    assert "autoplay muted loop playsinline" in pe and 'id="manifesto"' in pe
