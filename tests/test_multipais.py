@@ -103,23 +103,14 @@ def test_home_opens_the_visitors_edition(demo_db, monkeypatch):
     assert pick_lang(None, PROFILES["PE"]) == "es"
 
 
-def test_landing_video_embed():
-    from app.site.build import video_embed
-    assert video_embed("https://www.youtube.com/watch?v=dQw4w9WgXcQ")["src"].startswith("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ")
-    assert video_embed("https://youtu.be/dQw4w9WgXcQ")["kind"] == "iframe"
-    assert video_embed("https://vimeo.com/123456")["src"] == "https://player.vimeo.com/video/123456?dnt=1"
-    assert video_embed("https://cdn.example.org/a.mp4") == {"kind": "video", "src": "https://cdn.example.org/a.mp4"}
-    assert video_embed("") is None and video_embed("http://x/a.mp4") is None and video_embed("https://example.org/") is None
 
-
-def test_coming_soon_page_shows_video_only_when_set(demo_db, monkeypatch):
+def test_coming_soon_page_has_hero_loop_and_manifesto(demo_db, monkeypatch):
     from app.db import session
     from app.site.build import build_site
     monkeypatch.setenv("SITE_COUNTRIES", "BR,PE")
     with session() as s:
         site = build_site(s, demo_db["site"])
-    assert "wip-video" not in (site / "pe" / "es" / "index.html").read_text()
-    monkeypatch.setenv("LANDING_VIDEO_URL", "https://youtu.be/dQw4w9WgXcQ")
-    with session() as s:
-        site = build_site(s, demo_db["site"])
-    assert "youtube-nocookie.com/embed/dQw4w9WgXcQ" in (site / "pe" / "es" / "index.html").read_text()
+    pe = (site / "pe" / "es" / "index.html").read_text()
+    for f in ("hero-loop.webm", "hero-loop.mp4", "hero-poster.jpg", "manifiesto.webm", "manifiesto.mp4"):
+        assert f"/static/video/{f}" in pe and (site / "static" / "video" / f).exists()
+    assert "autoplay muted loop playsinline" in pe and 'id="manifesto"' in pe
