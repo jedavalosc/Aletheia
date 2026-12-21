@@ -93,7 +93,9 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Content-Security-Policy",
                             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                            "script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'")
+                            "script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; "
+                            # Landing video (LANDING_VIDEO_URL): privacy-mode YouTube/Vimeo players or a video file.
+                            "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; media-src 'self' https:")
     return resp
 
 

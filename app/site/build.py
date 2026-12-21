@@ -373,6 +373,22 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
             "demo": bool(eds and eds[0].es_demo)}
 
 
+def video_embed(url: str) -> dict | None:
+    """LANDING_VIDEO_URL -> what the coming-soon page embeds. YouTube and Vimeo use their privacy modes."""
+    url = (url or "").strip()
+    if not url.startswith("https://"):
+        return None
+    yt = re.match(r"https://(?:www\.|m\.)?(?:youtube\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/)|youtu\.be/)([\w-]{11})", url)
+    if yt:
+        return {"kind": "iframe", "src": f"https://www.youtube-nocookie.com/embed/{yt.group(1)}?rel=0"}
+    vm = re.match(r"https://(?:www\.|player\.)?vimeo\.com/(?:video/)?(\d+)", url)
+    if vm:
+        return {"kind": "iframe", "src": f"https://player.vimeo.com/video/{vm.group(1)}?dnt=1"}
+    if re.search(r"\.(mp4|webm)(\?|$)", url, re.I):
+        return {"kind": "video", "src": url}
+    return None
+
+
 def _redirect_html(target: str) -> str:
     """Static redirect that keeps the query string and the #fragment (claim links)."""
     t_json = json.dumps(target)
@@ -391,7 +407,8 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     tmp.mkdir(parents=True)
     shutil.copytree(HERE / "static", tmp / "static")
     env = _env()
-    base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days}
+    base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days,
+            "video": video_embed(settings.landing_video_url)}
     profiles = site_countries(s)
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]

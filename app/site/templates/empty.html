@@ -4,6 +4,7 @@
   <p class="wip-badge ui">{{ t('wip_badge', lang) }}</p>
   <h1>{{ site_name }}</h1>
   <p class="wip-lead">{{ t('wip_lead', lang, site=site_name) }}</p>
+  {% if video %}<figure class="wip-video">{% if video.kind == 'iframe' %}<iframe src="{{ video.src }}" title="{{ t('wip_video', lang) }}" loading="lazy" allow="fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{% else %}<video src="{{ video.src }}" controls preload="metadata" playsinline aria-label="{{ t('wip_video', lang) }}"></video>{% endif %}</figure>{% endif %}
   <h2 class="ui">{{ t('wip_why_h', lang) }}</h2>
   <p>{{ t('wip_why', lang) }}</p>
   <h2 class="ui">{{ t('wip_what_h', lang) }}</h2>
