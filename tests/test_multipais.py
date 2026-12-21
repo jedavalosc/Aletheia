@@ -54,7 +54,11 @@ def test_site_has_a_section_per_country(demo_db, monkeypatch):
         assert f"/{slug}/" in root and name in root
     pe = (site / "pe" / "es" / "index.html").read_text()
     assert '<html lang="es-PE"' in pe or 'lang="es' in pe
-    assert 'href="/pe/es/metodologia.html"' in pe and 'aria-current="true">Perú' in pe
+    assert 'aria-current="true">Perú' in pe
+    # No edition yet: a coming-soon page with why/what/how, and no links to pages that do not exist yet.
+    assert "Próximamente" in pe and "Por qué lo hacemos" in pe and "Cómo lo hacemos" in pe
+    assert "metodologia.html" not in pe and "contestar.html" not in pe
+    assert not (site / "pe" / "es" / "metodologia.html").exists()
     for slug in ("pe", "bo", "ar"):
         for lang in ("es", "pt", "en"):
             assert (site / slug / lang / "index.html").exists()

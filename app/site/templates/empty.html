@@ -1,5 +1,16 @@
 {% extends "base.html" %}
 {% block main %}
-<div class="col"><h1>{{ site_name }}</h1><p>{{ t('no_edition', lang) }}</p>
+<div class="col wip">
+  <p class="wip-badge ui">{{ t('wip_badge', lang) }}</p>
+  <h1>{{ site_name }}</h1>
+  <p class="wip-lead">{{ t('wip_lead', lang, site=site_name) }}</p>
+  <h2 class="ui">{{ t('wip_why_h', lang) }}</h2>
+  <p>{{ t('wip_why', lang) }}</p>
+  <h2 class="ui">{{ t('wip_what_h', lang) }}</h2>
+  <ul class="wip-list">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul>
+  <h2 class="ui">{{ t('wip_how_h', lang) }}</h2>
+  <ol class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ol>
+  <p class="ui small wip-note">{{ t('wip_note', lang) }}</p>
+  <nav class="lang ui small" aria-label="{{ t('language', lang) }}">{% for l in LANGS %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>
 </div>
 {% endblock %}

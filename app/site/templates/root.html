@@ -11,7 +11,7 @@
 <ul class="countries">
 {% for c in countries %}{% set b = built[c.id] %}
   <li><h2><a href="{{ c.root }}/{{ c.source_lang }}/index.html" lang="{{ c.source_lang }}">{{ c.names[c.source_lang] }}</a></h2>
-  <p class="ui small">{% if b.edition %}{{ t('edition_n', c.source_lang, n=b.edition) }}{% if b.demo %} · {{ t('demo_banner', c.source_lang) }}{% endif %}{% else %}<span lang="{{ c.source_lang }}">{{ t('no_edition', c.source_lang) }}</span>{% endif %}</p>
+  <p class="ui small">{% if b.edition %}{{ t('edition_n', c.source_lang, n=b.edition) }}{% if b.demo %} · {{ t('demo_banner', c.source_lang) }}{% endif %}{% else %}<span lang="{{ c.source_lang }}">{{ t('wip_badge', c.source_lang) }}</span>{% endif %}</p>
   <p class="ui small">{% for l in LANGS %}<a href="{{ c.root }}/{{ l }}/index.html" hreflang="{{ l }}" lang="{{ l }}">{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p></li>
 {% endfor %}
 </ul>

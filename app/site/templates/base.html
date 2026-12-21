@@ -41,7 +41,9 @@
   <p>{{ t('edition_n', lang, n=ed.numero) }} · {{ t('week', lang) }}: {{ ed.semana }} · {{ t('cutoff', lang) }}: {{ ed.corte }}. {{ t('cutoff_note', lang, d=ed.corte_dia) }}</p>
   <p>{{ t('published', lang) }}: {{ ed.publicada }}{% if ed.aprobada_por %} · {{ t('approved_by', lang) }}: {{ ed.aprobada_por }}{% endif %}</p>
 {% endif %}
+{% if ed is defined %}
   <p><a href="{{ root }}/{{ lang }}/metodologia.html">{{ t('methodology', lang) }}</a> · <a href="{{ root }}/{{ lang }}/metodologia.html#indice">{{ t('media_index', lang) }}</a> · <a href="{{ root }}/{{ lang }}/contestar.html">{{ t('dispute_long', lang) }}</a></p>
+{% endif %}
 </div></footer>
 {% if ed is defined %}
 <button class="chat-open" id="chat-open" type="button">{{ t('chat_open', lang) }}</button>
