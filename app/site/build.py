@@ -5,6 +5,8 @@ the old Brazil-only paths (/pt/..., /es/..., /en/...) redirect to /br/.
 Regenerated on approval and at app start (the host filesystem is ephemeral)."""
 from __future__ import annotations
 
+import functools
+import hashlib
 import json
 import re
 import shutil
@@ -29,10 +31,23 @@ HERE = Path(__file__).parent
 PAGE_BUDGET = 300 * 1024
 
 
+@functools.lru_cache(maxsize=None)
+def _asset_digest(rel: str, mtime_ns: int) -> str:
+    return hashlib.sha1((HERE / "static" / rel).read_bytes()).hexdigest()[:10]
+
+
+def asset_url(rel: str) -> str:
+    """/static/<rel>?v=<content hash>: a replaced file gets a new URL, so Cloudflare and browsers
+    never keep serving the old copy (they cache static files by URL)."""
+    f = HERE / "static" / rel
+    return f"/static/{rel}?v={_asset_digest(rel, f.stat().st_mtime_ns)}"
+
+
 def _env() -> Environment:
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
                       trim_blocks=True, lstrip_blocks=True)
     env.globals.update(t=t, fmt_date=fmt_date, fmt_pct=fmt_pct, fmt_num=fmt_num, LANGS=LANGS)
+    env.globals["asset"] = asset_url
     return env
 
 
