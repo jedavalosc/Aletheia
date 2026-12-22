@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block main %}
 <figure class="hero">
-  <video id="hero" class="hero-video" autoplay muted loop playsinline preload="auto" poster="/static/video/hero-poster.jpg" aria-label="{{ t('wip_hero', lang) }}">
-    <source src="/static/video/hero-loop.webm" type="video/webm"><source src="/static/video/hero-loop.mp4" type="video/mp4"></video>
-  <video id="manifesto" class="hero-video" controls playsinline preload="none" poster="/static/video/hero-poster.jpg" aria-label="{{ t('wip_manifesto', lang) }}" hidden>
-    <source src="/static/video/manifiesto.webm" type="video/webm"><source src="/static/video/manifiesto.mp4" type="video/mp4"></video>
+  <video id="hero" class="hero-video" autoplay muted loop playsinline preload="auto" poster="{{ asset('video/hero-poster.jpg') }}" aria-label="{{ t('wip_hero', lang) }}">
+    <source src="{{ asset('video/hero-loop.webm') }}" type="video/webm"><source src="{{ asset('video/hero-loop.mp4') }}" type="video/mp4"></video>
+  <video id="manifesto" class="hero-video" controls playsinline preload="none" poster="{{ asset('video/hero-poster.jpg') }}" aria-label="{{ t('wip_manifesto', lang) }}" hidden>
+    <source src="{{ asset('video/manifiesto.webm') }}" type="video/webm"><source src="{{ asset('video/manifiesto.mp4') }}" type="video/mp4"></video>
   <div class="hero-bar ui">
     <button type="button" id="hero-play" class="hero-play"><span aria-hidden="true">▶</span> {{ t('wip_play', lang) }}</button>
     <span class="small">{{ t('wip_play_note', lang) }}</span>

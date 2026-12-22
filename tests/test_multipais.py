@@ -112,7 +112,7 @@ def test_coming_soon_page_has_hero_loop_and_manifesto(demo_db, monkeypatch):
         site = build_site(s, demo_db["site"])
     pe = (site / "pe" / "es" / "index.html").read_text()
     for f in ("hero-loop.webm", "hero-loop.mp4", "hero-poster.jpg", "manifiesto.webm", "manifiesto.mp4"):
-        assert f"/static/video/{f}" in pe and (site / "static" / "video" / f).exists()
+        assert f"/static/video/{f}?v=" in pe and (site / "static" / "video" / f).exists()
     assert "autoplay muted loop playsinline" in pe and 'id="manifesto"' in pe
 
 
