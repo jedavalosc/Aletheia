@@ -28,6 +28,7 @@ def demo_db(db_url, tmp_path_factory):
     site = tmp_path_factory.mktemp("site") / "site"
     os.environ["SITE_DIR"] = str(site)
     os.environ["SITE_SHOW_DEMO"] = "1"
+    os.environ.setdefault("UMAMI_WEBSITE_ID", "")
     from app import db
     db._engine = None
     db._Session = None

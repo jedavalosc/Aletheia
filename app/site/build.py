@@ -408,7 +408,8 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     tmp.mkdir(parents=True)
     shutil.copytree(HERE / "static", tmp / "static")
     env = _env()
-    base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days}
+    base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days,
+            "umami_id": settings.umami_website_id}
     profiles = site_countries(s)
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]

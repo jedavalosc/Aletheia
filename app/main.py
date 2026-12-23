@@ -93,7 +93,10 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("X-Frame-Options", "DENY")
     resp.headers.setdefault("Content-Security-Policy",
                             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
-                            "script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'")
+                            "script-src 'self' 'unsafe-inline' https://cloud.umami.is; "
+                            # Umami Cloud analytics: the script and where it sends page views.
+                            "connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev; "
+                            "font-src 'self'; frame-ancestors 'none'")
     return resp
 
 
