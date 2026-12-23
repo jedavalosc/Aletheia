@@ -129,3 +129,26 @@ def test_public_site_hides_demo_unless_asked(demo_db, monkeypatch):
     with session() as s:
         site = build_site(s, demo_db["site"])
     assert "Itaquara" in (site / "br" / "pt" / "index.html").read_text()
+
+
+def test_umami_only_when_configured(demo_db, monkeypatch):
+    from app.db import session
+    from app.site.build import build_site
+    monkeypatch.setenv("SITE_COUNTRIES", "BR,PE")
+    monkeypatch.setenv("UMAMI_WEBSITE_ID", "")
+    with session() as s:
+        site = build_site(s, demo_db["site"])
+    assert "umami" not in (site / "pe" / "es" / "index.html").read_text()
+    monkeypatch.setenv("UMAMI_WEBSITE_ID", "8c661cdc-bdf7-4312-9e36-e877253a3f57")
+    with session() as s:
+        site = build_site(s, demo_db["site"])
+    tag = 'src="https://cloud.umami.is/script.js" data-website-id="8c661cdc-bdf7-4312-9e36-e877253a3f57"'
+    for page in ("index.html", "pe/es/index.html", "br/pt/index.html", "br/pt/metodologia.html"):
+        assert tag in (site / page).read_text(), page
+
+
+def test_csp_allows_umami():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    csp = TestClient(app).get("/healthz").headers.get("content-security-policy", "")
+    assert "script-src 'self' 'unsafe-inline' https://cloud.umami.is" in csp and "https://api-gateway.umami.dev" in csp

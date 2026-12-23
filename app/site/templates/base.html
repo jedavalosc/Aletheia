@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="/static/aletheia.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235E5546'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='%23FBFAF7' font-family='Georgia'%3EA%3C/text%3E%3C/svg%3E">
 {% if ed is defined and ed.demo %}<meta name="robots" content="noindex">{% endif %}
-</head>
+{% if umami_id %}<script defer src="https://cloud.umami.is/script.js" data-website-id="{{ umami_id }}"></script>
+{% endif %}</head>
 <body>
 <a class="skip" href="#main">{{ t('skip', lang) }}</a>
 {% if ed is defined %}
