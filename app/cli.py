@@ -50,6 +50,7 @@ def main(argv=None):
     dr.add_argument("--refazer", action="store_true", help="Redige de novo mesmo com crônica existente")
     dr.add_argument("--instrucao", default=None, help="Instrução do editor para o redator")
     dr.add_argument("--disparado-por", default="cli")
+    sub.add_parser("check-models", help="Testa os modelos configurados (sem base de dados), com uma tradução real")
     sub.add_parser("purge-chats", help="Apaga conversas com retenção vencida")
     sub.add_parser("status", help="Resumo das edições, verificação e bandeiras")
     bp = sub.add_parser("build-panel", help="Gera o painel didático (handoff) e verifica registro × código")
@@ -91,6 +92,12 @@ def main(argv=None):
                 bad += 0 if r["ok"] else 1
                 print(f"{mark}{code} {r['medio']}: {r['url']} · {r['detalle']}")
         print(f"{sum(len(v) for v in report.values()) - bad} fontes utilizáveis, {bad} com problema.")
+    elif a.cmd == "check-models":
+        from .agents.modelcheck import check_models
+        rows = check_models()
+        for r in rows:
+            print(json.dumps(r, ensure_ascii=False))
+        sys.exit(0 if all(r["ok"] for r in rows) else 1)
     elif a.cmd == "seed-demo":
         from sqlalchemy import select
         from . import models as m

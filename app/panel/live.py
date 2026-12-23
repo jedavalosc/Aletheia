@@ -73,6 +73,8 @@ def gather() -> dict:
                 {"role": "agentes", "provider": st.agent_provider, "model": st.agent_model, "key": bool(st.agent_api_key)},
                 {"role": "verificador", "provider": st.verifier_provider, "model": st.verifier_model,
                  "key": bool(st.verifier_api_key)},
+                {"role": "traductor", "provider": st.translator_provider, "model": st.translator_model,
+                 "key": bool(st.translator_api_key)},
             ]
         except Exception:  # noqa: BLE001
             out["effective_models"] = []

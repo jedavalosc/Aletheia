@@ -353,7 +353,8 @@ def translate_brief(run: Run, s: Session, brief: m.NeutralBrief, ev: m.Event, cl
         for attempt in range(2):
             with run.step("traductor", f"{lang} · {ev.titulo_provisional[:150]}",
                           {"idioma": lang, "oraciones": len(payload.get("oracoes", {})), "intento": attempt}) as st:
-                out = run.llm(st, system, json.dumps(payload, ensure_ascii=False), TRANSLATE_VERSION, max_tokens=8000)
+                out = run.llm(st, system, json.dumps(payload, ensure_ascii=False), TRANSLATE_VERSION, max_tokens=8000,
+                              role="translator")
                 st.salida = {"claves": {k: len(v) if isinstance(v, dict) else 1 for k, v in (out or {}).items()}}
             if st.estado != "ok" or not isinstance(out, dict):
                 continue

@@ -29,14 +29,29 @@ def _default_verifier_model() -> str:
     return alternatives.get(agent, agent)
 
 
+OPENAI_BASE_URL = "https://api.openai.com/v1"
+OPENAI_MODEL = "gpt-6.1-terra"
+# List prices in US cents per million tokens (input, output), checked 2026-12-23. Used only for the spending caps
+# and the run log; models not listed here use AGENT_PRICE_*.
+MODEL_PRICES = {"kimi-k3": (300, 1500), "kimi-k2.6": (95, 400), "gpt-6.1-terra": (100, 500)}
+
+
+def _second_provider(role: str) -> bool:
+    """With OPENAI_API_KEY set, checking and translation go to OpenAI (D69), unless that role
+    (VERIFIER or TRANSLATOR) has its own provider, model, address or key in the environment."""
+    return bool(os.environ.get("OPENAI_API_KEY")) and not any(
+        os.environ.get(f"{role}_{k}") for k in ("PROVIDER", "MODEL", "BASE_URL", "API_KEY"))
+
+
 def _thinking(env: str, provider: str, model: str) -> str | None:
-    """Kimi reasoning mode for agent and verifier calls: 'disabled', 'enabled', or None (send nothing).
+    """Reasoning mode for agent, verifier and translator calls: 'disabled', 'enabled', or None (send nothing).
+    On OpenAI, app/llm.py sends 'disabled' as reasoning_effort "none", and accepts "low", "medium" or "high".
     Defaults to 'disabled' for Kimi models: with reasoning on, kimi-k3 spends ~10k tokens and ~5 minutes
     per extraction; with it off, ~2k tokens and ~45 s, and the claims still pass the code gates (D40)."""
     v = os.environ.get(env)
     if v is not None:
         return v.strip().lower() or None
-    return "disabled" if provider == "openai_compatible" and model.startswith("kimi-") else None
+    return "disabled" if provider == "openai_compatible" and model.startswith(("kimi-", "gpt-6")) else None
 
 
 def _int(name: str, default: int) -> int:
@@ -114,14 +129,41 @@ class Settings:
                                                                              _int("CHAT_PRICE_OUT_CENTS_PER_MTOK", 1500)))
     # Independent checker for agent output (step 3). Ideally a different provider; defaults to a
     # different model on the same provider when only one key is available (docs/decisiones.md D36).
-    verifier_provider: str = field(default_factory=lambda: os.environ.get("VERIFIER_PROVIDER")
+    verifier_provider: str = field(default_factory=lambda: "openai_compatible" if _second_provider("VERIFIER")
+                                   else os.environ.get("VERIFIER_PROVIDER")
                                    or os.environ.get("AGENT_PROVIDER") or os.environ.get("CHAT_PROVIDER", "anthropic"))
-    verifier_model: str = field(default_factory=lambda: os.environ.get("VERIFIER_MODEL") or _default_verifier_model())
-    verifier_base_url: str = field(default_factory=lambda: os.environ.get("VERIFIER_BASE_URL")
+    verifier_model: str = field(default_factory=lambda: OPENAI_MODEL if _second_provider("VERIFIER")
+                                else os.environ.get("VERIFIER_MODEL") or _default_verifier_model())
+    verifier_base_url: str = field(default_factory=lambda: OPENAI_BASE_URL if _second_provider("VERIFIER")
+                                   else os.environ.get("VERIFIER_BASE_URL")
                                    or os.environ.get("AGENT_BASE_URL") or os.environ.get("CHAT_BASE_URL", "https://api.moonshot.ai/v1"))
-    verifier_api_key: str | None = field(default_factory=lambda: os.environ.get("VERIFIER_API_KEY")
+    verifier_api_key: str | None = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY")
+                                         if _second_provider("VERIFIER") else os.environ.get("VERIFIER_API_KEY")
                                          or os.environ.get("AGENT_API_KEY") or os.environ.get("CHAT_API_KEY")
                                          or os.environ.get("ANTHROPIC_API_KEY") or None)
+    # Translator (step 4). Without OPENAI_API_KEY or TRANSLATOR_*, the same model as the agents.
+    translator_provider: str = field(default_factory=lambda: "openai_compatible" if _second_provider("TRANSLATOR")
+                                     else os.environ.get("TRANSLATOR_PROVIDER") or os.environ.get("AGENT_PROVIDER")
+                                     or os.environ.get("CHAT_PROVIDER", "anthropic"))
+    translator_model: str = field(default_factory=lambda: OPENAI_MODEL if _second_provider("TRANSLATOR")
+                                  else os.environ.get("TRANSLATOR_MODEL") or os.environ.get("AGENT_MODEL")
+                                  or os.environ.get("CHAT_MODEL", "claude-sonnet-5-5"))
+    translator_base_url: str = field(default_factory=lambda: OPENAI_BASE_URL if _second_provider("TRANSLATOR")
+                                     else os.environ.get("TRANSLATOR_BASE_URL") or os.environ.get("AGENT_BASE_URL")
+                                     or os.environ.get("CHAT_BASE_URL", "https://api.moonshot.ai/v1"))
+    translator_api_key: str | None = field(default_factory=lambda: os.environ.get("OPENAI_API_KEY")
+                                           if _second_provider("TRANSLATOR") else os.environ.get("TRANSLATOR_API_KEY")
+                                           or os.environ.get("AGENT_API_KEY") or os.environ.get("CHAT_API_KEY")
+                                           or os.environ.get("ANTHROPIC_API_KEY") or None)
+
+    def model_for(self, role: str) -> str:
+        return {"verifier": self.verifier_model, "translator": self.translator_model}.get(role, self.agent_model)
+
+    def price_for(self, role: str) -> tuple[int, int]:
+        """(input, output) in cents per million tokens for the model that plays this role."""
+        return MODEL_PRICES.get(self.model_for(role),
+                                (self.agent_price_in_cents_per_mtok, self.agent_price_out_cents_per_mtok))
+
     @property
     def agent_thinking(self) -> str | None:
         return _thinking("AGENT_THINKING", self.agent_provider, self.agent_model)
@@ -129,6 +171,11 @@ class Settings:
     @property
     def verifier_thinking(self) -> str | None:
         return _thinking("VERIFIER_THINKING", self.verifier_provider, self.verifier_model)
+
+    @property
+    def translator_thinking(self) -> str | None:
+        return _thinking("TRANSLATOR_THINKING" if "TRANSLATOR_THINKING" in os.environ else "AGENT_THINKING",
+                         self.translator_provider, self.translator_model)
 
     collector_user_agent: str = field(default_factory=lambda: os.environ.get(
         "COLLECTOR_USER_AGENT", "AletheiaNewsBot/0.1 (+https://aletheia-news.org/pt/metodologia.html)"))

@@ -319,7 +319,8 @@ def model_settings(src: Source) -> list[dict]:
     """Which provider and model each role uses, as configured in files (never live secrets)."""
     rows = []
     for role, prov, model in (("chat", "CHAT_PROVIDER", "CHAT_MODEL"), ("agentes", "AGENT_PROVIDER", "AGENT_MODEL"),
-                              ("verificador", "VERIFIER_PROVIDER", "VERIFIER_MODEL")):
+                              ("verificador", "VERIFIER_PROVIDER", "VERIFIER_MODEL"),
+                              ("traductor", "TRANSLATOR_PROVIDER", "TRANSLATOR_MODEL")):
         rows.append({"role": role, "provider_var": prov, "model_var": model})
     return rows
 

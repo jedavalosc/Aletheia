@@ -215,9 +215,13 @@ def _spec(src: Source, items: list[str]) -> list[dict]:
 def _model_config(f: dict, role: str) -> list[dict]:
     """Where the model for a role is set: Render, workflows, code default."""
     chain = {"chat": ["CHAT_MODEL"], "agent": ["AGENT_MODEL", "CHAT_MODEL"],
-             "verifier": ["VERIFIER_MODEL", "AGENT_MODEL", "CHAT_MODEL"]}[role]
+             "verifier": ["VERIFIER_MODEL", "AGENT_MODEL", "CHAT_MODEL"],
+             "translator": ["TRANSLATOR_MODEL", "AGENT_MODEL", "CHAT_MODEL"]}[role]
     env = {r["name"]: r for r in f["env"]}
     out = []
+    if role in ("verifier", "translator"):
+        from ..config import OPENAI_MODEL
+        out.append({"var": "OPENAI_API_KEY", "value": OPENAI_MODEL, "where": "app/config.py (con la clave, D69)"})
     for var in chain:
         r = env.get(var)
         if not r:
@@ -429,7 +433,7 @@ def build_context(src: Source, f: dict, reg: dict, ann: dict, live: dict | None)
     agents = []
     for ag in reg.get("agentes", []):
         role = ag.get("rol_modelo")
-        cfg = _model_config(f, "chat" if role == "chat" else ("verifier" if role == "verifier" else "agent")) if role else []
+        cfg = _model_config(f, role if role in ("chat", "verifier", "translator") else "agent") if role else []
         agents.append({
             **ag, "name": names.get(ag["id"], {"es": ag["id"]}), "ann": a_ag.get(ag["id"], {}),
             "prompt_link": src.link(ag["prompt"]) if ag.get("prompt") else None,

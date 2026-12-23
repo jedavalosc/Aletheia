@@ -120,14 +120,15 @@ def draft(window: dict) -> dict:
 def preflight() -> dict:
     """Before spending an hour on the week: check that the model account answers at all.
 
-    Raises ProviderUnavailable when the account is refused (no credit, suspended, bad key), so the run
+    Raises ProviderUnavailable when the account is refused (no credit, suspended, bad key, retired model), so the run
     stops before collection instead of failing hundreds of calls one by one (editions 8 to 10, D61).
     A low balance only warns."""
     cfg = get_settings()
     out: dict = {}
     seen = set()
     for role, key, base_url in (("agent", cfg.agent_api_key, cfg.agent_base_url),
-                                ("verifier", cfg.verifier_api_key, cfg.verifier_base_url)):
+                                ("verifier", cfg.verifier_api_key, cfg.verifier_base_url),
+                                ("translator", cfg.translator_api_key, cfg.translator_base_url)):
         if not key:
             raise ProviderUnavailable(f"Sem chave de modelo para o papel {role}.")
         b = balance(cfg, role)
@@ -135,9 +136,9 @@ def preflight() -> dict:
             out[f"saldo_{role}"] = b
             if b <= 0:
                 raise ProviderUnavailable(f"Saldo do provedor esgotado ({b}) para o papel {role}.")
-        if (key, base_url) in seen:
+        if (key, base_url, cfg.model_for(role)) in seen:  # each model is tried: one can be retired alone (D69)
             continue
-        seen.add((key, base_url))
+        seen.add((key, base_url, cfg.model_for(role)))
         try:
             complete(cfg, "Answer with one word.", "ping", json_mode=False, max_tokens=16, role=role)
         except ProviderUnavailable:
@@ -193,8 +194,8 @@ def run(force: bool = False, now: datetime | None = None) -> int:
         log.info("Afirmações: %s", extract(win))
         log.info("Redação: %s", draft(win))
     except ProviderUnavailable as e:
-        msg = (f"O provedor de modelos recusou a conta: a edição n.º {ed_num} ficou em rascunho, sem crônicas. "
-               f"Recarregue o saldo (ou corrija a chave) e rode o pipeline de novo pelo GitHub (weekly-pipeline, "
+        msg = (f"O provedor de modelos recusou a conta ou o modelo: a edição n.º {ed_num} ficou em rascunho, sem crônicas. "
+               f"Recarregue o saldo (ou corrija a chave ou o modelo) e rode o pipeline de novo pelo GitHub (weekly-pipeline, "
                f"opção forçar) antes de segunda 06:00 ({tzl}).")
         _alert(country, "provedor_sem_credito", "edition", ed_id, msg, {"erro": str(e)[:500]})
         log.error("%s Erro: %s", msg, e)

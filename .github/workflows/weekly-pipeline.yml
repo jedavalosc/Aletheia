@@ -3,7 +3,8 @@
 # One job per country, one after another (max-parallel 1) so the Kimi budget is spent in order (D62).
 # The repository variable PIPELINE_COUNTRIES (JSON list, e.g. ["BR","PE"]) chooses which; without it only
 # Brazil runs, so a new country spends nothing on the model until the editor enables it.
-# Needs the repository secrets DATABASE_URL (same Neon string as on Render) and CHAT_API_KEY (Kimi key):
+# Needs the repository secrets DATABASE_URL (same Neon string as on Render) and CHAT_API_KEY (Kimi key);
+# OPENAI_API_KEY adds the second provider for checking and translation (D69):
 # Settings → Secrets and variables → Actions → New repository secret.
 name: weekly-pipeline
 on:
@@ -13,6 +14,10 @@ on:
     inputs:
       forcar:
         description: "Run outside the production window"
+        type: boolean
+        default: false
+      so_modelos:
+        description: "Only test the models (no database, no edition)"
         type: boolean
         default: false
       paises:
@@ -60,11 +65,13 @@ jobs:
           AGENT_BUDGET_CENTS_PER_RUN: "100"
           AGENT_BUDGET_CENTS_DRAFT: "300"
           AGENT_BUDGET_CENTS_POSITIONS: "300"
-          # Claim checker: a different model (D36). Reasoning mode off for both (D40).
-          VERIFIER_MODEL: kimi-k2.6
+          # Checking and translation use OpenAI (gpt-6.1-terra) when this secret exists (D69); without it they
+          # stay on Kimi (checker kimi-k2.6). Reasoning mode off for all (D40).
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           AGENT_THINKING: disabled
           VERIFIER_THINKING: disabled
         run: |
+          if [ "${{ inputs.so_modelos }}" = "true" ]; then python -m app.cli check-models; exit; fi
           alembic upgrade head
           python -m app.cli seed-pais
           if [ "${{ inputs.forcar }}" = "true" ]; then python -m app.pipeline.weekly --forcar; else python -m app.pipeline.weekly; fi

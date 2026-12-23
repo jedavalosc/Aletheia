@@ -10,7 +10,7 @@ import httpx
 
 
 class ProviderUnavailable(RuntimeError):
-    """The provider refuses the account itself (no credit, suspended, bad key), not this one request.
+    """The provider refuses the account or the model (no credit, suspended, bad key, retired model), not this request.
     Every later call will fail the same way, so the pipeline must stop instead of retrying."""
 
 
@@ -19,6 +19,8 @@ _ACCOUNT_MARKERS = ("quota", "balance", "suspended", "billing", "recharge", "ins
 
 def is_account_error(status: int, body: str) -> bool:
     if status in (401, 402, 403):
+        return True
+    if status == 404 and "model" in body.lower():  # retired, misspelled, or not open to this account (D69)
         return True
     return status == 429 and any(k in body.lower() for k in _ACCOUNT_MARKERS)
 
@@ -33,11 +35,16 @@ class Completion:
 
 def complete(settings, system: str, user: str, json_mode: bool = True, max_tokens: int | None = None,
              role: str = "agent") -> Completion:
-    """role 'agent' uses AGENT_*; role 'verifier' uses VERIFIER_* (the independent checker)."""
+    """role 'agent' uses AGENT_*; role 'verifier' uses VERIFIER_* (the independent checker);
+    role 'translator' uses TRANSLATOR_*. With OPENAI_API_KEY set, the last two default to OpenAI (D69)."""
     if role == "verifier":
         provider, model, base_url, key = (settings.verifier_provider, settings.verifier_model,
                                           settings.verifier_base_url, settings.verifier_api_key)
         thinking = settings.verifier_thinking
+    elif role == "translator":
+        provider, model, base_url, key = (settings.translator_provider, settings.translator_model,
+                                          settings.translator_base_url, settings.translator_api_key)
+        thinking = settings.translator_thinking
     else:
         provider, model, base_url, key = (settings.agent_provider, settings.agent_model,
                                           settings.agent_base_url, settings.agent_api_key)
@@ -52,11 +59,15 @@ def complete(settings, system: str, user: str, json_mode: bool = True, max_token
                                    messages=[{"role": "user", "content": user}])
         text = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
         return Completion(text, r.usage.input_tokens, r.usage.output_tokens, model)
-    payload = {"model": model, "max_tokens": mt,
+    openai = "api.openai.com" in base_url
+    payload = {"model": model, "max_completion_tokens" if openai else "max_tokens": mt,
                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
-    if thinking:
+    if thinking and openai:
+        if thinking != "enabled":  # "enabled" leaves the model's own default effort
+            payload["reasoning_effort"] = "none" if thinking == "disabled" else thinking
+    elif thinking:
         payload["thinking"] = {"type": thinking}
     last = None
     for attempt in range(4):
@@ -87,8 +98,9 @@ def complete(settings, system: str, user: str, json_mode: bool = True, max_token
 def balance(settings, role: str = "agent") -> float | None:
     """Available balance on Moonshot (GET /users/me/balance), or None where the provider has no such endpoint
     or the call fails. Best effort: never raises."""
-    base_url, key = ((settings.verifier_base_url, settings.verifier_api_key) if role == "verifier"
-                     else (settings.agent_base_url, settings.agent_api_key))
+    base_url, key = {"verifier": (settings.verifier_base_url, settings.verifier_api_key),
+                     "translator": (settings.translator_base_url, settings.translator_api_key),
+                     }.get(role, (settings.agent_base_url, settings.agent_api_key))
     if not key or "moonshot" not in (base_url or ""):
         return None
     try:
