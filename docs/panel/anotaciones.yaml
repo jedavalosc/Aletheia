@@ -139,8 +139,8 @@ etapas:
       - es: "Con razonamiento activado, kimi-k3 agota max_tokens sin responder; por eso va apagado (D40)."
         en: "With reasoning on, kimi-k3 exhausts max_tokens without answering; that is why it is off (D40)."
         ref: app/config.py::_thinking
-      - es: "Extractor y verificador son del mismo proveedor: sus errores pueden estar correlacionados (D36)."
-        en: "Extractor and checker share a provider: their errors may be correlated (D36)."
+      - es: "Sin OPENAI_API_KEY, extractor y verificador son del mismo proveedor: sus errores pueden estar correlacionados (D36, D69)."
+        en: "Without OPENAI_API_KEY, extractor and checker share a provider: their errors may be correlated (D36, D69)."
   posicion_medios:
     proposito:
       es: "Estimar la posición de cada medio por eje con intervalo de confianza, por dos agentes anotadores y medida de acuerdo. Sin esto, ningún medio tiene polo."
@@ -581,8 +581,8 @@ extender:
   - titulo: {es: "Cambiar de proveedor de modelo", en: "Change the model provider"}
     pasos:
       - {es: "Chat: CHAT_PROVIDER=anthropic con ANTHROPIC_API_KEY y CHAT_MODEL, o openai_compatible con CHAT_BASE_URL y CHAT_API_KEY.", en: "Chat: CHAT_PROVIDER=anthropic with ANTHROPIC_API_KEY and CHAT_MODEL, or openai_compatible with CHAT_BASE_URL and CHAT_API_KEY."}
-      - {es: "Agentes: AGENT_PROVIDER/AGENT_MODEL/AGENT_API_KEY; verificador: VERIFIER_*. Poner el verificador en otro proveedor resuelve D36.", en: "Agents: AGENT_PROVIDER/AGENT_MODEL/AGENT_API_KEY; checker: VERIFIER_*. Putting the checker on another provider resolves D36."}
-      - {es: "Ajustar AGENT_PRICE_* y CHAT_PRICE_* para que el tope y el costo sean fieles; correr eval-chat antes de publicar.", en: "Adjust AGENT_PRICE_* and CHAT_PRICE_* so the cap and cost are accurate; run eval-chat before publishing."}
+      - {es: "Agentes: AGENT_PROVIDER/AGENT_MODEL/AGENT_API_KEY; con OPENAI_API_KEY, verificador y traductor usan OpenAI (D69); VERIFIER_* y TRANSLATOR_* lo cambian por papel.", en: "Agents: AGENT_PROVIDER/AGENT_MODEL/AGENT_API_KEY; with OPENAI_API_KEY, checker and translator use OpenAI (D69); VERIFIER_* and TRANSLATOR_* override it per role."}
+      - {es: "Agregar el modelo a MODEL_PRICES (app/config.py) y ajustar CHAT_PRICE_* para que el tope y el costo sean fieles; correr eval-chat antes de publicar.", en: "Add the model to MODEL_PRICES (app/config.py) and adjust CHAT_PRICE_* so the cap and cost are accurate; run eval-chat before publishing."}
     refs: [app/llm.py::complete, app/config.py::Settings, evals/run_eval.py]
 
 hallazgos:

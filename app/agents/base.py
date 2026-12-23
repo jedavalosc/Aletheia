@@ -57,7 +57,8 @@ class Run:
         if self.row.costo_centavos >= self.row.tope_centavos:
             raise BudgetExceeded()
         c: Completion = complete(cfg, system, user, json_mode=json_mode, max_tokens=max_tokens, role=role)
-        cost = c.tokens_in / 1e6 * cfg.agent_price_in_cents_per_mtok + c.tokens_out / 1e6 * cfg.agent_price_out_cents_per_mtok
+        price_in, price_out = cfg.price_for(role)
+        cost = c.tokens_in / 1e6 * price_in + c.tokens_out / 1e6 * price_out
         st.modelo, st.prompt_version = c.model, prompt_version
         st.tokens_in += c.tokens_in
         st.tokens_out += c.tokens_out

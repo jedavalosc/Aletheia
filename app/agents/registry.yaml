@@ -365,7 +365,7 @@ agentes:
     etapa: traduccion
     estado: implementado
     paso_registrado: traductor
-    rol_modelo: agent
+    rol_modelo: translator
     prompt: app/agents/draft.py::TRANSLATE_SYSTEM
     prompt_version: app/agents/draft.py::TRANSLATE_VERSION
     llamada: app/agents/draft.py::translate_brief
