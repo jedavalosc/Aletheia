@@ -108,12 +108,21 @@ def test_coming_soon_page_has_hero_loop_and_manifesto(demo_db, monkeypatch):
     from app.db import session
     from app.site.build import build_site
     monkeypatch.setenv("SITE_COUNTRIES", "BR,PE")
+    monkeypatch.setenv("SITE_SHOW_DEMO", "0")
     with session() as s:
         site = build_site(s, demo_db["site"])
     pe = (site / "pe" / "es" / "index.html").read_text()
     for f in ("hero-loop.webm", "hero-loop.mp4", "hero-poster.jpg", "manifiesto.webm", "manifiesto.mp4"):
         assert f"/static/video/{f}?v=" in pe and (site / "static" / "video" / f).exists()
     assert "autoplay muted loop playsinline" in pe and 'id="manifesto"' in pe
+    # Brazil has its own Portuguese videos, in every language of its page.
+    br_files = ("hero-loop-br.webm", "hero-loop-br.mp4", "hero-poster-br.jpg", "manifesto-br.webm", "manifesto-br.mp4")
+    for lang in ("pt", "es", "en"):
+        br = (site / "br" / lang / "index.html").read_text()
+        for f in br_files:
+            assert f"/static/video/{f}?v=" in br and (site / "static" / "video" / f).exists()
+        assert "/static/video/manifiesto." not in br and "/static/video/hero-loop." not in br
+    assert not any(f in pe for f in br_files)
 
 
 def test_public_site_hides_demo_unless_asked(demo_db, monkeypatch):
