@@ -120,8 +120,8 @@ etapas:
         ref: app/admin.py::edit_event
   seleccion_eventos_edicion:
     proposito:
-      es: "Arma la edición: entran los eventos de la semana dentro del alcance con al menos tres afirmaciones aceptadas, por impacto, hasta doce. Nunca retira un evento ya incluido (D44)."
-      en: "Assembles the edition: the week's in-scope events with at least three accepted claims enter, by impact, up to twelve. It never removes an event already included (D44)."
+      es: "Arma la edición: entran los eventos de la semana dentro del alcance con al menos tres afirmaciones aceptadas, por impacto, hasta doce. Nunca retira un evento ya incluido (D44) ni vuelve a incluir uno que el editor retiró (D71)."
+      en: "Assembles the edition: the week's in-scope events with at least three accepted claims enter, by impact, up to twelve. It never removes an event already included (D44), nor re-adds one the editor withdrew (D71)."
     principio: {es: "Cada edición tiene 6 a 12 eventos; preferir menos y mejor revisados (encargo §3).", en: "Each edition has 6 to 12 events; fewer, better-reviewed ones preferred (brief §3)."}
     fallos:
       - es: "Con menos de seis eventos que califican, la cola avisa (edicao_curta) y la compuerta de publicación bloquea."
@@ -371,7 +371,7 @@ cola:
     resolver: {es: "Buscar la afirmación con esa cifra (quizá rechazada o en revisión) y decidir; luego redactar de nuevo.", en: "Find the claim with that figure (perhaps rejected or pending) and decide; then redraft."}
   cronica_rejeitada:
     significa: {es: "Falló el título o el lide, o quedaron menos de dos oraciones tras las reparaciones.", en: "The title or lead failed, or fewer than two sentences remained after repairs."}
-    resolver: {es: "En /admin/edicao/{id}: redactar de nuevo con una instrucción, o editar oraciones a mano; luego aprobar.", en: "At /admin/edicao/{id}: redraft with an instruction, or edit sentences by hand; then approve."}
+    resolver: {es: "En /admin/edicao/{id}: redactar de nuevo con una instrucción, o editar oraciones a mano; luego aprobar. O retirar el evento de la edición (mínimo seis).", en: "At /admin/edicao/{id}: redraft with an instruction, or edit sentences by hand; then approve. Or withdraw the event from the edition (minimum six)."}
   fidelidade_ausente:
     significa: {es: "El verificador de fidelidad no respondió: la crónica no se marca como verificada.", en: "The faithfulness checker did not answer: the chronicle is not marked verified."}
     resolver: {es: "Redactar de nuevo cuando el proveedor responda, o revisar cada oración contra sus afirmaciones antes de aprobar.", en: "Redraft once the provider answers, or check each sentence against its claims before approving."}

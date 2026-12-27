@@ -243,10 +243,10 @@ etapas:
   - id: aprobacion
     estado: implementado
     ejecutor: humano
-    codigo: [app/editorial.py::edition_gates, app/editorial.py::approve_edition, app/admin.py::approve_edition_route]
+    codigo: [app/editorial.py::edition_gates, app/editorial.py::approve_edition, app/editorial.py::withdraw_event, app/editorial.py::restore_event, app/admin.py::approve_edition_route]
     pantalla: /admin, /admin/fila, /admin/edicao/{id}
     compuertas: [compuertas_edicion, filtro_tematico]
-    pruebas: [tests/test_demo_e2e.py::test_gates_block_until_human_approval]
+    pruebas: [tests/test_demo_e2e.py::test_gates_block_until_human_approval, tests/test_withdraw.py::test_withdraw_and_restore_in_the_panel]
     spec: ["encargo §3", "encargo §14 (niveles de autonomía)"]
     sigue_a: [piezas_visuales, traduccion, revision_adversarial]
     pos: [7, 0]

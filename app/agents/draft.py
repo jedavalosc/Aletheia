@@ -33,7 +33,7 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..analytics.core import apply_selection
 from ..config import get_settings
-from ..editorial import MAX_EVENTS, MIN_EVENTS, claim_refs, load_terms, verify_brief_all_languages
+from ..editorial import MAX_EVENTS, MIN_EVENTS, claim_refs, load_terms, reorder_by_impact, verify_brief_all_languages, withdrawn_events
 from ..rules.verifier import verify_sentence
 from .base import BudgetExceeded, Run, agent_run
 from ..countries import profile
@@ -149,22 +149,22 @@ def week_events(s: Session, ed: m.Edition) -> list[m.Event]:
 
 
 def assemble_edition(s: Session, ed: m.Edition, run: Run | None = None) -> dict:
-    """Put the week's qualifying events into the draft edition (up to MAX_EVENTS). Never removes an event."""
+    """Put the week's qualifying events into the draft edition (up to MAX_EVENTS). Never removes an event, and never
+    re-adds one the editor withdrew. A withdrawn event keeps its slot, so no undrafted event takes its place (D71)."""
     present = {ee.event_id for ee in ed.events}
+    withdrawn = withdrawn_events(s, ed)
     added = []
     for ev in week_events(s, ed):
-        if len(present) >= MAX_EVENTS:
+        if len(present | withdrawn) >= MAX_EVENTS:
             break
-        if ev.id in present:
+        if ev.id in present or ev.id in withdrawn:
             continue
         s.add(m.EditionEvent(edition_id=ed.id, event_id=ev.id, orden=len(present), version_evento=1))
         present.add(ev.id)
         added.append(ev.id)
     s.flush()
     s.refresh(ed)
-    # Cover order follows impact, not insertion order.
-    for k, ee in enumerate(sorted(ed.events, key=lambda x: (-x.event.impacto, x.event_id))):
-        ee.orden = k
+    reorder_by_impact(ed)
     s.flush()
     if run is not None and len(present) < MIN_EVENTS:
         run.review("edicao_curta", "edition", ed.id,

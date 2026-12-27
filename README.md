@@ -165,7 +165,7 @@ Diseño en [`docs/agentes.md`](docs/agentes.md): los agentes proponen, el códig
 | 4. Edición y crónicas restringidas (PT, ES, EN) | `python -m app.cli draft [--semana AAAA-MM-DD] [--eventos ID ...] [--refazer] [--instrucao "..."]` | Sábado, después de las afirmaciones |
 | 5. Posición de medios (dos modelos, compuerta de acuerdo) | `python -m app.cli positions [--semana AAAA-MM-DD] [--forcar]` | Sábado, tras la agrupación; se renueva cada 28 días |
 
-En el panel: **Fila de exceções** (lo que las reglas no resuelven), **Eventos da semana** (confirmar, fusionar, retirar artículos, marcar fuera de alcance), **Corridas dos agentes** (cada paso con modelo, versión de prompt, tokens y costo) y, en cada edición, **Redigir nova versão** (con instrucción opcional al redactor) y la edición de una oración, que rehace sus traducciones.
+En el panel: **Fila de exceções** (lo que las reglas no resuelven), **Eventos da semana** (confirmar, fusionar, retirar artículos, marcar fuera de alcance), **Corridas dos agentes** (cada paso con modelo, versión de prompt, tokens y costo) y, en cada edición, **Redigir nova versão** (con instrucción opcional al redactor) la edición de una oración, que rehace sus traducciones, y **Retirar da edição**, que saca un evento de la edición sin borrarlo (deben quedar al menos seis).
 
 **Secretos de GitHub necesarios** (Settings → Secrets and variables → Actions): `DATABASE_URL` (cadena de Neon) y `CHAT_API_KEY` (clave de Kimi; los agentes usan el mismo proveedor que el chat).
 
