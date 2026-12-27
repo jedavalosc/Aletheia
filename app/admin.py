@@ -21,7 +21,8 @@ from . import models as m
 from .config import get_settings
 from .countries import PROFILES, profile
 from .db import session
-from .editorial import approve_brief, approve_edition, edition_gates, mark_translation_reviewed, verify_brief_all_languages
+from .editorial import (approve_brief, approve_edition, edition_gates, mark_translation_reviewed, restore_event,
+                        verify_brief_all_languages, withdraw_event, withdrawn_events)
 
 router = APIRouter(prefix="/admin")
 security = HTTPBasic()
@@ -120,7 +121,8 @@ def edition_page(ed_id: int, request: Request, user: str = Depends(editor)):
                     select(m.Article).join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id).where(m.ArticleEvent.event_id == ev.id))],
             })
         all_events = s.scalars(select(m.Event).order_by(m.Event.id)).all()
-        return page("edition.html", user, ed=ed, events=events, gates=edition_gates(s, ed), all_events=all_events,
+        withdrawn = [s.get(m.Event, i) for i in sorted(withdrawn_events(s, ed))]
+        return page("edition.html", user, ed=ed, withdrawn=withdrawn, events=events, gates=edition_gates(s, ed), all_events=all_events,
                     msg=request.query_params.get("msg"))
 
 
@@ -174,6 +176,32 @@ def confirm_inclusion(ev_id: int, ed_id: int = Form(...), nome: str = Form(...),
         s.add(m.HumanReview(target_tipo="event", target_id=ev.id, revisor=nome.strip(), decision="aprobada",
                             comentarios="Inclusão excepcional confirmada: " + (ev.razon_inclusion or "")))
         return _back(f"/admin/edicao/{ed_id}", "Inclusão confirmada.")
+
+
+@router.post("/evento/{ev_id}/retirar")
+def withdraw_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), motivo: str = Form(...),
+                         csrf: str = Form(...), user: str = Depends(editor)):
+    check_csrf(user, csrf)
+    with session() as s:
+        try:
+            withdraw_event(s, s.get(m.Edition, ed_id) or _404(), ev_id, nome.strip(), motivo.strip())
+            msg = "Evento retirado da edição."
+        except ValueError as e:
+            msg = str(e)
+    return _back(f"/admin/edicao/{ed_id}", msg)
+
+
+@router.post("/evento/{ev_id}/devolver")
+def restore_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), csrf: str = Form(...),
+                        user: str = Depends(editor)):
+    check_csrf(user, csrf)
+    with session() as s:
+        try:
+            restore_event(s, s.get(m.Edition, ed_id) or _404(), ev_id, nome.strip())
+            msg = "Evento devolvido à edição."
+        except ValueError as e:
+            msg = str(e)
+    return _back(f"/admin/edicao/{ed_id}", msg)
 
 
 @router.post("/traducao/{tr_id}/revisada")

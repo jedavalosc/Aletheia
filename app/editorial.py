@@ -118,6 +118,60 @@ def edition_gates(s: Session, ed: m.Edition) -> list[str]:
     return problems
 
 
+def withdrawn_events(s: Session, ed: m.Edition) -> set[int]:
+    """Events the editor took out of this edition and has not put back. Drafting never re-adds them (D71)."""
+    last: dict[int, str] = {}
+    for r in s.scalars(select(m.HumanReview).where(m.HumanReview.target_tipo == f"edicao_{ed.id}")
+                       .order_by(m.HumanReview.id)):
+        last[r.target_id] = r.decision
+    return {ev_id for ev_id, decision in last.items() if decision == "retirada"}
+
+
+def reorder_by_impact(ed: m.Edition) -> None:
+    """Cover order follows impact, not insertion order."""
+    for k, ee in enumerate(sorted(ed.events, key=lambda x: (-x.event.impacto, x.event_id))):
+        ee.orden = k
+
+
+def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo: str) -> None:
+    """Take an event out of an unpublished edition. Its chronicle, claims and articles stay in the database."""
+    if ed.estado == "publicada":
+        raise ValueError("A edição já foi publicada; não é possível retirar eventos.")
+    ee = next((x for x in ed.events if x.event_id == event_id), None)
+    if ee is None:
+        raise ValueError("O evento não está nesta edição.")
+    if len(ed.events) <= MIN_EVENTS:
+        raise ValueError(f"A edição tem {len(ed.events)} eventos e o mínimo é {MIN_EVENTS}; não é possível retirar mais.")
+    s.delete(ee)
+    s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor, decision="retirada",
+                        comentarios=motivo))
+    # Its chronicle no longer needs a decision: close what is pending about it in the queue.
+    briefs = [str(i) for i in s.scalars(select(m.NeutralBrief.id).where(m.NeutralBrief.event_id == event_id,
+                                                                        m.NeutralBrief.edition_id == ed.id))]
+    for it in s.scalars(select(m.ReviewItem).where(m.ReviewItem.target_tipo == "brief", m.ReviewItem.target_id.in_(briefs),
+                                                   m.ReviewItem.estado == "pendiente")):
+        it.estado, it.resuelto_por, it.resuelto_en = "descartado", editor, datetime.now(timezone.utc)
+        it.resolucion = "Evento retirado da edição"
+    s.flush()
+    s.refresh(ed)
+    reorder_by_impact(ed)
+
+
+def restore_event(s: Session, ed: m.Edition, event_id: int, editor: str) -> None:
+    """Undo withdraw_event. The chronicle comes back in the state it had."""
+    if ed.estado == "publicada":
+        raise ValueError("A edição já foi publicada; não é possível devolver eventos.")
+    if event_id not in withdrawn_events(s, ed):
+        raise ValueError("O evento não foi retirado desta edição.")
+    if len(ed.events) >= MAX_EVENTS:
+        raise ValueError(f"A edição já tem o máximo de {MAX_EVENTS} eventos.")
+    s.add(m.EditionEvent(edition_id=ed.id, event_id=event_id, orden=len(ed.events), version_evento=1))
+    s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor, decision="devolvida"))
+    s.flush()
+    s.refresh(ed)
+    reorder_by_impact(ed)
+
+
 def approve_edition(s: Session, ed: m.Edition, editor: str) -> list[str]:
     problems = edition_gates(s, ed)
     if problems:

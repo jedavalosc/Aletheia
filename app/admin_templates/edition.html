@@ -33,7 +33,10 @@
 <h3>Artigos (fusão e divisão de eventos)</h3><details><summary>{{ e.articles|length }} artigos</summary><table>{% for a, o in e.articles %}<tr><td>{{ o.nombre }}</td><td>{{ a.titular }}</td><td>
 <form class="inline" method="post" action="/admin/artigo/reatribuir"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ed_id" value="{{ ed.id }}"><input type="hidden" name="article_id" value="{{ a.id }}"><input type="hidden" name="from_event" value="{{ ev.id }}">
 <select name="to_event">{% for x in all_events if x.id != ev.id %}<option value="{{ x.id }}">{{ x.slug }}</option>{% endfor %}</select><button>Mover</button></form></td></tr>{% endfor %}</table></details>
+{% if ed.estado != 'publicada' %}<form class="inline" method="post" action="/admin/evento/{{ ev.id }}/retirar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ed_id" value="{{ ed.id }}"><input name="nome" placeholder="Nome do editor" required><input name="motivo" placeholder="Motivo" required><button>Retirar da edição</button></form>{% endif %}
 </section>{% endfor %}
+{% if withdrawn %}<section><h2>Retirados da edição</h2>
+{% for ev in withdrawn %}<p>{{ ev.titulo_provisional }}{% if ed.estado != 'publicada' %} <form class="inline" method="post" action="/admin/evento/{{ ev.id }}/devolver"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="ed_id" value="{{ ed.id }}"><input name="nome" placeholder="Nome do editor" required><button>Devolver à edição</button></form>{% endif %}</p>{% endfor %}</section>{% endif %}
 {% if ed.estado != 'publicada' %}<section><h2>Publicar</h2>
 <form class="inline" method="post" action="/admin/edicao/{{ ed.id }}/aprovar"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="nome" placeholder="Nome do editor responsável" required><button>Aprovar e publicar a edição</button></form></section>{% endif %}
 {% endblock %}

@@ -391,7 +391,7 @@ class BriefSentence(Base):
 class HumanReview(Base):
     __tablename__ = "human_review"
     id: Mapped[int] = mapped_column(primary_key=True)
-    target_tipo: Mapped[str] = mapped_column(String(20))  # brief/edition/translation/visual/event
+    target_tipo: Mapped[str] = mapped_column(String(20))  # brief/edition/translation/visual/event/edicao_<id>
     target_id: Mapped[int] = mapped_column(Integer)
     revisor: Mapped[str] = mapped_column(String(120))
     decision: Mapped[str] = mapped_column(String(20))  # aprobada/rechazada/cambios
