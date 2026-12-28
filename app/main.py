@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException, Request
@@ -24,13 +25,22 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("aletheia")
 
 
-def rebuild_site() -> None:
-    from .site.build import build_site
-    with session() as s:
-        build_site(s)
-
-
 _built_marker: dict = {"v": None}
+_rebuild_lock = threading.Lock()
+
+
+def rebuild_site(only_if_stale: bool = False) -> bool:
+    """One rebuild at a time: two of them would write to the same temporary folder and leave a partial
+    site (D78). The marker is read before building, so a publication during the build triggers another."""
+    from .site.build import build_site
+    with _rebuild_lock:
+        marker = _publication_marker()
+        if only_if_stale and marker == _built_marker["v"]:
+            return False
+        with session() as s:
+            build_site(s)
+        _built_marker["v"] = marker
+        return True
 
 
 def _publication_marker():
@@ -45,13 +55,10 @@ async def _site_sync():
     while True:
         await asyncio.sleep(120)
         try:
-            marker = await run_in_threadpool(_publication_marker)
-            if marker != _built_marker["v"]:
-                await run_in_threadpool(rebuild_site)
+            if await run_in_threadpool(rebuild_site, True):
                 from .chat.service import invalidate_corpus
                 invalidate_corpus()
-                _built_marker["v"] = marker
-                log.info("site rebuilt for publication marker %s", marker)
+                log.info("site rebuilt for publication marker %s", _built_marker["v"])
         except Exception:  # noqa: BLE001
             log.exception("site sync failed")
 
@@ -71,7 +78,6 @@ async def _daily_purge():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
-        _built_marker["v"] = await run_in_threadpool(_publication_marker)
         await run_in_threadpool(rebuild_site)
     except Exception:  # noqa: BLE001
         log.exception("site build at startup failed; serving the previous build if any")
