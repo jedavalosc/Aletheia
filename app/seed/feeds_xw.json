@@ -1,5 +1,5 @@
 {
- "_nota": "Candidatas para la sección Internacional (código interno XW). Lista en prueba con el flujo feeds-check; ninguna corrida la recolecta todavía. tipo rss = titular + resumen.",
+ "_nota": "Candidatas para la sección Internacional (código interno XW), verificadas el 28/12/2026 con el flujo feeds-check desde GitHub Actions: responden, tienen entradas de los últimos 3 días y robots.txt las permite. Ninguna corrida las recolecta todavía. tipo rss = titular + resumen. Fuera de la lista: France 24 y RFI (responden 403), Swissinfo (sin canal encontrado) y El Espectador (el canal que responde trae sobre todo noticias de Colombia).",
  "El País": [
   {"tipo": "rss", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"}
  ],
@@ -13,15 +13,8 @@
   {"tipo": "rss", "url": "https://rss.dw.com/xml/rss-sp-all"},
   {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world"}
  ],
- "Swissinfo": [
-  {"tipo": "rss", "url": "https://cdn.prod.swi-services.ch/rss/spa/rssxml/latest-news/rss"}
- ],
  "El Tiempo": [
   {"tipo": "rss", "url": "https://www.eltiempo.com/rss/mundo.xml"}
- ],
- "El Espectador": [
-  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/discover/?outputType=xml"},
-  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/rss/?outputType=xml"}
  ],
  "The Hindu": [
   {"tipo": "rss", "url": "https://www.thehindu.com/news/international/feeder/default.rss"}
