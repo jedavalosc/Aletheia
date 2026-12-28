@@ -8,10 +8,11 @@
   {% for h in col.heads %}
   <div class="hl"><q>{{ h.html }}</q><span class="src">{{ h.outlet }}<br><a href="{{ h.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></span></div>
   {% endfor %}
-  {% if lang != 'pt' %}<p class="small muted">{{ t('original_pt', lang) }}.</p>{% endif %}
+  {% if lang != source_lang %}<p class="small muted">{{ t('original_' ~ source_lang, lang) }}.</p>{% endif %}
+  {% if not col.classified %}<p class="small muted">{{ t('pole_unclassified', lang)|capitalize }}.</p>{% else %}
   <div class="omit"><h3>{{ t('not_mention', lang) }}</h3>
   {% if col.omitted %}<ul>{% for o in col.omitted %}<li>{{ o }}</li>{% endfor %}</ul>{% else %}<p class="small" style="margin:0">{{ t('not_mention_none', lang) }}</p>{% endif %}
-  </div>
+  </div>{% endif %}
 {% endmacro %}
 {% block hero %}
 <div class="wrap ev-head">
@@ -49,7 +50,7 @@
         <p><span class="badge{% if c.modo == 'llano' %} fill{% endif %}" title="{{ c.modo_why }}">{{ c.modo_label }}</span> <b class="code">{{ c.codigo }}</b> · {{ c.texto }}</p>
         {% if c.primaria %}<p>{{ t('primary_source', lang) }}: {{ c.primaria }}</p>{% endif %}
         <p class="muted">{{ t('supported_by', lang) }} ({{ c.supports|length }}):</p>
-        <ul>{% for sp in c.supports %}<li>{{ sp.outlet }} — {{ sp.stance }}: <span class="frag" lang="pt">“{{ sp.fragment }}”</span> <a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
+        <ul>{% for sp in c.supports %}<li>{{ sp.outlet }} — {{ sp.stance }}: <span class="frag" lang="{{ source_lang }}">“{{ sp.fragment }}”</span> <a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
       </div>
     {% endfor %}
     </details>

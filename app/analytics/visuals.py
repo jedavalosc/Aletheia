@@ -67,10 +67,14 @@ def texts_for(s: Session, tr: Tr, v: m.Visual, lang: str) -> dict:
             c = s.scalars(select(m.Claim).where(m.Claim.codigo == sp["claim"])).one()
             subj = tr.get("claim", c.id, "texto", lang, c.texto_normalizado)
             title = f"{t('blindspot_subject', lang)}: {subj}"
-        if measure == "audiencia":
-            parts = [f"{lb}: {fmt_pct(p['pct_aud'], lang)} ({t('audience_weighted', lang)})" for lb, p in zip(labels, poles)]
-        else:
-            parts = [f"{lb}: {fmt_pct(p['pct'], lang)} ({t('of_outlets', lang, a=p['num'], b=p['den'])})" for lb, p in zip(labels, poles)]
+        parts = []
+        for lb, p in zip(labels, poles):
+            if not p["den"]:  # no classified outlets: there is no percentage to report (D76)
+                parts.append(f"{lb}: {t('pole_unclassified', lang)}")
+            elif measure == "audiencia":
+                parts.append(f"{lb}: {fmt_pct(p['pct_aud'], lang)} ({t('audience_weighted', lang)})")
+            else:
+                parts.append(f"{lb}: {fmt_pct(p['pct'], lang)} ({t('of_outlets', lang, a=p['num'], b=p['den'])})")
         alt = f"{t('coverage', lang)}. " + "; ".join(parts) + "."
         note = None
         if v.tipo == "puntociego":
@@ -122,7 +126,9 @@ def render(s: Session, tr: Tr, v: m.Visual, lang: str, variant: dict | None = No
         rows = []
         for p in spec["poles"]:
             label = tr.get("pole", p["pole_id"], "etiqueta", lang, p["label_pt"])
-            if spec.get("measure") == "audiencia":
+            if not p["den"]:
+                val, right = None, t("pole_unclassified", lang)
+            elif spec.get("measure") == "audiencia":
                 val, right = p["pct_aud"] or 0, f"{fmt_pct(p['pct_aud'], lang)} · {t('audience_weighted', lang)}"
             else:
                 val, right = p["pct"], f"{fmt_pct(p['pct'], lang)} · {t('of_outlets', lang, a=p['num'], b=p['den'])}"

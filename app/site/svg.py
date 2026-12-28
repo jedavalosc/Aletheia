@@ -59,21 +59,27 @@ def _footer(texts: dict, y: int) -> tuple[str, int]:
 
 
 def bars(texts: dict, rows: list[dict], uid: str) -> str:
-    """rows: [{label, value(0-1), right_text, color}] — horizontal bars from zero."""
+    """rows: [{label, value(0-1), right_text, color}] — horizontal bars from zero. A row whose value is
+    None has no denominator: its text is written without a bar, so it does not read as 0%."""
     head, y = _header(texts)
     body = [head]
     x0, bw = 16, W - 32
     for r in rows:
         t, y = _text_lines(x0, y + 4, [r["label"]], 13, INK, 600)
         body.append(t)
+        if r["value"] is None:
+            body.append(f'<text x="{x0}" y="{y + 8}" font-size="13" fill="{MUTED}">{escape(r["right_text"])}</text>')
+            y += 32
+            continue
         body.append(f'<rect x="{x0}" y="{y - 6}" width="{bw}" height="18" fill="{TRACK}" rx="2"/>')
         fill_w = max(0.0, min(1.0, r["value"])) * bw
         body.append(f'<rect x="{x0}" y="{y - 6}" width="{fill_w:.1f}" height="18" fill="{r["color"]}" rx="2"/>')
         body.append(f'<text x="{x0}" y="{y + 30}" font-size="13" fill="{INK}">{escape(r["right_text"])}</text>')
         y += 54
     # zero and 100% ticks
-    body.append(f'<text x="{x0}" y="{y}" font-size="10" fill="{MUTED}">0%</text>')
-    body.append(f'<text x="{x0 + bw}" y="{y}" font-size="10" fill="{MUTED}" text-anchor="end">100%</text>')
+    if any(r["value"] is not None for r in rows):
+        body.append(f'<text x="{x0}" y="{y}" font-size="10" fill="{MUTED}">0%</text>')
+        body.append(f'<text x="{x0 + bw}" y="{y}" font-size="10" fill="{MUTED}" text-anchor="end">100%</text>')
     foot, y = _footer(texts, y + 26)
     body.append(foot)
     return _frame("".join(body), y, texts["title"], texts["alt"], uid)

@@ -146,6 +146,9 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
 
     # Triptych columns per active axis. Pole order alternates between events (logged in methodology).
     flip = (ed.numero + index) % 2 == 1
+    classified = {sn.pole_id for sn in s.scalars(select(m.CoverageSnapshot).where(
+        m.CoverageSnapshot.event_id == ev.id, m.CoverageSnapshot.edition_id == ed.id,
+        m.CoverageSnapshot.subject == "evento", m.CoverageSnapshot.medios_activos_del_polo > 0))}
     axes_views = []
     for a in ctx.active_axes:
         cols = []
@@ -167,7 +170,7 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                     c = claims[key]
                     omitted.append(tr.get("claim", c.id, "texto", lang, c.texto_normalizado))
             cols.append({"pole": ctx.pole_label(pole, lang), "slot": "a" if pole.orden == 0 else "b",
-                         "heads": heads, "omitted": omitted})
+                         "heads": heads, "omitted": omitted, "classified": pole.id in classified})
         if flip:
             cols.reverse()
         axes_views.append({"id": a.slug, "label": ctx.axis_label(a, lang), "cols": cols,
@@ -227,8 +230,9 @@ def _cover_bars(ctx: Ctx, ev: m.Event, lang: str) -> list[dict]:
         pole = ctx.s.get(m.Pole, sn.pole_id)
         rows.append({"label": ctx.pole_label(pole, lang), "pct": sn.pct, "n": sn.medios_que_cubren,
                      "total": sn.medios_activos_del_polo, "slot": "a" if pole.orden == 0 else "b",
-                     "text": f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
-    return rows
+                     "text": t("pole_unclassified", lang) if not sn.medios_activos_del_polo else f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
+    # No outlet classified in any pole: nothing to compare on the cover (D76).
+    return rows if any(r["total"] for r in rows) else []
 
 
 def academic_view(ctx: Ctx, ev: m.Event, lang: str) -> dict | None:
