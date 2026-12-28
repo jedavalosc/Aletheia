@@ -172,6 +172,8 @@ def run(force: bool = False, now: datetime | None = None, monday: date | None = 
     with session() as s:
         purge_expired(s)
     win = window_for_monday(monday, country) if monday else week_window(now, country)
+    if monday and now > win["semana_fin"]:
+        win["corte_ingesta"] = win["semana_fin"]  # produced afterwards, with the whole week: the page must say so
     if win is None and not force:
         log.info("[%s] Fora da janela de produção (sábado 00:00 a segunda 06:00, %s). Nada a fazer.", country, tzl)
         return 0
