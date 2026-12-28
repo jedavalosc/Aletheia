@@ -22,6 +22,7 @@ def main(argv=None):
     cf = sub.add_parser("check-feeds", help="Testa as fontes de ingestão de um país (sem base de dados)")
     cf.add_argument("paises", nargs="*", help="Códigos; padrão: o de --pais/COUNTRY")
     cf.add_argument("--json", default=None, help="Grava o relatório neste arquivo")
+    cf.add_argument("--titulares", action="store_true", help="Mostra também a data e o título de cada entrada")
     sd = sub.add_parser("seed-demo", help="Carrega a edição de demonstração fictícia")
     sd.add_argument("--aprovar-como", default=None,
                     help="Nome do editor que aprova explicitamente a demonstração (sem isso, fica em revisão)")
@@ -91,6 +92,8 @@ def main(argv=None):
                 mark = "OK " if r["ok"] else "-- "
                 bad += 0 if r["ok"] else 1
                 print(f"{mark}{code} {r['medio']}: {r['url']} · {r['detalle']}")
+                for it in r.get("itens", []) if a.titulares else []:
+                    print(f"   · {it['fecha'] or '?'} · {it['titular']} · {it['autor'] or '-'}")
         print(f"{sum(len(v) for v in report.values()) - bad} fontes utilizáveis, {bad} com problema.")
     elif a.cmd == "check-models":
         from .agents.modelcheck import check_models

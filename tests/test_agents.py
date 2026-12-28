@@ -1,6 +1,6 @@
 """Collection and grouping agents: parsing, canonical URLs, scope filter,
 clustering behaviour, run log and exception queue (no network, no model)."""
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 from app.agents.cluster import average_linkage, in_scope_prefilter, is_opinion, pairwise, tfidf, tokens
 from app.agents.collect import canonical_url, clean_text, parse_news_sitemap, parse_rss
@@ -71,7 +71,7 @@ def test_collect_and_cluster_end_to_end_without_network(demo_db, monkeypatch):
     from app.agents.cluster import cluster_week, current_monday
     from app.db import session
 
-    now = datetime.now(timezone.utc) - timedelta(hours=1)
+    now = datetime.now(timezone.utc)  # not "an hour ago": early on Monday that falls in the previous week
     stamp = now.strftime("%a, %d %b %Y %H:%M:%S +0000")
     stories = ["Senado aprova PEC que acaba com a escala 6x1",
                "PEC do fim da escala 6x1 é aprovada no Senado",

@@ -1,0 +1,35 @@
+{
+ "_nota": "Candidatas para la sección Internacional (código interno XW), verificadas el 28/12/2026 con el flujo feeds-check desde GitHub Actions: responden, tienen entradas de los últimos 3 días y robots.txt las permite. Ninguna corrida las recolecta todavía. tipo rss = titular + resumen. Fuera de la lista: France 24 y RFI (responden 403), Swissinfo (sin canal encontrado) y El Espectador (el canal que responde trae sobre todo noticias de Colombia).",
+ "El País": [
+  {"tipo": "rss", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"}
+ ],
+ "elDiario.es": [
+  {"tipo": "rss", "url": "https://www.eldiario.es/rss/internacional/"}
+ ],
+ "The Guardian": [
+  {"tipo": "rss", "url": "https://www.theguardian.com/world/rss"}
+ ],
+ "DW": [
+  {"tipo": "rss", "url": "https://rss.dw.com/xml/rss-sp-all"},
+  {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world"}
+ ],
+ "El Tiempo": [
+  {"tipo": "rss", "url": "https://www.eltiempo.com/rss/mundo.xml"}
+ ],
+ "The Hindu": [
+  {"tipo": "rss", "url": "https://www.thehindu.com/news/international/feeder/default.rss"}
+ ],
+ "Daily Maverick": [
+  {"tipo": "rss", "url": "https://www.dailymaverick.co.za/dmrss/"}
+ ],
+ "Global Voices": [
+  {"tipo": "rss", "url": "https://globalvoices.org/feed/"},
+  {"tipo": "rss", "url": "https://es.globalvoices.org/feed/"}
+ ],
+ "Agência Brasil (EBC)": [
+  {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml"}
+ ],
+ "Comisión Europea": [
+  {"tipo": "rss", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=50"}
+ ]
+}
