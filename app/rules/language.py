@@ -73,6 +73,39 @@ def numbers_in(text: str, lang: str = "pt") -> set[float]:
     return out
 
 
+# Written-out numbers. "One" and "two" are left out: they are mostly articles or fixed expressions ("os dois lados").
+_NUMBER_WORDS = {
+    "pt": "três 3 quatro 4 cinco 5 seis 6 sete 7 oito 8 nove 9 dez 10 onze 11 doze 12 treze 13 catorze 14 quatorze 14 "
+          "quinze 15 dezesseis 16 dezessete 17 dezoito 18 dezenove 19 vinte 20 trinta 30 quarenta 40 cinquenta 50 "
+          "sessenta 60 setenta 70 oitenta 80 noventa 90 cem 100",
+    "es": "tres 3 cuatro 4 cinco 5 seis 6 siete 7 ocho 8 nueve 9 diez 10 once 11 doce 12 trece 13 catorce 14 quince 15 "
+          "dieciséis 16 diecisiete 17 dieciocho 18 diecinueve 19 veinte 20 treinta 30 cuarenta 40 cincuenta 50 "
+          "sesenta 60 setenta 70 ochenta 80 noventa 90 cien 100",
+    "en": "three 3 four 4 five 5 six 6 seven 7 eight 8 nine 9 ten 10 eleven 11 twelve 12 thirteen 13 fourteen 14 "
+          "fifteen 15 sixteen 16 seventeen 17 eighteen 18 nineteen 19 twenty 20 thirty 30 forty 40 fifty 50 "
+          "sixty 60 seventy 70 eighty 80 ninety 90",
+}
+_NUMBER_WORDS = {lang: dict(zip(w.split()[::2], map(float, w.split()[1::2]))) for lang, w in _NUMBER_WORDS.items()}
+# A written number next to another one ("treinta y seis", "vinte mil", "forty-five") is part of a larger figure.
+_COMPOUND = {"pt": r"(?:e|mil|milh\w+|bilh\w+)", "es": r"(?:y|mil|mill\w+|bill\w+)", "en": r"(?:hundred|thousand|million|billion)"}
+
+
+def number_words_in(text: str, lang: str = "pt") -> set[float]:
+    """Values of the simple written-out numbers in `text` ("ocho años" -> 8). Compound figures are ignored."""
+    lang = lang if lang in _NUMBER_WORDS else "pt"
+    words, low, out = _NUMBER_WORDS[lang], text.lower(), set()
+    any_word = "|".join(words)
+    for mt in re.finditer(r"(?<![\w-])(" + any_word + r")(?![\w-])", low):
+        before, after = low[:mt.start()], low[mt.end():]
+        joined = r"(?:y|e)\s+(?:" + any_word + r"|un\w*|uma?|dos|dois|duas)(?!\w)"
+        if re.match(r"\s+(?:" + joined + "|" + _COMPOUND[lang].replace("y|", "").replace("e|", "") + r"(?!\w))", after):
+            continue
+        if re.search(r"(?:" + any_word + r")\s+(?:y|e)\s+$", before) and words[mt.group(1)] < 10:
+            continue
+        out.add(words[mt.group(1)])
+    return out
+
+
 def allowed_numbers(text: str, lang: str = "pt") -> set[float]:
     """Numbers a translation or paraphrase of `text` may contain: the parsed values, plus digit runs
     glued to units or ordinals (6h, 1º, 3ª) and the 12-hour form of 24-hour times (22h -> 10 p.m.)."""
