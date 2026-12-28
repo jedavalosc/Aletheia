@@ -13,21 +13,15 @@
   {"tipo": "rss", "url": "https://rss.dw.com/xml/rss-sp-all"},
   {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world"}
  ],
- "France 24": [
-  {"tipo": "rss", "url": "https://www.france24.com/es/rss"},
-  {"tipo": "rss", "url": "https://www.france24.com/en/rss"}
- ],
- "RFI": [
-  {"tipo": "rss", "url": "https://www.rfi.fr/es/rss"}
- ],
  "Swissinfo": [
-  {"tipo": "rss", "url": "https://www.swissinfo.ch/spa/feed/"}
+  {"tipo": "rss", "url": "https://cdn.prod.swi-services.ch/rss/spa/rssxml/latest-news/rss"}
  ],
  "El Tiempo": [
   {"tipo": "rss", "url": "https://www.eltiempo.com/rss/mundo.xml"}
  ],
  "El Espectador": [
-  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/rss/category/mundo/?outputType=xml"}
+  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/discover/?outputType=xml"},
+  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/rss/?outputType=xml"}
  ],
  "The Hindu": [
   {"tipo": "rss", "url": "https://www.thehindu.com/news/international/feeder/default.rss"}
