@@ -10,7 +10,6 @@ import hashlib
 import json
 import re
 import shutil
-import threading
 from collections import defaultdict
 from pathlib import Path
 
@@ -175,6 +174,9 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
 
     # Triptych columns per active axis. Pole order alternates between events (logged in methodology).
     flip = (ed.numero + index) % 2 == 1
+    classified = {sn.pole_id for sn in s.scalars(select(m.CoverageSnapshot).where(
+        m.CoverageSnapshot.event_id == ev.id, m.CoverageSnapshot.edition_id == ed.id,
+        m.CoverageSnapshot.subject == "evento", m.CoverageSnapshot.medios_activos_del_polo > 0))}
     axes_views = []
     for a in ctx.active_axes:
         cols = []
@@ -196,7 +198,7 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                     c = claims[key]
                     omitted.append(tr.get("claim", c.id, "texto", lang, c.texto_normalizado))
             cols.append({"pole": ctx.pole_label(pole, lang), "slot": "a" if pole.orden == 0 else "b",
-                         "heads": heads, "omitted": omitted})
+                         "heads": heads, "omitted": omitted, "classified": pole.id in classified})
         if flip:
             cols.reverse()
         axes_views.append({"id": a.slug, "label": ctx.axis_label(a, lang), "cols": cols,
@@ -245,8 +247,9 @@ def _cover_bars(ctx: Ctx, ev: m.Event, lang: str) -> list[dict]:
         pole = ctx.s.get(m.Pole, sn.pole_id)
         rows.append({"label": ctx.pole_label(pole, lang), "pct": sn.pct, "n": sn.medios_que_cubren,
                      "total": sn.medios_activos_del_polo, "slot": "a" if pole.orden == 0 else "b",
-                     "text": f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
-    return rows
+                     "text": t("pole_unclassified", lang) if not sn.medios_activos_del_polo else f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
+    # No outlet classified in any pole: nothing to compare on the cover (D77).
+    return rows if any(r["total"] for r in rows) else []
 
 
 def academic_view(ctx: Ctx, ev: m.Event, lang: str) -> dict | None:
@@ -422,17 +425,7 @@ def _redirect_html(target: str) -> str:
             f"<body><a href=\"{escape(target)}\">{escape(target)}</a></body></html>")
 
 
-_building = threading.Lock()
-
-
 def build_site(s: Session, out: Path | None = None) -> Path:
-    """Build every country and put the result in place. One build at a time: an approval and the periodic check can
-    both ask for one, and they share the temporary folder."""
-    with _building:
-        return _build_site(s, out)
-
-
-def _build_site(s: Session, out: Path | None = None) -> Path:
     settings = get_settings()
     out = Path(out or settings.site_dir)
     tmp = out.with_name(out.name + ".tmp")
@@ -461,10 +454,9 @@ def _build_site(s: Session, out: Path | None = None) -> Path:
                     _write(tmp / lang / page, _redirect_html(f"/br/{lang}/{page}"))
     _write(tmp / "index.html", env.get_template("root.html").render(
         lang=DEFAULT_LANG, countries=nav, built={b["id"]: b for b in built}, LANGS=LANGS, **base))
-    # Swap by renaming: the pages are missing for an instant, not for as long as deleting the old copy takes.
+    # Swap by renaming, so the pages being served are never deleted before the new ones are in place.
     old = out.with_name(out.name + ".old")
-    if old.exists():
-        shutil.rmtree(old)
+    shutil.rmtree(old, ignore_errors=True)
     if out.exists():
         out.rename(old)
     tmp.rename(out)
