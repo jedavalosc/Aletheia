@@ -193,3 +193,40 @@ def test_panel_and_chat_accept_the_section(demo_db):
     with session() as s:
         ed = s.scalars(select(m.Edition).where(m.Edition.country_id == "XW")).first()
         assert build_corpus(s, ed)
+
+
+def test_foreign_events_leave_the_country_and_reach_the_section(demo_db, monkeypatch):
+    """A storm in the US is not Bolivian news (D79)."""
+    from sqlalchemy import select
+    from app import models as m
+    from app.agents import base
+    from app.agents.cluster import cluster_week, current_monday, system_for, week_bounds
+    from app.agents.international import _pool
+    from app.db import session
+    from app.seed.country import seed_country
+    assert "outside Bolivia" in system_for("BO") and '"exterior"' not in system_for("XW")
+
+    def fake(self, st, system, user, prompt_version, json_mode=True, max_tokens=None, role="agent"):
+        st.modelo, st.prompt_version = "fake", prompt_version
+        storm = "ormenta" in user
+        return {"um_evento": True, "titulo": "Tormenta deja cortes de luz en Estados Unidos" if storm else "YPFB firma contrato de gas",
+                "secao": "sociedade" if storm else "economia", "alcance": "dentro", "exterior": storm}
+
+    monkeypatch.setattr(base.Run, "llm", fake)
+    monday = current_monday(country_id="BO")
+    with session() as s:
+        seed_country(s, "BO")
+        start, end = week_bounds(monday, "BO")
+        outs = s.scalars(select(m.Outlet).where(m.Outlet.country_id == "BO", m.Outlet.es_fuente_oficial.is_(False))).all()[:3]
+        for i, o in enumerate(outs):
+            for k, title in enumerate(("Tormenta invernal cancela vuelos y deja cortes de luz en Estados Unidos",
+                                       "YPFB firma contrato de exportación de gas natural con Brasil")):
+                s.add(m.Article(outlet_id=o.id, url=f"https://ex.com/bo{i}{k}", titular=title, idioma="es",
+                                fecha_pub=start + timedelta(minutes=9 + i), hash_texto=f"bo-abroad-{i}{k}", es_ficticio=False))
+        s.flush()
+        out = cluster_week(s, "BO", monday)
+        evs = {e.titulo_provisional[:8]: e for e in s.scalars(select(m.Event).where(m.Event.country_id == "BO", m.Event.semana_inicio == start))}
+        assert out["enviados_a_internacional"] == 1
+        assert evs["Tormenta"].fuera_de_alcance and not evs["YPFB fir"].fuera_de_alcance
+        urls = {a.url for a, _ in _pool(s, start, end)}
+        assert {"https://ex.com/bo00", "https://ex.com/bo10"} <= urls and "https://ex.com/bo01" not in urls
