@@ -161,3 +161,18 @@ def test_csp_allows_umami():
     from app.main import app
     csp = TestClient(app).get("/healthz").headers.get("content-security-policy", "")
     assert "script-src 'self' 'unsafe-inline' https://cloud.umami.is" in csp and "https://api-gateway.umami.dev" in csp
+
+
+def test_two_builds_at_once_leave_a_complete_site(demo_db, tmp_path):
+    """An approval and the periodic check may rebuild together; the site must not lose its pages."""
+    from concurrent.futures import ThreadPoolExecutor
+    from app.db import session
+    from app.site.build import build_site
+
+    def one(_):
+        with session() as s:
+            build_site(s, tmp_path / "site")
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(one, range(4)))
+    assert (tmp_path / "site" / "index.html").exists() and (tmp_path / "site" / "br" / "pt" / "index.html").exists()
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["site"]

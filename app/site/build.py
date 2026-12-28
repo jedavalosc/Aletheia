@@ -10,6 +10,7 @@ import hashlib
 import json
 import re
 import shutil
+import threading
 from collections import defaultdict
 from pathlib import Path
 
@@ -421,7 +422,17 @@ def _redirect_html(target: str) -> str:
             f"<body><a href=\"{escape(target)}\">{escape(target)}</a></body></html>")
 
 
+_building = threading.Lock()
+
+
 def build_site(s: Session, out: Path | None = None) -> Path:
+    """Build every country and put the result in place. One build at a time: an approval and the periodic check can
+    both ask for one, and they share the temporary folder."""
+    with _building:
+        return _build_site(s, out)
+
+
+def _build_site(s: Session, out: Path | None = None) -> Path:
     settings = get_settings()
     out = Path(out or settings.site_dir)
     tmp = out.with_name(out.name + ".tmp")
@@ -450,9 +461,14 @@ def build_site(s: Session, out: Path | None = None) -> Path:
                     _write(tmp / lang / page, _redirect_html(f"/br/{lang}/{page}"))
     _write(tmp / "index.html", env.get_template("root.html").render(
         lang=DEFAULT_LANG, countries=nav, built={b["id"]: b for b in built}, LANGS=LANGS, **base))
+    # Swap by renaming: the pages are missing for an instant, not for as long as deleting the old copy takes.
+    old = out.with_name(out.name + ".old")
+    if old.exists():
+        shutil.rmtree(old)
     if out.exists():
-        shutil.rmtree(out)
+        out.rename(old)
     tmp.rename(out)
+    shutil.rmtree(old, ignore_errors=True)
     return out
 
 
