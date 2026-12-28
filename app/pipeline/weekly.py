@@ -20,7 +20,7 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import select
@@ -95,6 +95,8 @@ def group(window: dict) -> dict:
 
 def positions(window: dict) -> dict:
     """Step 5: outlet positions (two model annotators + agreement gate), renewed every 28 days."""
+    if not profile(get_settings().country_code).con_eje:
+        return {"omitido": "seção sem eixo político"}
     from ..agents.positions import estimate_positions
     with session() as s:
         return estimate_positions(s, get_settings().country_code, window["semana_inicio"].date(), disparado_por="pipeline")
@@ -162,13 +164,16 @@ def _alert(country: str, tipo: str, target_tipo: str, target_id, motivo: str, da
                            motivo=motivo, datos=datos or {}, prioridad=1))
 
 
-def run(force: bool = False, now: datetime | None = None) -> int:
+def run(force: bool = False, now: datetime | None = None, monday: date | None = None) -> int:
+    """monday: produce that week's edition instead of the current one, at any time."""
     now = now or datetime.now(timezone.utc)
     country = get_settings().country_code
     tzl = profile(country).tz_label["pt"]
     with session() as s:
         purge_expired(s)
-    win = week_window(now, country)
+    win = window_for_monday(monday, country) if monday else week_window(now, country)
+    if monday and now > win["semana_fin"]:
+        win["corte_ingesta"] = win["semana_fin"]  # produced afterwards, with the whole week: the page must say so
     if win is None and not force:
         log.info("[%s] Fora da janela de produção (sábado 00:00 a segunda 06:00, %s). Nada a fazer.", country, tzl)
         return 0
@@ -235,6 +240,8 @@ def run(force: bool = False, now: datetime | None = None) -> int:
 def _ingestion_alerts(s, ed: m.Edition) -> None:
     """Alert when a pole's active outlets drop sharply versus the previous edition:
     it may be a technical failure, not a blind spot."""
+    if not profile(ed.country_id).con_eje:
+        return
     from ..analytics.core import active_outlets, pole_members
     prev = s.scalars(select(m.Edition).where(m.Edition.country_id == ed.country_id, m.Edition.numero == ed.numero - 1,
                                              m.Edition.es_demo.is_(False))).first()
@@ -253,4 +260,8 @@ if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
     ap = argparse.ArgumentParser()
     ap.add_argument("--forcar", action="store_true", help="Roda fora da janela (sábado a segunda 06:00, hora local do país em COUNTRY)")
-    sys.exit(run(ap.parse_args().forcar))
+    ap.add_argument("--semana", type=date.fromisoformat, help="Segunda-feira da semana a produzir (AAAA-MM-DD), em qualquer momento")
+    a = ap.parse_args()
+    if a.semana and a.semana.weekday() != 0:
+        ap.error("--semana precisa ser uma segunda-feira")
+    sys.exit(run(a.forcar, monday=a.semana))

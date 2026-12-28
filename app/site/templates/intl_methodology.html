@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ t('methodology', lang) }} · {{ t('intl', lang) }} · {{ site_name }}{% endblock %}
+{% block version %}{{ t('version', lang) }} 1{% endblock %}
+{% block main %}
+<div class="col">
+<h1>{{ t('methodology', lang) }}: {{ t('intl', lang) }}</h1>
+<p>{{ L.intro }}</p>
+<h2>{{ L.ev_h }}</h2><p>{{ L.ev }}</p>
+<h2>{{ L.sel_h }}</h2><p>{{ L.sel }}</p>
+<h2>{{ L.orig_h }}</h2><p>{{ L.orig }}</p>
+<h2 id="indice">{{ L.src_h }}</h2><p>{{ L.src }}</p>
+<ul class="ui small">{% for o in mv.outlets %}<li><a href="{{ o.url }}" rel="nofollow noopener">{{ o.name }}</a>{% if o.where %} <span class="muted">· {{ o.where }}</span>{% endif %}</li>{% endfor %}</ul>
+<h2>{{ L.gaps_h }}</h2>{% for g in mv.gaps %}<p class="gapnote">{{ g }}</p>{% endfor %}
+<h2>{{ L.ver_h }}</h2><p>{{ L.ver }}</p>
+<h2>{{ L.terms_h }}</h2>
+<ul class="ui small">{% for x in mv.terms %}<li><b>{{ x.t }}</b>{% if x.only_quote %} ({{ L.only_quote }}){% endif %}{% if x.alt %} → {{ x.alt }}{% endif %}</li>{% endfor %}</ul>
+<h2>{{ L.auto_h }}</h2><p>{{ L.auto|replace("{n}", mv.autonomy|string) }}</p>
+<h2>{{ L.tr_h }}</h2><p>{{ L.tr }}</p>
+<h2>{{ L.chat_h }}</h2><p>{{ L.chat }} {{ t('chat_privacy', lang, d=retention, law=privacy_law) }}</p>
+</div>
+{% endblock %}

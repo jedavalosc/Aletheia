@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ t('tagline', lang) }}{% endblock %}">
-{% for l in LANGS %}<link rel="alternate" hreflang="{{ htmllang[l] }}" href="{{ base_url }}{{ root }}/{{ l }}/{{ path }}">
-{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ root }}/{{ source_lang }}/{{ path }}">
-<link rel="canonical" href="{{ base_url }}{{ root }}/{{ lang }}/{{ path }}">
+{% for l in LANGS %}<link rel="alternate" hreflang="{{ htmllang[l] }}" href="{{ base_url }}{{ canon.get(l, root) }}/{{ l }}/{{ path }}">
+{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ canon.get(source_lang, root) }}/{{ source_lang }}/{{ path }}">
+<link rel="canonical" href="{{ base_url }}{{ canon.get(lang, root) }}/{{ lang }}/{{ path }}">
 <link rel="preload" href="/static/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter-display-latin-480-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ asset('aletheia.css') }}">
@@ -24,8 +24,8 @@
     <span><b>{{ t('edition_n', lang, n=ed.numero) }}</b></span>
     <span>{{ t('cutoff', lang) }}: <b>{{ ed.corte }}</b></span>
     <span>{% block version %}{{ t('version', lang) }} 1 · <a href="#historico">{{ t('version_history', lang) }}</a>{% endblock %}</span>
-    <a href="{{ root }}/{{ lang }}/metodologia.html">{{ t('methodology', lang) }}</a>
-    <a href="{{ root }}/{{ lang }}/contestar.html">{{ t('dispute_long', lang) }}</a>
+    <a href="{{ root }}/{{ lang }}/{{ sub }}metodologia.html">{{ t('methodology', lang) }}</a>
+    <a href="{{ root }}/{{ lang }}/{{ sub }}contestar.html">{{ t('dispute_long', lang) }}</a>
     <nav class="lang" aria-label="{{ t('language', lang) }}">{% for l in LANGS %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ l|upper }}</a>{% endfor %}</nav>
   </div>
 </div>
@@ -33,9 +33,15 @@
 {% endif %}
 <header class="masthead"><div class="wrap">
   <a class="home" href="{{ root }}/{{ lang }}/index.html"><div class="name"><svg class="eye-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M1.5 12.5C8 4.5 14 1.8 20.5 1.8S33 5.5 38.5 12C32.5 19 26.5 22.2 20 22.2S7.5 19 1.5 12.5Z"/><circle cx="20" cy="12" r="6.6"/><circle class="pupil" cx="20" cy="12" r="2.6"/></svg>Aletheia News <span class="smallcaps">{{ country_name }}</span></div></a>
-  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
+  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/{{ sub }}index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
 </div></header>
 {% block hero %}{% endblock %}
+{% if intl_tab %}
+<nav class="secciones" aria-label="{{ t('sections', lang) }}"><div class="wrap">
+  <a href="{{ root }}/{{ lang }}/index.html"{% if not sub %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
+  <a href="{{ root }}/{{ lang }}/internacional/index.html"{% if sub %} aria-current="{{ 'page' if path == 'internacional/index.html' else 'true' }}"{% endif %}>{{ t('intl', lang) }}</a>
+</div></nav>
+{% endif %}
 </div>
 <main id="main" class="wrap">
 {% block main %}{% endblock %}
@@ -46,7 +52,7 @@
   <p>{{ t('published', lang) }}: {{ ed.publicada }}{% if ed.aprobada_por %} · {{ t('approved_by', lang) }}: {{ ed.aprobada_por }}{% endif %}</p>
 {% endif %}
 {% if ed is defined %}
-  <p><a href="{{ root }}/{{ lang }}/metodologia.html">{{ t('methodology', lang) }}</a> · <a href="{{ root }}/{{ lang }}/metodologia.html#indice">{{ t('media_index', lang) }}</a> · <a href="{{ root }}/{{ lang }}/contestar.html">{{ t('dispute_long', lang) }}</a></p>
+  <p><a href="{{ root }}/{{ lang }}/{{ sub }}metodologia.html">{{ t('methodology', lang) }}</a> · <a href="{{ root }}/{{ lang }}/{{ sub }}metodologia.html#indice">{{ t('media_index', lang) }}</a> · <a href="{{ root }}/{{ lang }}/{{ sub }}contestar.html">{{ t('dispute_long', lang) }}</a></p>
 {% endif %}
 </div></footer>
 {% if ed is defined %}
@@ -61,7 +67,7 @@
     <textarea id="chat-q" rows="2" maxlength="800" placeholder="{{ t('chat_placeholder', lang) }}"></textarea>
     <button type="submit">{{ t('chat_send', lang) }}</button></form>
 </section>
-<script>window.ALETHEIA={lang:{{ lang|tojson }},edition:{{ ed.numero|tojson }},event:{% block event_slug %}null{% endblock %},claimsUrl:"{{ root }}/{{ lang }}/claims.json",country:{{ country_id|tojson }},
+<script>window.ALETHEIA={lang:{{ lang|tojson }},edition:{{ ed.numero|tojson }},event:{% block event_slug %}null{% endblock %},claimsUrl:"{{ root }}/{{ lang }}/{{ sub }}claims.json",country:{{ (chat_country or country_id)|tojson }},
 verifying:{{ t('chat_verifying', lang)|tojson }},unavailable:{{ t('chat_unavailable', lang)|tojson }},
 segLabels:{fato:{{ t('seg_fato', lang)|tojson }},interpretacao:{{ t('seg_interpretacao', lang)|tojson }},metodologia:{{ t('seg_metodologia', lang)|tojson }},cobertura:{{ t('seg_cobertura', lang)|tojson }}}};</script>
 {% endif %}

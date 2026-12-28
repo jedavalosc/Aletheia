@@ -69,7 +69,7 @@ def texts_for(s: Session, tr: Tr, v: m.Visual, lang: str) -> dict:
             title = f"{t('blindspot_subject', lang)}: {subj}"
         parts = []
         for lb, p in zip(labels, poles):
-            if not p["den"]:  # no classified outlets: there is no percentage to report (D76)
+            if not p["den"]:  # no classified outlets: there is no percentage to report (D77)
                 parts.append(f"{lb}: {t('pole_unclassified', lang)}")
             elif measure == "audiencia":
                 parts.append(f"{lb}: {fmt_pct(p['pct_aud'], lang)} ({t('audience_weighted', lang)})")
@@ -191,6 +191,8 @@ def clear_event_visuals(s: Session, ed: m.Edition, ev: m.Event) -> None:
 
 
 def build_standard_visuals(s: Session, ed: m.Edition) -> None:
+    if not profile(ed.country_id).con_eje:
+        return  # the standard pieces draw coverage by pole
     tr = Tr(s)
     for ee in ed.events:
         ev = ee.event

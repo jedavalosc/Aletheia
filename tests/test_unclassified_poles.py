@@ -1,4 +1,4 @@
-"""A pole without classified outlets has no percentage: it must not read as 0% (D76)."""
+"""A pole without classified outlets has no percentage: it must not read as 0% (D77)."""
 import re
 
 from sqlalchemy import select

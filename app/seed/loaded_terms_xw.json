@@ -1,0 +1,338 @@
+[
+ {
+  "idioma": "es",
+  "termino": "régimen",
+  "patron": "r[ée]gimen(?:es)?(?! de (?:pensiones|visados?|sanciones|ahorro|lluvias))",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "el gobierno de [X]",
+  "nota": "Deslegitima a un gobierno. Nombrar al gobierno o al cargo."
+ },
+ {
+  "idioma": "pt",
+  "termino": "regime",
+  "patron": "regimes?(?! de (?:previdência|vistos?|sanções|chuvas))",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "o governo de [X]",
+  "nota": "Deslegitima a un gobierno. Nombrar al gobierno o al cargo."
+ },
+ {
+  "idioma": "en",
+  "termino": "regime",
+  "patron": "regimes?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "the government of [X]",
+  "nota": "Deslegitima a un gobierno. Nombrar al gobierno o al cargo."
+ },
+ {
+  "idioma": "es",
+  "termino": "terrorista",
+  "patron": "terroristas?|terrorismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "ataque; [X], que [Y] considera organización terrorista",
+  "nota": "Calificación que depende de quién la hace. Describir el acto y atribuir la calificación."
+ },
+ {
+  "idioma": "pt",
+  "termino": "terrorista",
+  "patron": "terroristas?|terrorismo",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "ataque; [X], que [Y] considera organização terrorista",
+  "nota": "Calificación que depende de quién la hace. Describir el acto y atribuir la calificación."
+ },
+ {
+  "idioma": "en",
+  "termino": "terrorist",
+  "patron": "terrorists?|terrorism",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "attack; [X], which [Y] designates as a terrorist organisation",
+  "nota": "Calificación que depende de quién la hace. Describir el acto y atribuir la calificación."
+ },
+ {
+  "idioma": "es",
+  "termino": "genocidio",
+  "patron": "genocidios?|genocidas?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "según [tribunal u organismo]",
+  "nota": "Tipo penal internacional. Solo atribuido a un tribunal, un Estado o un organismo."
+ },
+ {
+  "idioma": "pt",
+  "termino": "genocídio",
+  "patron": "genocídios?|genocidas?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "segundo [tribunal ou organismo]",
+  "nota": "Tipo penal internacional. Solo atribuido a un tribunal, un Estado o un organismo."
+ },
+ {
+  "idioma": "en",
+  "termino": "genocide",
+  "patron": "genocides?|genocidal",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "according to [court or body]",
+  "nota": "Tipo penal internacional. Solo atribuido a un tribunal, un Estado o un organismo."
+ },
+ {
+  "idioma": "es",
+  "termino": "limpieza étnica",
+  "patron": "limpiezas? étnicas?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "desplazamiento forzado, según [fuente]",
+  "nota": "Calificación grave. Solo atribuida."
+ },
+ {
+  "idioma": "pt",
+  "termino": "limpeza étnica",
+  "patron": "limpezas? étnicas?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "deslocamento forçado, segundo [fonte]",
+  "nota": "Calificación grave. Solo atribuida."
+ },
+ {
+  "idioma": "en",
+  "termino": "ethnic cleansing",
+  "patron": "ethnic cleansing",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "forced displacement, according to [source]",
+  "nota": "Calificación grave. Solo atribuida."
+ },
+ {
+  "idioma": "es",
+  "termino": "masacre",
+  "patron": "masacres?|matanzas?|carnicería",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[N] muertos en [lugar], según [fuente]",
+  "nota": "Dar el número de muertos y quién lo informa."
+ },
+ {
+  "idioma": "pt",
+  "termino": "massacre",
+  "patron": "massacres?|matanças?|carnificina",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[N] mortos em [lugar], segundo [fonte]",
+  "nota": "Dar el número de muertos y quién lo informa."
+ },
+ {
+  "idioma": "en",
+  "termino": "massacre",
+  "patron": "massacres?|slaughter|carnage",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "[N] killed in [place], according to [source]",
+  "nota": "Dar el número de muertos y quién lo informa."
+ },
+ {
+  "idioma": "es",
+  "termino": "golpe",
+  "patron": "golpes? de estado|golpistas?|autogolpes?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "militares tomaron [institución]",
+  "nota": "Describir el acto (militares toman la sede del gobierno) y atribuir la calificación."
+ },
+ {
+  "idioma": "pt",
+  "termino": "golpe",
+  "patron": "golpes? de estado|golpistas?|autogolpes?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "militares tomaram [instituição]",
+  "nota": "Describir el acto (militares toman la sede del gobierno) y atribuir la calificación."
+ },
+ {
+  "idioma": "en",
+  "termino": "coup",
+  "patron": "coups?(?: d'[ée]tat)?|putschists?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "soldiers seized [institution]",
+  "nota": "Describir el acto (militares toman la sede del gobierno) y atribuir la calificación."
+ },
+ {
+  "idioma": "es",
+  "termino": "dictadura",
+  "patron": "dictaduras?|dictador(?:a|es|as)?|tiran(?:o|os|ía)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "el gobierno de [X]",
+  "nota": "Solo atribuido o en cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "ditadura",
+  "patron": "ditaduras?|ditador(?:a|es|as)?|tiran(?:o|os|ia)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "o governo de [X]",
+  "nota": "Solo atribuido o en cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "dictatorship",
+  "patron": "dictatorships?|dictators?|tyrants?|tyranny",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "the government of [X]",
+  "nota": "Solo atribuido o en cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "invasión",
+  "patron": "invasi[óo]n(?:es)?|invasor(?:es|as?)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "la entrada de tropas de [X] en [Y]",
+  "nota": "Describir la entrada de tropas, con fecha, o atribuir la palabra (la Asamblea General de la ONU, un gobierno)."
+ },
+ {
+  "idioma": "pt",
+  "termino": "invasão",
+  "patron": "invas(?:ão|ões)|invasor(?:es|as?)?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "a entrada de tropas de [X] em [Y]",
+  "nota": "Describir la entrada de tropas, con fecha, o atribuir la palabra (la Asamblea General de la ONU, un gobierno)."
+ },
+ {
+  "idioma": "en",
+  "termino": "invasion",
+  "patron": "invasions?|invaders?",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "the entry of [X] troops into [Y]",
+  "nota": "Describir la entrada de tropas, con fecha, o atribuir la palabra (la Asamblea General de la ONU, un gobierno)."
+ },
+ {
+  "idioma": "es",
+  "termino": "operación especial",
+  "patron": "operaci[óo]n militar especial",
+  "permitido_si": "cita",
+  "alternativa": "la guerra en Ucrania",
+  "nota": "Eufemismo oficial ruso. Solo como cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "operação especial",
+  "patron": "operação militar especial",
+  "permitido_si": "cita",
+  "alternativa": "a guerra na Ucrânia",
+  "nota": "Eufemismo oficial ruso. Solo como cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "special operation",
+  "patron": "special military operation",
+  "permitido_si": "cita",
+  "alternativa": "the war in Ukraine",
+  "nota": "Eufemismo oficial ruso. Solo como cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "ilegales",
+  "patron": "(?:inmigrantes?|migrantes?|extranjeros?) ilegal(?:es)?",
+  "permitido_si": "cita",
+  "alternativa": "migrantes sin documentos",
+  "nota": "Las personas no son ilegales: describir su situación migratoria."
+ },
+ {
+  "idioma": "pt",
+  "termino": "ilegais",
+  "patron": "(?:imigrantes?|migrantes?|estrangeiros?) ilega(?:l|is)",
+  "permitido_si": "cita",
+  "alternativa": "migrantes sem documentos",
+  "nota": "Las personas no son ilegales: describir su situación migratoria."
+ },
+ {
+  "idioma": "en",
+  "termino": "illegals",
+  "patron": "illegal (?:aliens?|immigrants?|migrants?)|illegals",
+  "permitido_si": "cita",
+  "alternativa": "undocumented migrants",
+  "nota": "Las personas no son ilegales: describir su situación migratoria."
+ },
+ {
+  "idioma": "es",
+  "termino": "títere",
+  "patron": "(?:gobierno|presidente|estado) títere",
+  "permitido_si": "cita",
+  "alternativa": "el gobierno de [X], respaldado por [Y]",
+  "nota": "Niega la autonomía de un gobierno. Solo como cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "fantoche",
+  "patron": "(?:governo|presidente|estado) (?:fantoche|marionete)",
+  "permitido_si": "cita",
+  "alternativa": "o governo de [X], apoiado por [Y]",
+  "nota": "Niega la autonomía de un gobierno. Solo como cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "puppet",
+  "patron": "puppet (?:government|state|president|regime)",
+  "permitido_si": "cita",
+  "alternativa": "the government of [X], backed by [Y]",
+  "nota": "Niega la autonomía de un gobierno. Solo como cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "eje del mal",
+  "patron": "eje del mal|estado paria|estado canalla",
+  "permitido_si": "cita",
+  "alternativa": "nombrar los países",
+  "nota": "Etiqueta de política exterior. Solo como cita."
+ },
+ {
+  "idioma": "pt",
+  "termino": "eixo do mal",
+  "patron": "eixo do mal|estado pária",
+  "permitido_si": "cita",
+  "alternativa": "nomear os países",
+  "nota": "Etiqueta de política exterior. Solo como cita."
+ },
+ {
+  "idioma": "en",
+  "termino": "axis of evil",
+  "patron": "axis of evil|rogue states?|pariah states?",
+  "permitido_si": "cita",
+  "alternativa": "name the countries",
+  "nota": "Etiqueta de política exterior. Solo como cita."
+ },
+ {
+  "idioma": "es",
+  "termino": "neutralizar",
+  "patron": "neutraliz(?:ó|aron|ados?|adas?)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "mató / murieron",
+  "nota": "Eufemismo militar por matar."
+ },
+ {
+  "idioma": "pt",
+  "termino": "neutralizar",
+  "patron": "neutraliz(?:ou|aram|ados?|adas?)",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "matou / morreram",
+  "nota": "Eufemismo militar por matar."
+ },
+ {
+  "idioma": "en",
+  "termino": "neutralise",
+  "patron": "neutrali[sz]ed",
+  "permitido_si": "atribuido_o_cita",
+  "alternativa": "killed",
+  "nota": "Eufemismo militar por matar."
+ },
+ {
+  "idioma": "es",
+  "termino": "daño colateral",
+  "patron": "daños? colateral(?:es)?",
+  "permitido_si": "cita",
+  "alternativa": "civiles muertos",
+  "nota": "Eufemismo por muertes de civiles."
+ },
+ {
+  "idioma": "pt",
+  "termino": "dano colateral",
+  "patron": "danos? colatera(?:l|is)",
+  "permitido_si": "cita",
+  "alternativa": "civis mortos",
+  "nota": "Eufemismo por muertes de civiles."
+ },
+ {
+  "idioma": "en",
+  "termino": "collateral damage",
+  "patron": "collateral damage",
+  "permitido_si": "cita",
+  "alternativa": "civilians killed",
+  "nota": "Eufemismo por muertes de civiles."
+ }
+]

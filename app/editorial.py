@@ -17,7 +17,13 @@ from .rules.loaded_terms import Term
 from .rules.language import allowed_numbers
 from .rules.verifier import ClaimRef, verify_brief
 
-MIN_EVENTS, MAX_EVENTS = 6, 12
+MIN_EVENTS, MAX_EVENTS = 6, 12  # a country's edition; see event_limits
+
+
+def event_limits(country_id: str) -> tuple[int, int]:
+    """Fewest and most events an edition may have: 6-12 for a country, 5-8 for the international section."""
+    p = profile(country_id)
+    return p.min_events, p.max_events
 
 
 def load_terms(s: Session, country_id: str, lang: str | None = None, at: date | None = None) -> list[Term]:
@@ -98,8 +104,9 @@ def mark_translation_reviewed(s: Session, tr: m.Translation, editor: str) -> Non
 def edition_gates(s: Session, ed: m.Edition) -> list[str]:
     problems: list[str] = []
     n = len(ed.events)
-    if not ed.es_demo and not (MIN_EVENTS <= n <= MAX_EVENTS):
-        problems.append(f"A edição tem {n} eventos; o intervalo é {MIN_EVENTS}–{MAX_EVENTS}.")
+    low, high = event_limits(ed.country_id)
+    if not ed.es_demo and not (low <= n <= high):
+        problems.append(f"A edição tem {n} eventos; o intervalo é {low}–{high}.")
     for ee in ed.events:
         ev = ee.event
         brief = s.scalars(select(m.NeutralBrief).where(m.NeutralBrief.event_id == ev.id,
@@ -140,8 +147,9 @@ def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo
     ee = next((x for x in ed.events if x.event_id == event_id), None)
     if ee is None:
         raise ValueError("O evento não está nesta edição.")
-    if len(ed.events) <= MIN_EVENTS:
-        raise ValueError(f"A edição tem {len(ed.events)} eventos e o mínimo é {MIN_EVENTS}; não é possível retirar mais.")
+    low = event_limits(ed.country_id)[0]
+    if len(ed.events) <= low:
+        raise ValueError(f"A edição tem {len(ed.events)} eventos e o mínimo é {low}; não é possível retirar mais.")
     s.delete(ee)
     s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor, decision="retirada",
                         comentarios=motivo))
@@ -163,8 +171,9 @@ def restore_event(s: Session, ed: m.Edition, event_id: int, editor: str) -> None
         raise ValueError("A edição já foi publicada; não é possível devolver eventos.")
     if event_id not in withdrawn_events(s, ed):
         raise ValueError("O evento não foi retirado desta edição.")
-    if len(ed.events) >= MAX_EVENTS:
-        raise ValueError(f"A edição já tem o máximo de {MAX_EVENTS} eventos.")
+    high = event_limits(ed.country_id)[1]
+    if len(ed.events) >= high:
+        raise ValueError(f"A edição já tem o máximo de {high} eventos.")
     s.add(m.EditionEvent(edition_id=ed.id, event_id=event_id, orden=len(ed.events), version_evento=1))
     s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor, decision="devolvida"))
     s.flush()

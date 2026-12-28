@@ -51,7 +51,8 @@
   "SBT News": [{"tipo": "news_sitemap", "url": "https://sbtnews.sbt.com.br/sitemap-news-1.xml"}],
   "Agência Brasil (EBC)": [
     {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml"},
-    {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml"}
+    {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/politica/feed.xml"},
+    {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml"}
   ],
   "GZH": [],
   "Band (portal)": []

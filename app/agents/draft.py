@@ -33,10 +33,10 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..analytics.core import apply_selection
 from ..config import get_settings
-from ..editorial import MAX_EVENTS, MIN_EVENTS, claim_refs, load_terms, reorder_by_impact, verify_brief_all_languages, withdrawn_events
+from ..editorial import claim_refs, event_limits, load_terms, reorder_by_impact, verify_brief_all_languages, withdrawn_events
 from ..rules.verifier import verify_sentence
 from .base import BudgetExceeded, Run, agent_run
-from ..countries import profile
+from ..countries import INTERNATIONAL, profile
 from .cluster import week_bounds
 
 DRAFT_VERSION = "draft-2"
@@ -149,13 +149,14 @@ def week_events(s: Session, ed: m.Edition) -> list[m.Event]:
 
 
 def assemble_edition(s: Session, ed: m.Edition, run: Run | None = None) -> dict:
-    """Put the week's qualifying events into the draft edition (up to MAX_EVENTS). Never removes an event, and never
+    """Put the week's qualifying events into the draft edition (up to its limit). Never removes an event, and never
     re-adds one the editor withdrew. A withdrawn event keeps its slot, so no undrafted event takes its place (D71)."""
+    low, high = event_limits(ed.country_id)
     present = {ee.event_id for ee in ed.events}
     withdrawn = withdrawn_events(s, ed)
     added = []
     for ev in week_events(s, ed):
-        if len(present | withdrawn) >= MAX_EVENTS:
+        if len(present | withdrawn) >= high:
             break
         if ev.id in present or ev.id in withdrawn:
             continue
@@ -166,9 +167,9 @@ def assemble_edition(s: Session, ed: m.Edition, run: Run | None = None) -> dict:
     s.refresh(ed)
     reorder_by_impact(ed)
     s.flush()
-    if run is not None and len(present) < MIN_EVENTS:
+    if run is not None and len(present) < low:
         run.review("edicao_curta", "edition", ed.id,
-                   f"A edição tem {len(present)} eventos com afirmações aceitas suficientes; o mínimo é {MIN_EVENTS}.",
+                   f"A edição tem {len(present)} eventos com afirmações aceitas suficientes; o mínimo é {low}.",
                    {"eventos": sorted(present)}, prioridad=1)
     return {"eventos_na_edicao": len(present), "eventos_adicionados": added}
 
@@ -180,12 +181,18 @@ def claims_for(s: Session, ev: m.Event) -> list[m.Claim]:
                      .order_by(m.Claim.id)).all()
 
 
+def source_name(s: Session, a: m.Article) -> str:
+    """Name to attribute to: the outlet, or in the international section the agency that made the note."""
+    o = s.get(m.Outlet, a.outlet_id)
+    return a.agencia if a.agencia and o.country_id == INTERNATIONAL else o.nombre
+
+
 def claims_text(s: Session, claims: list[m.Claim]) -> str:
     out = []
     for c in claims:
         outlets = []
         for sp in c.supports:
-            name = s.get(m.Outlet, sp.article.outlet_id).nombre
+            name = source_name(s, sp.article)
             if sp.postura == "afirma" and name not in outlets:
                 outlets.append(name)
         extra = []
@@ -426,10 +433,10 @@ def draft_event(run: Run, s: Session, ed: m.Edition, ev: m.Event, principal, ins
     refs = claim_refs(s, [ev.id])
     prof = profile(ev.country_id)
     src = prof.source_lang
-    draft_system, faithful_system = prof.render(DRAFT_SYSTEM), prof.render(FAITHFUL_SYSTEM)
+    draft_system, faithful_system = prof.system("draft", DRAFT_SYSTEM), prof.system("faithful", FAITHFUL_SYSTEM)
     terms = load_terms(s, ev.country_id, src)
     texts = {c.codigo: c.texto_normalizado for c in claims}
-    outlet_names = sorted({s.get(m.Outlet, sp.article.outlet_id).nombre for c in claims for sp in c.supports})
+    outlet_names = sorted({source_name(s, sp.article) for c in claims for sp in c.supports})
     overruled: list[dict] = []
     base = f"EVENTO: {ev.titulo_provisional}\n\nAFIRMAÇÕES ACEITAS:\n{claims_text(s, claims)}"
     if instruction:

@@ -16,3 +16,10 @@ def test_empty_and_unknown():
     assert cl.normalise(None) == (["BR"], [])
     assert cl.normalise("BR,XX,BR") == (["BR"], ["XX"])
     assert cl.normalise("CL") == (["BR"], ["CL"])
+
+
+def test_extra_codes_are_added_once():
+    assert cl.normalise("BR,PE", "XW") == (["BR", "PE", "XW"], [])
+    assert cl.normalise("", "XW") == (["BR", "XW"], [])
+    assert cl.normalise("XW", "XW") == (["XW"], [])
+    assert cl.normalise("PE", "") == (["PE"], [])

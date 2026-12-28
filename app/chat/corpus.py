@@ -23,7 +23,8 @@ from .. import models as m
 from ..analytics.visuals import texts_for
 from ..config import LANGS
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_pct, t
-from ..methodology_text import METHOD
+from ..countries import profile
+from ..methodology_text import METHOD, METHOD_INTL
 
 
 @dataclass
@@ -125,7 +126,8 @@ def build_corpus(s: Session, ed: m.Edition) -> Corpus:
         omitted: list[str] = []
         ev_claims = {c.codigo: c for c in s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id))}
         for fs in s.scalars(select(m.FramingSummary).where(m.FramingSummary.event_id == ev.id)
-                            .join(m.Pole, m.Pole.id == m.FramingSummary.pole_id).where(m.Pole.cleavage_id == principal.id)):
+                            .join(m.Pole, m.Pole.id == m.FramingSummary.pole_id)
+                            .where(m.Pole.cleavage_id == (principal.id if principal else None))):
             for key in fs.no_menciona:
                 codes = ([k for k, c in ev_claims.items() if c.medida == key[7:]] if key.startswith("medida:") else [key])
                 omitted += [k for k in codes if k not in omitted]
@@ -210,8 +212,10 @@ def build_corpus(s: Session, ed: m.Edition) -> Corpus:
         ed_text[lang] = (f"{t('edition_n', lang, n=ed.numero)}. {t('cutoff', lang)}: {corte[lang]}. "
                          f"{t('cutoff_note', lang, d=fmt_date(ed.corte_ingesta, lang))} {t('events_by_impact', lang)}: {lst}.{demo}")
     add(Doc("edicao", "edicao", None, ed_text))
+    method = METHOD if profile(ed.country_id).con_eje else METHOD_INTL
     for key in ("sel", "ver", "pol", "cov", "tr", "chat"):
-        add(Doc(f"metodo:{key}", "metodo", None, {lang: f"{METHOD[lang][key + '_h']}: {METHOD[lang][key]}" for lang in LANGS}))
+        if key in method["pt"]:
+            add(Doc(f"metodo:{key}", "metodo", None, {lang: f"{method[lang][key + '_h']}: {method[lang][key]}" for lang in LANGS}))
     for gi, gap in enumerate(country.data_gaps):
         add(Doc(f"metodo:vazio{gi}", "metodo", None, {lang: f"{t('data_gap', lang)}: {gap[lang]}" for lang in LANGS}))
 

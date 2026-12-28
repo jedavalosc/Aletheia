@@ -245,6 +245,9 @@ class Article(Base):
     resumen: Mapped[str | None] = mapped_column(Text, nullable=True)
     fuente_ingesta: Mapped[str | None] = mapped_column(String(20), nullable=True)  # rss / news_sitemap / demo
     recolectado_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Who made the note (app/rules/origins.py): propio / agencia / NULL when the feed does not say.
+    origen_nota: Mapped[str | None] = mapped_column(String(10), nullable=True)
+    agencia: Mapped[str | None] = mapped_column(String(40), nullable=True)
     # embedding: added in Phase 2 migration (pgvector), see docs/decisiones.md
     es_ficticio: Mapped[bool] = mapped_column(Boolean, default=False)
 

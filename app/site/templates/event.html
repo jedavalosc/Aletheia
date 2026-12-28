@@ -50,7 +50,7 @@
         <p><span class="badge{% if c.modo == 'llano' %} fill{% endif %}" title="{{ c.modo_why }}">{{ c.modo_label }}</span> <b class="code">{{ c.codigo }}</b> · {{ c.texto }}</p>
         {% if c.primaria %}<p>{{ t('primary_source', lang) }}: {{ c.primaria }}</p>{% endif %}
         <p class="muted">{{ t('supported_by', lang) }} ({{ c.supports|length }}):</p>
-        <ul>{% for sp in c.supports %}<li>{{ sp.outlet }} — {{ sp.stance }}: <span class="frag" lang="{{ source_lang }}">“{{ sp.fragment }}”</span> <a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
+        <ul>{% for sp in c.supports %}<li>{{ sp.outlet }} — {{ sp.stance }}: <span class="frag" lang="{{ sp.lang }}">“{{ sp.fragment }}”</span> <a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
       </div>
     {% endfor %}
     </details>

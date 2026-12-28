@@ -49,14 +49,15 @@ etapas:
     estado: implementado
     ejecutor: agente
     run_tipo: agrupacion
-    pasos_registrados: [seleccion_articulos, limpieza_candidatos, absorcion, agrupamiento_similitud, agente_evento]
-    agentes: [agente_evento]
-    codigo: [app/agents/cluster.py::cluster_week, app/agents/cluster.py::absorb_into_existing, app/agents/cluster.py::tfidf, app/agents/cluster.py::average_linkage]
+    pasos_registrados: [seleccion_articulos, limpieza_candidatos, absorcion, agrupamiento_similitud, emparejador, agente_evento]
+    agentes: [agente_evento, emparejador]
+    codigo: [app/agents/cluster.py::cluster_week, app/agents/cluster.py::absorb_into_existing, app/agents/cluster.py::tfidf, app/agents/cluster.py::average_linkage, app/agents/international.py::cluster_international]
     cli: python -m app.cli cluster
     programacion: [app/pipeline/weekly.py::group]
     compuertas: [prefiltro_alcance_opinion, titulo_sin_terminos, tope_gasto]
-    cola: [agrupacion_dudosa, titulo_cargado, alcance_excepcional, agente_sin_respuesta]
+    cola: [agrupacion_dudosa, titulo_cargado, alcance_excepcional, agente_sin_respuesta, emparejador_sin_respuesta]
     pruebas:
+      - tests/test_international.py::test_week_end_to_end_with_fake_agents
       - tests/test_agents.py::test_scope_and_opinion_prefilter
       - tests/test_agents.py::test_clustering_separates_events_sharing_a_name
       - tests/test_agents.py::test_collect_and_cluster_end_to_end_without_network
@@ -304,6 +305,17 @@ agentes:
     llamada: app/agents/cluster.py::adjudicate
     compuertas: [titulo_sin_terminos, tope_gasto]
     cola: [agrupacion_dudosa, titulo_cargado, alcance_excepcional, agente_sin_respuesta]
+
+  - id: emparejador
+    etapa: agrupacion
+    estado: implementado
+    paso_registrado: emparejador
+    rol_modelo: agent
+    prompt: app/agents/international.py::PAIR_SYSTEM
+    prompt_version: app/agents/international.py::PAIR_VERSION
+    llamada: app/agents/international.py::cluster_international
+    compuertas: [tope_gasto]
+    cola: [emparejador_sin_respuesta]
 
   - id: extractor
     etapa: extraccion_afirmaciones

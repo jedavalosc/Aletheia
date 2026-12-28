@@ -57,12 +57,13 @@ def seed_country(s: Session, country_id: str) -> m.Country:
                             asignacion_polo_color={poles[0][0]: C.THEME_TOKENS["pole_a"],
                                                    poles[1][0]: C.THEME_TOKENS["pole_b"]}))
     if not s.scalars(select(m.Outlet).where(m.Outlet.country_id == cid, m.Outlet.es_ficticio.is_(False))).first():
+        langs = getattr(C, "OUTLET_LANG", {})  # outlets that do not write in the section's language
         for nombre, tipo, alcance, region, url in C.OUTLETS:
             s.add(m.Outlet(country_id=cid, nombre=nombre, tipo=tipo, alcance=alcance, region=region, url=url,
-                           idioma=p.source_lang, activo=True, feeds=[]))
+                           idioma=langs.get(nombre, p.source_lang), activo=True, feeds=[]))
         for nombre, tipo, alcance, region, url in C.OFFICIAL:
             s.add(m.Outlet(country_id=cid, nombre=nombre, tipo=tipo, alcance=alcance, region=region, url=url,
-                           idioma=p.source_lang, es_fuente_oficial=True, activo=True, feeds=[]))
+                           idioma=langs.get(nombre, p.source_lang), es_fuente_oficial=True, activo=True, feeds=[]))
     if not s.scalars(select(m.LoadedTerm).where(m.LoadedTerm.country_id == cid)).first():
         for t in json.loads((HERE / C.LOADED_TERMS_FILE).read_text(encoding="utf-8")):
             s.add(m.LoadedTerm(country_id=cid, vigente_desde=start, **t))
