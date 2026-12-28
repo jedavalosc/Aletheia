@@ -1,16 +1,20 @@
 {% extends "base.html" %}
 {% block title %}{{ t('edition_n', lang, n=ed.numero) }} · {{ site_name }}{% endblock %}
 {% block version %}{{ t('version', lang) }} 1{% endblock %}
-{% block plate %}<div class="plate" aria-hidden="true"><canvas data-engrave="ALETHEIA"></canvas></div>{% endblock %}
-{% block main %}
-<div class="ed-head">
-  <div class="ed-id">
+{% block night_class %} open{% endblock %}
+{% block hero %}
+<div class="opening wrap">
+  <canvas class="eye" data-eye aria-hidden="true"></canvas>
+  <div class="opening-text">
+    <p class="statement">{{ t('tagline', lang) }}</p>
     <p class="ed-week">{{ ed.semana }}</p>
     <p class="small muted ui">{{ t('cutoff_note', lang, d=ed.corte_dia) }}</p>
   </div>
-  <button type="button" class="toggle" data-factual-toggle aria-pressed="false">{{ t('factual_mode', lang) }}</button>
 </div>
-<div class="list-head"><h1>{{ t('events_by_impact', lang) }}</h1><p class="small muted ui">{{ t('impact_note', lang) }}</p></div>
+{% endblock %}
+{% block main %}
+<div class="list-head"><div><h1>{{ t('events_by_impact', lang) }}</h1><p class="small muted ui">{{ t('impact_note', lang) }}</p></div>
+  <button type="button" class="toggle" data-factual-toggle aria-pressed="false">{{ t('factual_mode', lang) }}</button></div>
 <ol class="events">
 {% for e in events %}
   <li{% if loop.first %} class="lead"{% endif %}>

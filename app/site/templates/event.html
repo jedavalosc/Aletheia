@@ -13,12 +13,16 @@
   {% if col.omitted %}<ul>{% for o in col.omitted %}<li>{{ o }}</li>{% endfor %}</ul>{% else %}<p class="small" style="margin:0">{{ t('not_mention_none', lang) }}</p>{% endif %}
   </div>
 {% endmacro %}
-{% block main %}
+{% block hero %}
+<div class="wrap ev-head">
 <p class="ui small"><a href="{{ root }}/{{ lang }}/index.html">← {{ t('back', lang) }}</a></p>
 <p class="tags"><span class="sec {{ ev.seccion }}">{{ ev.seccion_label }}</span></p>
 {% if ev.excepcional %}<p class="ui small"><span class="badge">{{ t('exceptional', lang) }}</span> {{ ev.excepcional }}</p>{% endif %}
 <h1 class="ev-title">{{ ev.titulo }}</h1>
 <p class="ui small muted ev-meta">{{ t('version_line', lang, v=ev.version, d=ed.publicada) }} · {{ t('cutoff', lang) }}: {{ ed.corte }}</p>
+</div>
+{% endblock %}
+{% block main %}
 {% if ev.tr_note %}<p class="mt-warn" role="note">{{ ev.tr_note }}</p>{% endif %}
 
 <div class="controls">

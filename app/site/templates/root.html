@@ -6,9 +6,10 @@
 {% endfor %}<link rel="stylesheet" href="{{ asset('aletheia.css') }}">
 {% if umami_id %}<script defer src="https://cloud.umami.is/script.js" data-website-id="{{ umami_id }}"></script>
 {% endif %}</head><body>
-<header class="masthead"><div class="wrap"><div class="name">Aletheia News</div>
+<div class="night open whole">
+<header class="masthead"><div class="wrap"><div class="name"><svg class="eye-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M1.5 12.5C8 4.5 14 1.8 20.5 1.8S33 5.5 38.5 12C32.5 19 26.5 22.2 20 22.2S7.5 19 1.5 12.5Z"/><circle cx="20" cy="12" r="6.6"/><circle class="pupil" cx="20" cy="12" r="2.6"/></svg>Aletheia News</div>
 <div class="tag">{{ t('tagline', 'pt') }} · <span lang="es">{{ t('tagline', 'es') }}</span> · <span lang="en">{{ t('tagline', 'en') }}</span></div></div></header>
-<div class="plate" aria-hidden="true"><canvas data-engrave="ALETHEIA"></canvas></div>
+<div class="opening wrap"><canvas class="eye" data-eye aria-hidden="true"></canvas></div>
 <main id="main" class="wrap">
 <ul class="countries">
 {% for c in countries %}{% set b = built[c.id] %}
@@ -18,6 +19,7 @@
 {% endfor %}
 </ul>
 </main>
+</div>
 <script src="{{ asset('aletheia.js') }}" defer></script>
 <script>
 /* D63: "/" opens the visitor's edition. The server already used the saved choice and the CDN country;
