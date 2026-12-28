@@ -2,6 +2,7 @@
 <h1>Eventos da semana de {{ wk.strftime('%d/%m/%Y') }}</h1>
 <p><a href="/admin/eventos?semana={{ prev }}">← semana anterior</a> · <a href="/admin/eventos?semana={{ next }}">semana seguinte →</a></p>
 <p class="muted">Candidatos do agente de agrupamento. Um evento confirmado por você não é refeito nas próximas corridas. Impacto = amplitude da cobertura (veículos e regiões), não importância editorial.</p>
+{% if pages > 1 %}<p>Página {{ pagina }} de {{ pages }}{% if pagina > 1 %} · <a href="/admin/eventos?semana={{ wk.isoformat() }}&pagina={{ pagina - 1 }}">← anterior</a>{% endif %}{% if pagina < pages %} · <a href="/admin/eventos?semana={{ wk.isoformat() }}&pagina={{ pagina + 1 }}">seguinte →</a>{% endif %}</p>{% endif %}
 {% for r in rows %}{% set ev = r.ev %}
 <section id="ev{{ ev.id }}"><h3>#{{ ev.id }} · {{ ev.titulo_provisional }}</h3>
 <p><span class="pill">{{ ev.estado }}</span> <span class="pill">{{ ev.seccion }}</span> <span class="pill">impacto {{ ev.impacto }}</span> <span class="pill">coesão {{ ev.confianza }}</span> <span class="pill">{{ r.n_outlets }} veículos · {{ r.arts|length }} artigos</span>
@@ -17,4 +18,5 @@
 <form class="inline" method="post" action="/admin/eventos/{{ ev.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="fundir"><input name="destino" placeholder="nº do evento destino" size="10" required><input name="nome" placeholder="Nome" required size="8"><button>Fundir</button></form>
 <form class="inline" method="post" action="/admin/eventos/{{ ev.id }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="accion" value="fora"><input name="razon" placeholder="Motivo" size="16"><input name="nome" placeholder="Nome" required size="8"><button>Fora do alcance</button></form>
 </section>{% else %}<p class="muted">Nenhum evento para esta semana. O agrupamento roda no sábado (ou: <code>python -m app.cli cluster</code>).</p>{% endfor %}
+{% if pages > 1 %}<p>Página {{ pagina }} de {{ pages }}{% if pagina > 1 %} · <a href="/admin/eventos?semana={{ wk.isoformat() }}&pagina={{ pagina - 1 }}">← anterior</a>{% endif %}{% if pagina < pages %} · <a href="/admin/eventos?semana={{ wk.isoformat() }}&pagina={{ pagina + 1 }}">seguinte →</a>{% endif %}</p>{% endif %}
 {% endblock %}
