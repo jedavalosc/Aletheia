@@ -25,6 +25,7 @@ from .db import session
 from .editorial import (approve_brief, approve_edition, edition_gates, mark_translation_reviewed, restore_event,
                         verify_brief_all_languages, withdraw_event, withdrawn_events)
 
+EVENTS_PER_PAGE = 40  # a real week has hundreds of events and thousands of articles
 router = APIRouter(prefix="/admin")
 security = HTTPBasic(auto_error=False)
 env = Environment(loader=FileSystemLoader(Path(__file__).parent / "admin_templates"), autoescape=select_autoescape(["html"]))
@@ -178,12 +179,18 @@ def edition_page(ed_id: int, request: Request, user: str = Depends(editor)):
                 "claims": s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id)).all(),
                 "flags": [(f, s.get(m.Pole, f.pole_id)) for f in s.scalars(select(m.BlindspotFlag).where(m.BlindspotFlag.event_id == ev.id))],
                 "visuals": s.scalars(select(m.Visual).where(m.Visual.event_id == ev.id, m.Visual.edition_id == ed.id)).all(),
-                "articles": [(a, s.get(m.Outlet, a.outlet_id)) for a in s.scalars(
-                    select(m.Article).join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id).where(m.ArticleEvent.event_id == ev.id))],
+                "articles": s.execute(
+                    select(m.Article.id, m.Article.titular, m.Outlet.nombre)
+                    .join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id)
+                    .join(m.Outlet, m.Outlet.id == m.Article.outlet_id)
+                    .where(m.ArticleEvent.event_id == ev.id).order_by(m.Article.id)).all(),
             })
-        all_events = s.scalars(select(m.Event).order_by(m.Event.id)).all()
+        # Targets for moving an article: this country and week only, listed once in the page (D74).
+        targets = s.execute(select(m.Event.id, m.Event.titulo_provisional)
+                            .where(m.Event.country_id == ed.country_id, m.Event.semana_inicio == ed.semana_inicio)
+                            .order_by(m.Event.impacto.desc(), m.Event.id)).all()
         withdrawn = [s.get(m.Event, i) for i in sorted(withdrawn_events(s, ed))]
-        return page("edition.html", user, ed=ed, withdrawn=withdrawn, events=events, gates=edition_gates(s, ed), all_events=all_events,
+        return page("edition.html", user, ed=ed, withdrawn=withdrawn, events=events, gates=edition_gates(s, ed), targets=targets,
                     msg=request.query_params.get("msg"))
 
 
@@ -435,6 +442,9 @@ def reassign_article(ed_id: int = Form(...), article_id: int = Form(...), from_e
     from .analytics.core import run_event
     with session() as s:
         ae = s.get(m.ArticleEvent, (article_id, from_event)) or _404()
+        target = s.get(m.Event, to_event)
+        if target is None or to_event == from_event or target.country_id != s.get(m.Event, from_event).country_id:
+            return _back(f"/admin/edicao/{ed_id}", "Evento de destino inválido.")
         s.delete(ae)
         s.flush()
         if s.get(m.ArticleEvent, (article_id, to_event)) is None:
@@ -446,6 +456,22 @@ def reassign_article(ed_id: int = Form(...), article_id: int = Form(...), from_e
             if ev and any(ee.event_id == eid for ee in ed.events):
                 run_event(s, ed, ev)
         return _back(f"/admin/edicao/{ed_id}", "Artigo reatribuído; cobertura recalculada.")
+
+
+@router.post("/edicao/{ed_id}/visuais")
+def rebuild_visuals(ed_id: int, csrf: str = Form(...), user: str = Depends(editor)):
+    """Build and check the edition's charts again, e.g. after a pole label changed (D74)."""
+    check_csrf(user, csrf)
+    from .analytics.visuals import build_standard_visuals
+    with session() as s:
+        ed = s.get(m.Edition, ed_id) or _404()
+        if ed.estado == "publicada":
+            return _back(f"/admin/edicao/{ed_id}", "Edição já publicada: as peças visuais não mudam.")
+        build_standard_visuals(s, ed)
+        s.flush()
+        bad = s.scalars(select(m.Visual).where(m.Visual.edition_id == ed.id, m.Visual.estado == "rechazada")).all()
+        msg = f"Peças visuais refeitas; {len(bad)} ainda não passam na verificação." if bad else "Peças visuais refeitas e verificadas."
+    return _back(f"/admin/edicao/{ed_id}", msg)
 
 
 @router.post("/edicao/{ed_id}/aprovar")
@@ -657,14 +683,20 @@ def _week_start(semana: str | None, pais: str = "BR"):
 
 
 @router.get("/eventos", response_class=HTMLResponse)
-def week_events(request: Request, semana: str | None = None, user: str = Depends(editor),
+def week_events(request: Request, semana: str | None = None, pagina: int = 1,
+                evento: int | None = None, user: str = Depends(editor),
                 pais: str = Depends(current_country)):
     from datetime import timedelta
     wk, start = _week_start(semana, pais)
     with session() as s:
-        evs = s.scalars(select(m.Event).where(m.Event.country_id == pais, m.Event.semana_inicio == start,
-                                              m.Event.es_ficticio.is_(False))
-                        .order_by(m.Event.fuera_de_alcance, m.Event.impacto.desc())).all()
+        week = (m.Event.country_id == pais, m.Event.semana_inicio == start, m.Event.es_ficticio.is_(False))
+        ids = s.scalars(select(m.Event.id).where(*week)
+                        .order_by(m.Event.fuera_de_alcance, m.Event.impacto.desc(), m.Event.id)).all()
+        pages = max(1, -(-len(ids) // EVENTS_PER_PAGE))
+        if evento in ids:  # links from the queue open the page that holds the event
+            pagina = ids.index(evento) // EVENTS_PER_PAGE + 1
+        pagina = min(max(pagina, 1), pages)
+        evs = [s.get(m.Event, i) for i in ids[(pagina - 1) * EVENTS_PER_PAGE:pagina * EVENTS_PER_PAGE]]
         rows = []
         for ev in evs:
             arts = s.execute(select(m.Article, m.Outlet).join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id)
@@ -672,7 +704,7 @@ def week_events(request: Request, semana: str | None = None, user: str = Depends
                              .where(m.ArticleEvent.event_id == ev.id).order_by(m.Article.fecha_pub)).all()
             claims = s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id).order_by(m.Claim.id)).all()
             rows.append({"ev": ev, "arts": arts, "n_outlets": len({o.id for _, o in arts}), "claims": claims})
-        return page("events.html", user, pais=pais, rows=rows, wk=wk, prev=(wk - timedelta(days=7)).isoformat(),
+        return page("events.html", user, pais=pais, rows=rows, wk=wk, pagina=pagina, pages=pages, prev=(wk - timedelta(days=7)).isoformat(),
                     next=(wk + timedelta(days=7)).isoformat(), msg=request.query_params.get("msg"))
 
 

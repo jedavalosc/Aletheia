@@ -5,9 +5,9 @@
 {% for i in items %}<tr><td>{{ i.prioridad }}</td><td><span class="pill">{{ i.tipo }}</span><br><span class="muted">{{ i.creado_en.strftime('%d/%m %H:%M') }} · corrida {{ i.run_id }}</span></td>
 <td>{% if i.target_tipo == 'claim' and claims.get(i.target_id|int) %}{% set cc = claims[i.target_id|int] %}
 <b>{{ cc.c.codigo }}</b> · {{ cc.c.texto_normalizado }} <span class="pill">{{ cc.c.estado }}</span><br>
-<span class="muted">Evento: <a href="/admin/eventos?semana={{ cc.ev.semana_inicio.strftime('%Y-%m-%d') if cc.ev.semana_inicio else '' }}#ev{{ cc.ev.id }}">{{ cc.ev.titulo_provisional }}</a></span>
+<span class="muted">Evento: <a href="/admin/eventos?semana={{ cc.ev.semana_inicio.strftime('%Y-%m-%d') if cc.ev.semana_inicio else '' }}&evento={{ cc.ev.id }}#ev{{ cc.ev.id }}">{{ cc.ev.titulo_provisional }}</a></span>
 <ul style="margin:4px 0;padding-left:18px">{% for sp, o in cc.sups %}<li class="muted">{{ o.nombre }} · {{ sp.postura }}: “{{ sp.fragmento_fuente }}” <a href="{{ sp.article.url }}" rel="noopener">original</a></li>{% endfor %}</ul>
-{% elif i.target_tipo == 'event' and events.get(i.target_id|int) %}{% set ev = events[i.target_id|int] %}<a href="/admin/eventos?semana={{ ev.semana_inicio.strftime('%Y-%m-%d') if ev.semana_inicio else '' }}#ev{{ ev.id }}">{{ ev.titulo_provisional }}</a>{% else %}{{ i.target_tipo }} {{ i.target_id }}{% endif %}</td>
+{% elif i.target_tipo == 'event' and events.get(i.target_id|int) %}{% set ev = events[i.target_id|int] %}<a href="/admin/eventos?semana={{ ev.semana_inicio.strftime('%Y-%m-%d') if ev.semana_inicio else '' }}&evento={{ ev.id }}#ev{{ ev.id }}">{{ ev.titulo_provisional }}</a>{% else %}{{ i.target_tipo }} {{ i.target_id }}{% endif %}</td>
 <td>{{ i.motivo }}{% if i.resolucion %}<br><span class="muted">Resolução: {{ i.resolucion }} ({{ i.resuelto_por }})</span>{% endif %}</td>
 <td><form method="post" action="/admin/fila/{{ i.id }}"><input type="hidden" name="csrf" value="{{ csrf }}">
 {% if i.target_tipo == 'claim' %}<select name="afirmacao"><option value="aceptada">aceitar afirmação</option><option value="rechazada">rejeitar afirmação</option><option value="">não mudar</option></select><br>{% endif %}

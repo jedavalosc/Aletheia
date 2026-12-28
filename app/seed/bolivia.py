@@ -20,7 +20,7 @@ AXES = [
      "Fractura dominante desde 2006 y en la crisis de 2019. Desde el 8 de noviembre de 2025 gobierna Rodrigo Paz "
      "(PDC) y el MAS está dividido entre evistas y arcistas: revisar con el primer índice de medios si el eje "
      "sigue ordenando la cobertura o si lo reemplaza gobierno/oposición.",
-     [("campo-masista", "Campo masista (evista y arcista)"), ("campo-antimasista", "Campo antimasista")]),
+     [("campo-masista", "Campo del MAS (seguidores de Morales y de Arce)"), ("campo-antimasista", "Campo opositor al MAS")]),
     ("occidente-oriente", "Occidente andino / oriente", "territorial", True, 1,
      "Polo por departamento de la sede: La Paz, Oruro y Potosí frente a Santa Cruz, Beni, Pando y Tarija. "
      "Cochabamba y Chuquisaca no entran en este eje (voto y cobertura mixtos).",
@@ -41,7 +41,7 @@ TRANSLATED_AXES = {
         "Occidente andino / oriente": "Ocidente andino / oriente",
         "Gobierno / oposición": "Governo / oposição",
         "Agenda indígena originaria / urbana": "Agenda indígena originária / urbana",
-        "Campo masista (evista y arcista)": "Campo masista (evista e arcista)", "Campo antimasista": "Campo antimasista",
+        "Campo del MAS (seguidores de Morales y de Arce)": "Campo do MAS (seguidores de Morales e de Arce)", "Campo opositor al MAS": "Campo opositor ao MAS",
         "Medios del occidente andino": "Veículos do ocidente andino", "Medios del oriente y Tarija": "Veículos do oriente e de Tarija",
         "Cercanos al gobierno": "Próximos do governo", "Críticos del gobierno": "Críticos do governo",
         "Organizaciones indígenas originarias campesinas": "Organizações indígenas originárias camponesas",
@@ -52,7 +52,7 @@ TRANSLATED_AXES = {
         "Occidente andino / oriente": "Andean west / eastern lowlands",
         "Gobierno / oposición": "Government / opposition",
         "Agenda indígena originaria / urbana": "Indigenous / urban agenda",
-        "Campo masista (evista y arcista)": "MAS camp (Evo and Arce wings)", "Campo antimasista": "Anti-MAS camp",
+        "Campo del MAS (seguidores de Morales y de Arce)": "MAS camp (Evo and Arce wings)", "Campo opositor al MAS": "Anti-MAS camp",
         "Medios del occidente andino": "Andean west outlets", "Medios del oriente y Tarija": "Eastern lowlands and Tarija outlets",
         "Cercanos al gobierno": "Close to the government", "Críticos del gobierno": "Critics of the government",
         "Organizaciones indígenas originarias campesinas": "Indigenous and peasant organisations",
