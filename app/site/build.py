@@ -225,7 +225,8 @@ def _cover_bars(ctx: Ctx, ev: m.Event, lang: str) -> list[dict]:
             .join(m.Pole, m.Pole.id == m.CoverageSnapshot.pole_id).where(m.Pole.cleavage_id == ctx.principal.id)
             .order_by(m.Pole.orden)):
         pole = ctx.s.get(m.Pole, sn.pole_id)
-        rows.append({"label": ctx.pole_label(pole, lang), "pct": sn.pct, "slot": "a" if pole.orden == 0 else "b",
+        rows.append({"label": ctx.pole_label(pole, lang), "pct": sn.pct, "n": sn.medios_que_cubren,
+                     "total": sn.medios_activos_del_polo, "slot": "a" if pole.orden == 0 else "b",
                      "text": f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
     return rows
 
