@@ -20,7 +20,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import models as m
 from .config import get_settings
-from .countries import PROFILES, profile
+from .countries import ALL, profile
 from .db import session
 from .editorial import (approve_brief, approve_edition, edition_gates, mark_translation_reviewed, restore_event,
                         verify_brief_all_languages, withdraw_event, withdrawn_events)
@@ -118,11 +118,11 @@ COUNTRY_COOKIE = "aletheia_pais"
 def current_country(request: Request) -> str:
     """Country the editor is working on: chosen in the panel header (cookie), else COUNTRY."""
     c = (request.cookies.get(COUNTRY_COOKIE) or "").upper()
-    return c if c in PROFILES else get_settings().country_code
+    return c if c in ALL else get_settings().country_code
 
 
 def page(name: str, user: str, pais: str | None = None, **kw) -> HTMLResponse:
-    paises = [{"id": p.id, "nombre": p.name("pt")} for p in PROFILES.values()]
+    paises = [{"id": p.id, "nombre": p.name("pt")} for p in ALL.values()]
     return HTMLResponse(env.get_template(name).render(user=user, csrf=csrf_token(user), pais=pais, paises=paises,
                                                       pais_nombre=profile(pais).name("pt") if pais else None, **kw))
 
@@ -135,7 +135,7 @@ def _back(url: str, msg: str = "") -> RedirectResponse:
 @router.get("/pais/{code}")
 def choose_country(code: str, request: Request, user: str = Depends(editor)):
     code = code.upper()
-    if code not in PROFILES:
+    if code not in ALL:
         raise HTTPException(404)
     resp = RedirectResponse("/admin", status_code=303)
     resp.set_cookie(COUNTRY_COOKIE, code, httponly=True, samesite="strict", secure=request.url.scheme == "https",
@@ -367,6 +367,8 @@ def positions_page(request: Request, user: str = Depends(editor), pais: str = De
         axis = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == country, m.Cleavage.tipo == "principal",
                                                   m.Cleavage.activo.is_(True))).first()
         if axis is None:
+            if not profile(country).con_eje:
+                return _back("/admin", "A seção Internacional não tem eixo político nem posições de veículos.")
             return _back("/admin", f"{country}: sem eixo principal ativo (rode seed-pais --pais {country}).")
         poles = sorted(axis.poles, key=lambda p: p.orden)
         from datetime import datetime, timezone
@@ -652,7 +654,7 @@ def resolve_item(item_id: int, estado: str = Form(...), nome: str = Form(...), r
                 ev = s.get(m.Event, c.event_id)
                 principal = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == ev.country_id,
                                                                m.Cleavage.tipo == "principal")).first()
-                if principal is not None:
+                if principal is not None or not profile(ev.country_id).con_eje:
                     from types import SimpleNamespace
                     from .analytics.core import apply_selection
                     apply_selection(s, c.event_id, SimpleNamespace(corte_ingesta=datetime.now(timezone.utc)), principal)

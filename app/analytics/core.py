@@ -18,6 +18,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m
+from ..countries import profile
 from ..rules.selection import ClaimView, SupportView, decide
 
 BLINDSPOT_GAP_THRESHOLD = 0.40  # difference in share of pole outlets
@@ -84,8 +85,11 @@ def _share(covering: set[int], members: set[int], aud: dict[int, int]) -> tuple[
     return num, den, pct, (a_num / a_den if a_den else None)
 
 
-def apply_selection(s: Session, event_id: int, edition: m.Edition, cleavage: m.Cleavage) -> None:
-    """Set claim.modo from supports, using the principal axis."""
+def apply_selection(s: Session, event_id: int, edition: m.Edition, cleavage: m.Cleavage | None) -> None:
+    """Set claim.modo from supports, using the principal axis (or independent origins where there is no axis)."""
+    if not profile(s.get(m.Event, event_id).country_id).con_eje:
+        from ..agents.international import apply_origin_selection
+        return apply_origin_selection(s, event_id)
     members = pole_members(s, cleavage, edition.corte_ingesta)
     pole_of = {}
     for pm in members:
@@ -203,6 +207,10 @@ def compute_framing(s: Session, edition: m.Edition, event: m.Event, cleavages: l
 
 
 def run_event(s: Session, edition: m.Edition, event: m.Event) -> None:
+    if not profile(event.country_id).con_eje:  # international section: no poles, so no coverage or framing
+        apply_selection(s, event.id, edition, None)
+        s.flush()
+        return
     cleavages = s.scalars(select(m.Cleavage).where(
         m.Cleavage.country_id == event.country_id, m.Cleavage.activo.is_(True)).order_by(m.Cleavage.orden)).all()
     principal = next(c for c in cleavages if c.tipo == "principal")

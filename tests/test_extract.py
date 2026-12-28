@@ -6,7 +6,7 @@ from app.rules.loaded_terms import Term
 
 class Art:
     def __init__(self, titular, resumen=None):
-        self.titular, self.resumen = titular, resumen
+        self.titular, self.resumen, self.idioma = titular, resumen, "pt"
 
 
 ARTS = [(Art("IPCA sobe 0,82% em setembro e supera o teto da meta", "Inflação acelerou após deflação em agosto."), None),

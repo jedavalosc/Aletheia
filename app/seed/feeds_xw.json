@@ -1,17 +1,17 @@
 {
- "_nota": "Candidatas para la sección Internacional (código interno XW), verificadas el 28/12/2026 con el flujo feeds-check desde GitHub Actions: responden, tienen entradas de los últimos 3 días y robots.txt las permite. Ninguna corrida las recolecta todavía. tipo rss = titular + resumen. Fuera de la lista: France 24 y RFI (responden 403), Swissinfo (sin canal encontrado) y El Espectador (el canal que responde trae sobre todo noticias de Colombia).",
+ "_nota": "Fuentes de la sección Internacional (código interno XW, D76), verificadas el 28/12/2026 con el flujo feeds-check desde GitHub Actions. tipo rss = titular + resumen. idioma: solo cuando difiere del idioma del medio. firma: el canal trae el nombre del autor, así que un nombre propio indica reporteo del medio; sin firma, el origen de la nota queda como desconocido (salvo agencia). El canal internacional de Agência Brasil está en feeds_br.json. Fuera de la lista: France 24 y RFI (responden 403), Swissinfo (sin canal encontrado) y El Espectador (el canal que responde trae sobre todo noticias de Colombia).",
  "El País": [
-  {"tipo": "rss", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"}
+  {"tipo": "rss", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada", "firma": true}
  ],
  "elDiario.es": [
-  {"tipo": "rss", "url": "https://www.eldiario.es/rss/internacional/"}
+  {"tipo": "rss", "url": "https://www.eldiario.es/rss/internacional/", "firma": true}
  ],
  "The Guardian": [
-  {"tipo": "rss", "url": "https://www.theguardian.com/world/rss"}
+  {"tipo": "rss", "url": "https://www.theguardian.com/world/rss", "firma": true}
  ],
  "DW": [
   {"tipo": "rss", "url": "https://rss.dw.com/xml/rss-sp-all"},
-  {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world"}
+  {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world", "idioma": "en"}
  ],
  "El Tiempo": [
   {"tipo": "rss", "url": "https://www.eltiempo.com/rss/mundo.xml"}
@@ -20,14 +20,11 @@
   {"tipo": "rss", "url": "https://www.thehindu.com/news/international/feeder/default.rss"}
  ],
  "Daily Maverick": [
-  {"tipo": "rss", "url": "https://www.dailymaverick.co.za/dmrss/"}
+  {"tipo": "rss", "url": "https://www.dailymaverick.co.za/dmrss/", "firma": true}
  ],
  "Global Voices": [
-  {"tipo": "rss", "url": "https://globalvoices.org/feed/"},
-  {"tipo": "rss", "url": "https://es.globalvoices.org/feed/"}
- ],
- "Agência Brasil (EBC)": [
-  {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml"}
+  {"tipo": "rss", "url": "https://globalvoices.org/feed/", "firma": true},
+  {"tipo": "rss", "url": "https://es.globalvoices.org/feed/", "firma": true, "idioma": "es"}
  ],
  "Comisión Europea": [
   {"tipo": "rss", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=50"}

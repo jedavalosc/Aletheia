@@ -32,11 +32,12 @@ def fragment_in_source(fragment: str, *sources: str | None) -> bool:
     return any(src and f in norm(src) for src in sources)
 
 
-def unsupported_numbers(text: str, fragments: list[str], lang: str = "pt") -> list[float]:
-    """Numbers in the claim that appear in none of its supporting fragments."""
+def unsupported_numbers(text: str, fragments: list[str], lang: str = "pt", langs: list[str] | None = None) -> list[float]:
+    """Numbers in the claim that appear in none of its supporting fragments. langs: the language of each
+    fragment when it is not the claim's (an English "1,240" supports a Spanish "1.240")."""
     allowed: set[float] = set()
-    for f in fragments:
-        allowed |= numbers_in(f, lang)
+    for i, f in enumerate(fragments):
+        allowed |= numbers_in(f, langs[i] if langs else lang)
     return sorted(n for n in numbers_in(text, lang) if not any(abs(n - a) < 1e-9 for a in allowed))
 
 

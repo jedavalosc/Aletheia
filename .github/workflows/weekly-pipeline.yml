@@ -24,6 +24,10 @@ on:
         description: 'Countries, JSON list (empty = PIPELINE_COUNTRIES or ["BR"])'
         type: string
         default: ""
+      semana:
+        description: "Week to produce, its Monday as YYYY-MM-DD (empty = current week)"
+        type: string
+        default: ""
 jobs:
   paises:
     # Tolerates a list typed as BR,PE or [BR, PE] instead of strict JSON (D64).
@@ -35,6 +39,7 @@ jobs:
       - id: p
         env:
           RAW: ${{ inputs.paises || vars.PIPELINE_COUNTRIES }}
+          EXTRA: ${{ inputs.paises == '' && 'XW' || '' }}  # the international section (D76), unless a manual run names its list
         run: python3 scripts/country_list.py
   pipeline:
     needs: paises
@@ -69,9 +74,12 @@ jobs:
           # stay on Kimi (checker kimi-k2.6). Reasoning mode off for all (D40).
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           AGENT_THINKING: disabled
+          SEMANA: ${{ inputs.semana }}
           VERIFIER_THINKING: disabled
         run: |
           if [ "${{ inputs.so_modelos }}" = "true" ]; then python -m app.cli check-models; exit; fi
           alembic upgrade head
           python -m app.cli seed-pais
-          if [ "${{ inputs.forcar }}" = "true" ]; then python -m app.pipeline.weekly --forcar; else python -m app.pipeline.weekly; fi
+          if [ -n "$SEMANA" ]; then python -m app.pipeline.weekly --semana "$SEMANA"
+          elif [ "${{ inputs.forcar }}" = "true" ]; then python -m app.pipeline.weekly --forcar
+          else python -m app.pipeline.weekly; fi

@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..config import get_settings
 from ..countries import profile
+from ..rules.origins import note_origin
 from .base import Run, agent_run
 
 SEED_DIR = Path(__file__).resolve().parent.parent / "seed"
@@ -170,7 +171,9 @@ def parse_news_sitemap(content: bytes) -> list[dict]:
     return out
 
 
-def store(s: Session, outlet: m.Outlet, items: list[dict], tipo: str, now: datetime) -> tuple[int, int]:
+def store(s: Session, outlet: m.Outlet, items: list[dict], tipo: str, now: datetime, idioma: str | None = None,
+          firma: bool = False) -> tuple[int, int]:
+    """idioma: the feed's language when it is not the outlet's. firma: the feed carries bylines (D76)."""
     new = enriched = 0
     keyed = sorted(((hashlib.sha256(canonical_url(it["url"]).encode()).hexdigest(), canonical_url(it["url"]), it)
                     for it in items), key=lambda x: x[0])  # one lock order for every job: no deadlocks
@@ -186,9 +189,10 @@ def store(s: Session, outlet: m.Outlet, items: list[dict], tipo: str, now: datet
         fecha = it["fecha"] or now
         if fecha > now + timedelta(hours=2):
             fecha = now  # wrong future dates in some feeds
+        origen, agencia = note_origin(it.get("autor"), it.get("resumen"), outlet.nombre, firma)
         values = dict(outlet_id=outlet.id, url=cu, titular=it["titular"], resumen=it.get("resumen"), cuerpo=None,
-                      cuerpo_permitido=False, fecha_pub=fecha, autor=it.get("autor"), idioma=outlet.idioma or "pt",
-                      hash_texto=h, es_ficticio=False, fuente_ingesta=tipo, recolectado_en=now)
+                      cuerpo_permitido=False, fecha_pub=fecha, autor=it.get("autor"), idioma=idioma or outlet.idioma or "pt",
+                      origen_nota=origen, agencia=agencia, hash_texto=h, es_ficticio=False, fuente_ingesta=tipo, recolectado_en=now)
         if s.get_bind().dialect.name == "postgresql":
             # Countries are collected by parallel jobs and each run commits only at its end, so two jobs can
             # both see a shared URL (an outlet's feed carrying another country's story) as new. The first
@@ -253,7 +257,7 @@ def collect(s: Session, country_id: str = "BR", disparado_por: str = "cli", only
                                        f"A fonte {f['url']} falhou {f['fallos_seguidos']} vezes seguidas: {f['ultimo_error']}",
                                        {"url": f["url"], "medio": o.nombre}, prioridad=2)
                         raise
-                    new, enr = store(s, o, items, f["tipo"], now)
+                    new, enr = store(s, o, items, f["tipo"], now, f.get("idioma"), bool(f.get("firma")))
                     f["fallos_seguidos"], f["ultimo_ok"] = 0, now.isoformat()
                     st.salida = {"entradas": len(items), "nuevos": new, "enriquecidos": enr}
                     totals["fuentes_ok"] += 1

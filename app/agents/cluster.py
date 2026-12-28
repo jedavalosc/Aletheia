@@ -276,7 +276,7 @@ Rules:
 
 
 def system_for(country_id: str) -> str:
-    return profile(country_id).render(SYSTEM)
+    return profile(country_id).system("cluster", SYSTEM)
 
 
 def adjudicate(run: Run, st: m.AgentStep, titles: list[str]) -> dict:
@@ -320,6 +320,9 @@ def absorb_into_existing(s: Session, new: list, start, country_id: str = "BR") -
 
 def cluster_week(s: Session, country_id: str = "BR", monday: date | None = None, use_model: bool = True,
                  disparado_por: str = "cli") -> dict:
+    if not profile(country_id).con_eje:
+        from .international import cluster_international
+        return cluster_international(s, monday, use_model, disparado_por)
     src = profile(country_id).source_lang
     monday = monday or current_monday(country_id=country_id)
     start, end = week_bounds(monday, country_id)
@@ -348,7 +351,7 @@ def cluster_week(s: Session, country_id: str = "BR", monday: date | None = None,
                 s.execute(delete(m.ArticleEvent).where(m.ArticleEvent.event_id.in_(old)))
                 s.execute(delete(m.Event).where(m.Event.id.in_(old)))
             locked = set(s.scalars(select(m.ArticleEvent.article_id).join(m.Event, m.Event.id == m.ArticleEvent.event_id)
-                                   .where(m.Event.semana_inicio == start)).all())
+                                   .where(m.Event.country_id == country_id, m.Event.semana_inicio == start)).all())
             kept = [a for a in kept if a.id not in locked]
             st.salida = {"candidatos_borrados": len(old), "eventos_con_trabajo_conservados": len(worked),
                          "articulos_en_eventos_conservados": len(locked)}

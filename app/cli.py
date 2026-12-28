@@ -13,7 +13,7 @@ from .db import session
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m app.cli")
-    ap.add_argument("--pais", default=None, help="País (BR, PE, BO, AR); padrão: variável COUNTRY ou BR")
+    ap.add_argument("--pais", default=None, help="País (BR, PE, BO, AR) ou XW (Internacional); padrão: variável COUNTRY ou BR")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("migrate", help="Aplica as migrações (alembic upgrade head)")
     sub.add_parser("seed-brasil", help="Carrega a configuração do Brasil (eixos, veículos para ingestão, termos)")
@@ -72,9 +72,9 @@ def main(argv=None):
             seed_brasil(s)
         print("Configuração do Brasil carregada.")
     elif a.cmd == "seed-pais":
-        from .countries import PROFILES
+        from .countries import ALL
         from .seed.country import seed_country
-        codes = list(PROFILES) if a.paises == ["todos"] else [c.upper() for c in a.paises] or [get_settings().country_code]
+        codes = list(ALL) if a.paises == ["todos"] else [c.upper() for c in a.paises] or [get_settings().country_code]
         for code in codes:
             with session() as s:
                 seed_country(s, code)
