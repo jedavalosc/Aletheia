@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import secrets
+import time
 from datetime import date
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, HTTPException, Request
@@ -25,19 +26,79 @@ from .editorial import (approve_brief, approve_edition, edition_gates, mark_tran
                         verify_brief_all_languages, withdraw_event, withdrawn_events)
 
 router = APIRouter(prefix="/admin")
-security = HTTPBasic()
+security = HTTPBasic(auto_error=False)
 env = Environment(loader=FileSystemLoader(Path(__file__).parent / "admin_templates"), autoescape=select_autoescape(["html"]))
 
 
-def editor(creds: HTTPBasicCredentials = Depends(security)) -> str:
+SESSION_COOKIE = "aletheia_painel"
+SESSION_SECONDS = 12 * 3600
+
+
+def _valid_login(username: str, password: str) -> bool:
     st = get_settings()
-    if not st.admin_password:
+    ok_user = secrets.compare_digest(username.encode(), st.admin_user.encode())
+    ok_pass = secrets.compare_digest(password.encode(), st.admin_password.encode())
+    return ok_user and ok_pass
+
+
+def _session_mac(expires: str) -> str:
+    # Keyed by the password, so changing ADMIN_PASSWORD closes every open session.
+    st = get_settings()
+    return hmac.new(st.admin_password.encode(), f"session:{st.admin_user}:{expires}".encode(), hashlib.sha256).hexdigest()
+
+
+def session_token(now: float | None = None) -> str:
+    expires = str(int((now or time.time()) + SESSION_SECONDS))
+    return f"{expires}.{_session_mac(expires)}"
+
+
+def _valid_session(token: str | None) -> bool:
+    expires, _, mac = (token or "").partition(".")
+    if not (expires.isascii() and expires.isdigit()) or int(expires) < time.time():
+        return False
+    return hmac.compare_digest(_session_mac(expires).encode(), mac.encode())
+
+
+def _require_password() -> None:
+    if not get_settings().admin_password:
         raise HTTPException(503, "Painel desativado: defina ADMIN_PASSWORD.")
-    ok_user = secrets.compare_digest(creds.username.encode(), st.admin_user.encode())
-    ok_pass = secrets.compare_digest(creds.password.encode(), st.admin_password.encode())
-    if not (ok_user and ok_pass):
-        raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
-    return creds.username
+
+
+def editor(request: Request, creds: HTTPBasicCredentials | None = Depends(security)) -> str:
+    """Signed-in editor: session cookie from /admin/entrar, or HTTP Basic (scripts)."""
+    _require_password()
+    if _valid_session(request.cookies.get(SESSION_COOKIE)):
+        return get_settings().admin_user
+    if creds is not None and _valid_login(creds.username, creds.password):
+        return creds.username
+    if creds is None and request.method == "GET" and "text/html" in request.headers.get("accept", ""):
+        raise HTTPException(303, headers={"Location": "/admin/entrar"})
+    raise HTTPException(401, headers={"WWW-Authenticate": "Basic"})
+
+
+@router.get("/entrar")
+def login_page():
+    _require_password()
+    return HTMLResponse(env.get_template("login.html").render(erro=False))
+
+
+@router.post("/entrar")
+def login(usuario: str = Form(""), senha: str = Form("")):
+    _require_password()
+    if not _valid_login(usuario.strip(), senha):
+        time.sleep(1)  # slows password guessing; this route runs in the thread pool
+        return HTMLResponse(env.get_template("login.html").render(erro=True), status_code=401)
+    resp = RedirectResponse("/admin", status_code=303)
+    resp.set_cookie(SESSION_COOKIE, session_token(), max_age=SESSION_SECONDS, path="/admin", httponly=True,
+                    samesite="strict", secure=get_settings().public_base_url.startswith("https://"))
+    return resp
+
+
+@router.post("/sair")
+def logout():
+    resp = RedirectResponse("/admin/entrar", status_code=303)
+    resp.delete_cookie(SESSION_COOKIE, path="/admin")
+    return resp
 
 
 def csrf_token(user: str) -> str:
