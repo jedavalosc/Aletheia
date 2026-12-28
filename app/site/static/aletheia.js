@@ -28,6 +28,95 @@
     a.addEventListener("click", function () { setFactual(false); });
   });
 
+  // --- The eye: fine strokes on the dark ground, as in the videos. It opens once and stays still.
+  function eye(cv) {
+    var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ctx = cv.getContext("2d"), W, H, dpr, A, R, iris, ground, t0 = 0, raf = 0;
+    var CREAM = "233,223,200", GOLD = "196,170,126";
+    function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; } // same eye every time
+    // Lid height at u in [-1, 1]; the peak sits slightly inward, as in a real eye.
+    function lid(u, peak, k) { var v = u - peak * (1 - u * u); return Math.pow(Math.max(0, 1 - v * v), k); }
+    function up(u, open) { return -A * 0.47 * open * lid(u, -0.1, 0.86) + A * 0.03 * u; }
+    function low(u, open) { return A * (0.33 * open + 0.012 * (1 - open)) * lid(u, 0.12, 0.92) + A * 0.03 * u; }
+    function line(c, pts, width, alpha, rgb) {
+      c.beginPath(); c.moveTo(pts[0], pts[1]);
+      for (var i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]);
+      c.lineWidth = width; c.strokeStyle = typeof alpha === "number" ? "rgba(" + (rgb || CREAM) + "," + alpha + ")" : alpha; c.stroke();
+    }
+    function drawIris() {
+      var o = document.createElement("canvas"), S = Math.ceil(R * 2.1), c = o.getContext("2d"), r = rng(7), i, j;
+      o.width = o.height = S * dpr; c.scale(dpr, dpr); c.translate(S / 2, S / 2); c.lineCap = "round";
+      var g = c.createRadialGradient(0, 0, R * 0.3, 0, 0, R);
+      g.addColorStop(0, "rgba(" + GOLD + ",.30)"); g.addColorStop(0.55, "rgba(" + GOLD + ",.12)"); g.addColorStop(1, "rgba(" + GOLD + ",0)");
+      c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+      var n = Math.round(Math.min(1500, R * 7));
+      for (i = 0; i < n; i++) {
+        var a = i / n * Math.PI * 2 + (r() - 0.5) * 0.02, inner = r() < 0.4, from = R * (inner ? 0.37 : 0.5 + r() * 0.22),
+            to = R * (inner ? 0.55 + r() * 0.2 : 0.86 + r() * 0.12), bend = (r() - 0.5) * 0.07, pts = [];
+        for (j = 0; j <= 6; j++) {
+          var f = j / 6, q = from + (to - from) * f, b = a + bend * Math.sin(f * Math.PI);
+          pts.push(Math.cos(b) * q, Math.sin(b) * q);
+        }
+        line(c, pts, 0.45 + r() * 0.75, 0.16 + r() * 0.62, r() < 0.35 ? GOLD : CREAM);
+      }
+      c.beginPath(); c.arc(0, 0, R * 0.985, 0, 7); c.lineWidth = Math.max(1, R * 0.012); c.strokeStyle = "rgba(" + CREAM + ",.55)"; c.stroke();
+      c.fillStyle = ground; c.beginPath(); c.arc(0, 0, R * 0.36, 0, 7); c.fill();
+      // One soft light, up and to the left.
+      c.beginPath(); c.arc(0, 0, R * 0.6, Math.PI * 1.12, Math.PI * 1.4); c.arc(R * 0.05, R * 0.05, R * 0.585, Math.PI * 1.4, Math.PI * 1.12, true); c.closePath();
+      c.fillStyle = "rgba(250,246,236,.8)"; c.fill();
+      return o;
+    }
+    function measure() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      if (!W || !H) return false;
+      cv.width = W * dpr; cv.height = H * dpr; A = W * 0.41; R = A * 0.375;
+      ground = getComputedStyle(cv.closest(".night")).backgroundColor;
+      iris = drawIris(); return true;
+    }
+    function draw(open) {
+      var r = rng(11), u, i, pts, M = 90;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.55); ctx.lineCap = "round";
+      ctx.save(); ctx.beginPath();
+      for (i = 0; i <= M; i++) { u = -1 + 2 * i / M; ctx.lineTo(u * A, up(u, open)); }
+      for (i = M; i >= 0; i--) { u = -1 + 2 * i / M; ctx.lineTo(u * A, low(u, open)); }
+      ctx.closePath(); ctx.clip();
+      ctx.drawImage(iris, -R * 1.05, -R * 1.05 - A * 0.05, R * 2.1, R * 2.1);
+      var sh = ctx.createLinearGradient(0, up(0, open), 0, up(0, open) + A * 0.2); // shadow of the upper lid
+      sh.addColorStop(0, "rgba(8,10,11,.75)"); sh.addColorStop(1, "rgba(8,10,11,0)"); ctx.fillStyle = sh; ctx.fillRect(-A, -A, 2 * A, 2 * A);
+      ctx.restore();
+      function fade(alpha) { // the contours die out before the corners, where they would pile up
+        var g = ctx.createLinearGradient(-A, 0, A, 0), c0 = "rgba(" + CREAM + ",";
+        g.addColorStop(0, c0 + "0)"); g.addColorStop(0.3, c0 + alpha + ")"); g.addColorStop(0.7, c0 + alpha + ")"); g.addColorStop(1, c0 + "0)");
+        return g;
+      }
+      function contour(fn, lift) {
+        var p = [];
+        for (var k = 0; k <= M; k++) { var v = -1 + 2 * k / M; p.push(v * A, fn(v, open) + lift * lid(v, 0, 0.7)); }
+        return p;
+      }
+      // Lids: contour lines that open out and fade, the eye giving shape to what surrounds it.
+      for (i = 1; i <= 26; i++) line(ctx, contour(up, -A * (0.012 * i + 0.00042 * i * i)), 0.8, fade(0.36 * Math.pow(1 - i / 27, 1.5)));
+      for (i = 1; i <= 15; i++) line(ctx, contour(low, A * (0.012 * i + 0.0005 * i * i)), 0.8, fade(0.28 * Math.pow(1 - i / 16, 1.5)));
+      for (i = 0; i < 190; i++) { // lashes: hair-thin, longer toward the outer corner
+        u = -0.94 + 1.88 * (i + r() * 0.7) / 190; var x = u * A, y = up(u, open), len = A * (0.055 + 0.075 * (0.5 + u / 2)) * (0.6 + r() * 0.6), lean = u * 0.75 + (r() - 0.5) * 0.22;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + lean * len * 0.35, y - len * 0.75, x + lean * len, y - len);
+        ctx.lineWidth = 0.9; ctx.strokeStyle = "rgba(" + CREAM + "," + (0.3 + r() * 0.35) + ")"; ctx.stroke();
+      }
+      line(ctx, contour(up, 0), Math.max(1.4, A * 0.0065), 0.95); line(ctx, contour(low, 0), Math.max(1, A * 0.0035), 0.75);
+    }
+    function frame(now) {
+      t0 = t0 || now; var p = Math.min(1, (now - t0) / 1600);
+      draw(0.03 + 0.97 * (1 - Math.pow(1 - p, 4))); raf = p < 1 ? requestAnimationFrame(frame) : 0;
+    }
+    if (measure()) { if (still) draw(1); else raf = requestAnimationFrame(frame); }
+    var w0 = W;
+    window.addEventListener("resize", function () {
+      if (cv.clientWidth === w0) return;
+      w0 = cv.clientWidth; if (raf) { cancelAnimationFrame(raf); raf = 0; } if (measure()) draw(1);
+    });
+  }
+  document.querySelectorAll("[data-eye]").forEach(eye);
+
   // --- Sentence -> sources
   document.querySelectorAll("details.src").forEach(function (d) { d.open = false; });
   document.querySelectorAll(".sent").forEach(function (s) {

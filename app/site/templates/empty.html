@@ -1,10 +1,13 @@
 {% extends "base.html" %}
-{% block main %}
+{# The page takes the ground of its own video, so the video has no visible edge. #}
+{% block night_attrs %} style="--night:{{ '#131718' if country_id == 'BR' else '#1f2324' }}"{% endblock %}
+{% block hero %}
 {# Brazil has its own videos in Portuguese; the other countries share the Spanish ones. #}
 {% set br = country_id == 'BR' %}
 {% set loop_v = 'video/hero-loop-br' if br else 'video/hero-loop' %}
 {% set manifesto_v = 'video/manifesto-br' if br else 'video/manifiesto' %}
 {% set poster = 'video/hero-poster-br.jpg' if br else 'video/hero-poster.jpg' %}
+<div class="wrap">
 <figure class="hero">
   <video id="hero" class="hero-video" autoplay muted loop playsinline preload="auto" poster="{{ asset(poster) }}" aria-label="{{ t('wip_hero', lang) }}">
     <source src="{{ asset(loop_v ~ '.webm') }}" type="video/webm"><source src="{{ asset(loop_v ~ '.mp4') }}" type="video/mp4"></video>
@@ -16,16 +19,18 @@
     <button type="button" id="hero-close" class="hero-close" hidden>{{ t('wip_back_loop', lang) }}</button>
   </div>
 </figure>
-<div class="col wip">
-  <p class="wip-badge ui">{{ t('wip_badge', lang) }}</p>
-  <h1>{{ site_name }}</h1>
-  <p class="wip-lead">{{ t('wip_lead', lang) }}</p>
-  <h2 class="ui">{{ t('wip_why_h', lang) }}</h2>
-  <p>{{ t('wip_why', lang) }}</p>
-  <h2 class="ui">{{ t('wip_how_h', lang) }}</h2>
-  <ul class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul>
-  <h2 class="ui">{{ t('wip_what_h', lang) }}</h2>
-  <ul class="wip-list">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang, country=country_name) }}</li>{% endfor %}</ul>
+  <p class="tags"><span class="sec">{{ t('wip_badge', lang) }}</span></p>
+  <h1 class="wip-lead">{{ t('wip_lead', lang) }}</h1>
+</div>
+{% endblock %}
+{% block main %}
+<div class="wip">
+  <section class="band"><h2>{{ t('wip_why_h', lang) }}</h2>
+  <p class="wip-why">{{ t('wip_why', lang) }}</p></section>
+  <section class="band"><h2>{{ t('wip_how_h', lang) }}</h2>
+  <ul class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul></section>
+  <section class="band"><h2>{{ t('wip_what_h', lang) }}</h2>
+  <ul class="wip-list three">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang, country=country_name) }}</li>{% endfor %}</ul></section>
   <p class="ui small wip-note">{{ t('wip_note', lang, site=site_name) }}</p>
   {% set order = [source_lang] + (LANGS|reject('equalto', source_lang)|reject('equalto', 'en')|list) + ['en'] %}
   <nav class="lang ui small" aria-label="{{ t('language', lang) }}">{% for l in order %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>
