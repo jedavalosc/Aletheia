@@ -1,0 +1,48 @@
+{
+ "_nota": "Candidatas para la sección Internacional (código interno XW). Lista en prueba con el flujo feeds-check; ninguna corrida la recolecta todavía. tipo rss = titular + resumen.",
+ "El País": [
+  {"tipo": "rss", "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"}
+ ],
+ "elDiario.es": [
+  {"tipo": "rss", "url": "https://www.eldiario.es/rss/internacional/"}
+ ],
+ "The Guardian": [
+  {"tipo": "rss", "url": "https://www.theguardian.com/world/rss"}
+ ],
+ "DW": [
+  {"tipo": "rss", "url": "https://rss.dw.com/xml/rss-sp-all"},
+  {"tipo": "rss", "url": "https://rss.dw.com/rdf/rss-en-world"}
+ ],
+ "France 24": [
+  {"tipo": "rss", "url": "https://www.france24.com/es/rss"},
+  {"tipo": "rss", "url": "https://www.france24.com/en/rss"}
+ ],
+ "RFI": [
+  {"tipo": "rss", "url": "https://www.rfi.fr/es/rss"}
+ ],
+ "Swissinfo": [
+  {"tipo": "rss", "url": "https://www.swissinfo.ch/spa/feed/"}
+ ],
+ "El Tiempo": [
+  {"tipo": "rss", "url": "https://www.eltiempo.com/rss/mundo.xml"}
+ ],
+ "El Espectador": [
+  {"tipo": "rss", "url": "https://www.elespectador.com/arc/outboundfeeds/rss/category/mundo/?outputType=xml"}
+ ],
+ "The Hindu": [
+  {"tipo": "rss", "url": "https://www.thehindu.com/news/international/feeder/default.rss"}
+ ],
+ "Daily Maverick": [
+  {"tipo": "rss", "url": "https://www.dailymaverick.co.za/dmrss/"}
+ ],
+ "Global Voices": [
+  {"tipo": "rss", "url": "https://globalvoices.org/feed/"},
+  {"tipo": "rss", "url": "https://es.globalvoices.org/feed/"}
+ ],
+ "Agência Brasil (EBC)": [
+  {"tipo": "rss", "url": "https://agenciabrasil.ebc.com.br/rss/internacional/feed.xml"}
+ ],
+ "Comisión Europea": [
+  {"tipo": "rss", "url": "https://ec.europa.eu/commission/presscorner/api/rss?language=en&pagesize=50"}
+ ]
+}

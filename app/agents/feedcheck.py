@@ -11,9 +11,10 @@ from datetime import datetime, timedelta, timezone
 
 from ..config import get_settings
 from ..countries import profile
-from .collect import Fetcher, feeds_file, parse_news_sitemap, parse_rss
+from .collect import SEED_DIR, Fetcher, feeds_file, parse_news_sitemap, parse_rss
 
 RECENT_DAYS = 3
+INTERNATIONAL = "XW"  # candidate sources of the international section: a feed list, no country profile yet
 
 
 def check_source(fetcher: Fetcher, tipo: str, url: str, now: datetime) -> dict:
@@ -35,13 +36,24 @@ def check_source(fetcher: Fetcher, tipo: str, url: str, now: datetime) -> dict:
     if not items:
         detail = "sem entradas: " + detail
     return {"ok": ok, "detalle": detail, "entradas": len(items), "com_resumo": with_summary,
-            "mais_recente": newest.isoformat() if newest else None}
+            "mais_recente": newest.isoformat() if newest else None,
+            "itens": [{"titular": it["titular"], "autor": it.get("autor"),
+                       "fecha": it["fecha"].isoformat() if it.get("fecha") else None} for it in items]}
+
+
+def source_list(country_id: str) -> tuple[dict, str]:
+    """The feed list to check and the Accept-Language to check it with."""
+    if country_id.upper() == INTERNATIONAL:
+        path, language = SEED_DIR / "feeds_xw.json", "es,en;q=0.8,pt;q=0.6"
+    else:
+        p = profile(country_id)
+        path, language = feeds_file(p.id), p.accept_language
+    return json.loads(path.read_text(encoding="utf-8")), language
 
 
 def check_country(country_id: str) -> list[dict]:
-    p = profile(country_id)
-    conf = json.loads(feeds_file(p.id).read_text(encoding="utf-8"))
-    fetcher = Fetcher(get_settings().collector_user_agent, p.accept_language)
+    conf, language = source_list(country_id)
+    fetcher = Fetcher(get_settings().collector_user_agent, language)
     now = datetime.now(timezone.utc)
     rows = []
     for name, feeds in conf.items():
