@@ -1,0 +1,15 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · Painel editorial · Aletheia News</title><meta name="robots" content="noindex">
+<style>
+body{font:16px/1.5 Inter,system-ui,sans-serif;background:#FBFAF7;color:#1E1D1A;margin:0;display:grid;place-items:center;min-height:100vh}
+form{width:min(320px,86vw)}h1{font:600 1.25rem Georgia,serif;margin:0 0 20px}
+label{display:block;margin:0 0 14px;font-size:.875rem}
+input{font:inherit;display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:8px;border:1px solid #55524B;border-radius:3px;background:#fff}
+button{font:inherit;padding:8px 16px;background:#1E1D1A;color:#FBFAF7;border:0;border-radius:3px;cursor:pointer}
+.bad{color:#A1221B}
+</style></head><body>
+<form method="post" action="/admin/entrar"><h1>Aletheia News · painel editorial</h1>
+{% if erro %}<p class="bad" role="alert">Usuário ou senha incorretos.</p>{% endif %}
+<label>Usuário<input name="usuario" autocomplete="username" autocapitalize="none" required autofocus></label>
+<label>Senha<input name="senha" type="password" autocomplete="current-password" required></label>
+<button>Entrar</button></form></body></html>

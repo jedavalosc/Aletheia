@@ -14,7 +14,9 @@ from ..countries import profile
 from .collect import SEED_DIR, Fetcher, feeds_file, parse_news_sitemap, parse_rss
 
 RECENT_DAYS = 3
-INTERNATIONAL = "XW"  # candidate sources of the international section: a feed list, no country profile yet
+# Candidate sources of the international section: a feed list, no country profile yet. Not "XX": Cloudflare
+# sends that code for visitors whose country it does not know.
+INTERNATIONAL = "XW"
 
 
 def check_source(fetcher: Fetcher, tipo: str, url: str, now: datetime) -> dict:
