@@ -28,6 +28,9 @@ def run_migrations_online():
     with connectable.connect() as connection:
         context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
         with context.begin_transaction():
+            # One upgrade at a time: a merge starts Render and up to five collection jobs together, and two of them
+            # running the same migration made the slower ones fail. Released when the transaction ends.
+            connection.exec_driver_sql("SELECT pg_advisory_xact_lock(7203001)")
             context.run_migrations()
 
 
