@@ -1,4 +1,4 @@
-"""The feed check accepts the international candidate list, which has no country profile yet."""
+"""The feed check accepts the international candidate list."""
 from datetime import datetime, timezone
 
 from app.agents.feedcheck import check_source, source_list

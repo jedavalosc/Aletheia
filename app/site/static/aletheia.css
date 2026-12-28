@@ -307,3 +307,32 @@ h1.wip-lead{font-size:clamp(1.875rem,4.4vw,3.25rem);max-width:19em;margin:0;padd
 }
 /* The loop melts into the page: no visible frame around the video. */
 #hero{mask:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent) intersect,linear-gradient(transparent,#000 7%,#000 93%,transparent)}
+
+/* ---------- International section (D76) ---------- */
+/* Pestañas de sección: cierran el campo oscuro. */
+.secciones .wrap{display:flex;gap:32px}
+.secciones a{display:flex;align-items:center;min-height:52px;font:500 1.125rem/1 var(--head);letter-spacing:-.01em;color:var(--grey-2);text-decoration:none;box-shadow:inset 0 0 0 var(--cream)}
+.secciones a:hover{color:var(--ink)}
+.secciones a[aria-current]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--cream)}
+.secciones a:focus-visible{outline-offset:-3px}
+.open:has(.secciones) .opening-text{padding-bottom:calc(var(--u)*2)}
+/* Quién lo informó: ocupa el lugar de las barras de cobertura. */
+.fuentes{font:400 .8125rem/1.45 var(--ui);color:var(--grey-1);padding-top:4px}
+.fuentes h3,.side.origenes h2{font:600 .8125rem/1.35 var(--ui);letter-spacing:0;color:var(--ink);margin:0 0 6px}
+.fuentes ul,.origenes ul{list-style:none;margin:0;padding:0}
+.fuentes li{display:flex;justify-content:space-between;gap:12px;border:0;padding:5px 0}
+.fuentes ul li:first-child{border:0}
+.fuentes li+li{border-top:1px solid var(--rule)}
+.fuentes li span:last-child,.origenes li span{color:var(--grey-2);text-align:right}
+.events .fuentes li{grid-template-columns:none}
+.intl{display:grid;grid-template-columns:var(--side) minmax(0,40rem);gap:40px;align-items:start;margin-top:calc(var(--u)*5)}
+.origenes li{padding:9px 0;border-top:1px solid var(--rule);line-height:1.4}
+.origenes li:first-child{border-top:0;padding-top:0}
+.origenes li span{display:block;text-align:left}
+@media (max-width:960px){
+  .secciones .wrap{gap:0}.secciones a{flex:1;justify-content:center;min-height:48px;font-size:1rem}
+  .intl{grid-template-columns:minmax(0,1fr);gap:32px}.origenes{order:2;border-top:1px solid var(--rule);padding-top:16px}
+  .fuentes li:nth-child(n){padding:6px 0}
+}
+/* The list of sources is not coverage by pole: Pure Factual Mode keeps it. */
+html.factual .side.origenes{display:block!important}

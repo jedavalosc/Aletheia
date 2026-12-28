@@ -27,7 +27,7 @@
 <form class="dispute" method="post" action="/api/disputa" id="dispute-form">
   <input type="hidden" name="idioma" value="{{ lang }}">
   <label for="d-what">{{ L.what }}</label>
-  <select id="d-what" name="target_tipo">{% for v, lbl in L.opts %}<option value="{{ v }}">{{ lbl }}</option>{% endfor %}</select>
+  <select id="d-what" name="target_tipo">{% for v, lbl in L.opts if not sub or v in ('brief_sentence', 'claim', 'theme') %}<option value="{{ v }}">{{ lbl }}</option>{% endfor %}</select>
   <label for="d-ref">{{ L.ref }}</label><input id="d-ref" name="target_ref" required maxlength="80">
   <label for="d-text">{{ L.text }}</label><textarea id="d-text" name="texto" rows="5" required maxlength="4000"></textarea>
   <label for="d-ev">{{ L.ev }}</label><textarea id="d-ev" name="evidencia" rows="3" maxlength="4000"></textarea>

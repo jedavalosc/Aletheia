@@ -275,6 +275,9 @@ agentes:
   agente_evento:
     sin_modelo: {es: "Reglas deterministas: sección por palabras clave y el titular más central como título.", en: "Deterministic rules: section by keywords and the most central headline as title."}
     tarea: {es: "Confirmar que un grupo es un solo evento, retirar titulares ajenos, proponer título neutral, sección y alcance temático con su razón.", en: "Confirm a group is one event, drop stray headlines, propose a neutral title, section and thematic scope with its reason."}
+  emparejador:
+    sin_modelo: {es: "Solo cuentan los grupos por similitud de palabras, que no une idiomas.", en: "Only word-similarity groups count, which do not join languages."}
+    tarea: {es: "Sección Internacional: decir qué notas en español, inglés y portugués cuentan el mismo hecho. El código decide si el evento tiene dos orígenes independientes.", en: "International section: say which notes in Spanish, English and Portuguese tell the same event. Code decides whether the event has two independent origins."}
   extractor:
     tarea: {es: "Extraer hasta 12 afirmaciones atómicas por evento, cada una con fragmentos literales y postura por artículo.", en: "Extract up to 12 atomic claims per event, each with verbatim fragments and a stance per article."}
   verificador_afirmaciones:
@@ -341,6 +344,9 @@ cola:
   alcance_excepcional:
     significa: {es: "El agente propone incluir un evento de deportes o farándula.", en: "The agent proposes including a sports or celebrity event."}
     resolver: {es: "Aceptar la razón (confirmar inclusión) o marcar fuera de alcance.", en: "Accept the reason (confirm inclusion) or mark out of scope."}
+  emparejador_sin_respuesta:
+    significa: {es: "Sección Internacional: el modelo no emparejó las notas en distintos idiomas; puede faltar algún evento.", en: "International section: the model did not pair the notes across languages; an event may be missing."}
+    resolver: {es: "Volver a correr el pipeline de XW, o revisar Eventos da semana y fusionar a mano.", en: "Run the XW pipeline again, or review Eventos da semana and merge by hand."}
   agente_sin_respuesta:
     significa: {es: "El modelo no respondió para un evento grande; título y sección vienen de reglas.", en: "The model did not answer for a large event; title and section come from rules."}
     resolver: {es: "Revisar título y sección del evento.", en: "Review the event's title and section."}
@@ -689,6 +695,7 @@ nombres:
   chat: {es: "Chat", en: "Chat"}
   arranque_pais: {es: "Arranque de país", en: "Country bootstrap"}
   agente_evento: {es: "Agente de eventos", en: "Event agent"}
+  emparejador: {es: "Emparejador entre idiomas", en: "Cross-language matcher"}
   extractor: {es: "Extractor de afirmaciones", en: "Claim extractor"}
   verificador_afirmaciones: {es: "Verificador de afirmaciones", en: "Claim checker"}
   redactor: {es: "Redactor", en: "Drafter"}

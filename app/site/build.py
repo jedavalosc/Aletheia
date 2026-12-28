@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..analytics.visuals import render, texts_for, variants
 from ..config import DEFAULT_LANG, LANGS, get_settings
-from ..countries import PROFILES, Profile, profile
+from ..countries import INTERNATIONAL, PROFILES, Profile, profile
 from ..editorial import load_terms
 from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
@@ -78,7 +78,7 @@ class Ctx:
         self.axes = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == ed.country_id)
                               .order_by(m.Cleavage.orden)).all()
         self.active_axes = [a for a in self.axes if a.activo]
-        self.principal = next(a for a in self.active_axes if a.tipo == "principal")
+        self.principal = next((a for a in self.active_axes if a.tipo == "principal"), None)  # none in the international section
         from ..analytics.core import pole_members
         self.pole_of: dict[int, dict[int, m.Pole]] = {}
         for a in self.active_axes:
@@ -87,6 +87,12 @@ class Ctx:
         self.country = s.get(m.Country, ed.country_id)
         self.prof = profile(ed.country_id)
         self.root = f"/{self.prof.slug}"
+
+    sub = ""      # path of the section inside a country: "" or "internacional/"
+    why = ""      # suffix of the texts that explain a claim's mode
+
+    def source_tag(self, a: m.Article, lang: str) -> str:
+        return self.outlet_tag(a.outlet_id, lang)
 
     def pole_label(self, pole: m.Pole, lang: str) -> str:
         return self.tr.get("pole", pole.id, "etiqueta", lang, pole.etiqueta)
@@ -112,24 +118,25 @@ def _headline_html(text: str, ctx: Ctx) -> Markup:
     return Markup("".join(f"<mark>{escape(c)}</mark>" if hot else str(escape(c)) for c, hot in parts))
 
 
-def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
-    s, tr, ed = ctx.s, ctx.tr, ctx.ed
-    ev = ee.event
-    brief = s.scalars(select(m.NeutralBrief).where(m.NeutralBrief.event_id == ev.id, m.NeutralBrief.edition_id == ed.id,
+def approved_brief(s: Session, ev: m.Event, ed: m.Edition) -> m.NeutralBrief | None:
+    return s.scalars(select(m.NeutralBrief).where(m.NeutralBrief.event_id == ev.id, m.NeutralBrief.edition_id == ed.id,
                                                   m.NeutralBrief.estado == "aprobada")
                       .order_by(m.NeutralBrief.version.desc())).first()
-    claims = {c.codigo: c for c in s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id))}
+
+
+def paragraphs_view(ctx: Ctx, ev: m.Event, brief: m.NeutralBrief, claims: dict[str, m.Claim], lang: str) -> list[dict]:
+    """The chronicle's paragraphs, each with its sentences and the claims behind them."""
+    tr = ctx.tr
 
     def claim_view(c: m.Claim) -> dict:
         sups = []
         for sp in c.supports:
-            sups.append({"outlet": ctx.outlet_tag(sp.article.outlet_id, lang), "fragment": sp.fragmento_fuente,
+            sups.append({"outlet": ctx.source_tag(sp.article, lang), "lang": sp.article.idioma, "fragment": sp.fragmento_fuente,
                          "stance": t(f"stance_{sp.postura}", lang), "url": sp.article.url, "headline": sp.article.titular})
         return {"codigo": c.codigo, "texto": tr.get("claim", c.id, "texto", lang, c.texto_normalizado),
-                "modo": c.modo, "modo_label": t(f"mode_{c.modo}", lang), "modo_why": t(f"mode_{c.modo}_why", lang),
+                "modo": c.modo, "modo_label": t(f"mode_{c.modo}", lang), "modo_why": t(f"mode_{c.modo}_why{ctx.why}", lang),
                 "primaria": (c.fuente_primaria or {}).get("nombre"), "supports": sups}
 
-    # Chronicle paragraphs and sentences
     paragraphs = defaultdict(list)
     for st in brief.sentences:
         txt = tr.get("brief_sentence", st.id, "texto", lang, st.texto)
@@ -143,6 +150,27 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                 if c not in cids:
                     cids.append(c)
         paras.append({"id": f"src-{ev.slug}-{pi}", "sentences": sents, "claims": [claim_view(claims[c]) for c in cids]})
+    return paras
+
+
+def disputed_tables(ctx: Ctx, claims: dict[str, m.Claim], lang: str) -> list[dict]:
+    """Any measure with two or more different values, one row per source."""
+    disputed = defaultdict(list)
+    for c in claims.values():
+        if c.medida and c.valor is not None:
+            disputed[c.medida].append(c)
+    return [{"medida": ctx.tr.get("claim", group[0].id, "medida", lang, medida),
+             "rows": [{"fonte": c.atribucion, "valor": fmt_num(c.valor, lang), "unidad": c.unidad, "codigo": c.codigo}
+                      for c in group]}
+            for medida, group in disputed.items() if len({c.valor for c in group}) >= 2]
+
+
+def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
+    s, tr, ed = ctx.s, ctx.tr, ctx.ed
+    ev = ee.event
+    brief = approved_brief(s, ev, ed)
+    claims = {c.codigo: c for c in s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id))}
+    paras = paragraphs_view(ctx, ev, brief, claims, lang)
 
     # Triptych columns per active axis. Pole order alternates between events (logged in methodology).
     flip = (ed.numero + index) % 2 == 1
@@ -191,18 +219,7 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
         figures.append({"tipo": v.tipo, "nivel": v.nivel, "variants": vs, "alt": tx["alt"], "flag": flag,
                         "multi": len(vs) > 1})
 
-    # Disputed figures table (any measure with >= 2 different values)
-    disputed = defaultdict(list)
-    for c in claims.values():
-        if c.medida and c.valor is not None:
-            disputed[c.medida].append(c)
-    tables = []
-    for medida, group in disputed.items():
-        if len({c.valor for c in group}) < 2:
-            continue
-        tables.append({"medida": tr.get("claim", group[0].id, "medida", lang, medida),
-                       "rows": [{"fonte": c.atribucion, "valor": fmt_num(c.valor, lang), "unidad": c.unidad, "codigo": c.codigo}
-                                for c in group]})
+    tables = disputed_tables(ctx, claims, lang)
 
     return {
         "slug": ev.slug, "url": f"{ctx.root}/{lang}/eventos/{ev.slug}.html",
@@ -309,7 +326,7 @@ def _claims_json(ctx: Ctx, ed: m.Edition, lang: str) -> dict:
         title = ctx.tr.get("neutral_brief", brief.id, "titulo", lang, brief.titulo)
         for c in ctx.s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id)):
             out[c.codigo] = {"texto": ctx.tr.get("claim", c.id, "texto", lang, c.texto_normalizado),
-                             "modo": t(f"mode_{c.modo}", lang), "evento": title, "url": f"{ctx.root}/{lang}/eventos/{ev.slug}.html"}
+                             "modo": t(f"mode_{c.modo}", lang), "evento": title, "url": f"{ctx.root}/{lang}/{ctx.sub}eventos/{ev.slug}.html"}
     return out
 
 
@@ -338,6 +355,17 @@ def _htmllang(p: Profile) -> dict:
     return {lang: (f"{lang}-{region}" if lang == p.source_lang else lang) for lang in LANGS}
 
 
+def edition_meta(ed: m.Edition, p: Profile, lang: str) -> dict:
+    """The edition's facts shown in the header and footer, in the profile's local time."""
+    zone = p.zone
+    return {
+        "numero": ed.numero, "demo": ed.es_demo, "corte": fmt_datetime_local(ed.corte_ingesta, lang, p.id),
+        "corte_dia": fmt_date(ed.corte_ingesta.astimezone(zone), lang),
+        "semana": f"{fmt_date(ed.semana_inicio.astimezone(zone), lang)} – {fmt_date(ed.semana_fin.astimezone(zone), lang)}",
+        "publicada": fmt_date((ed.publicada_en or ed.publicacion_prevista).astimezone(zone), lang),
+        "aprobada_por": ed.aprobada_por}
+
+
 def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dict, nav: list[dict]) -> dict:
     root = f"/{p.slug}"
     croot = tmp / p.slug
@@ -359,18 +387,11 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
     else:
         ed = eds[0]
         ctx = Ctx(s, ed)
-        zone = p.zone
-        ed_meta = lambda lang: {
-            "numero": ed.numero, "demo": ed.es_demo, "corte": fmt_datetime_local(ed.corte_ingesta, lang, p.id),
-            "corte_dia": fmt_date(ed.corte_ingesta.astimezone(zone), lang),
-            "semana": f"{fmt_date(ed.semana_inicio.astimezone(zone), lang)} – {fmt_date(ed.semana_fin.astimezone(zone), lang)}",
-            "publicada": fmt_date((ed.publicada_en or ed.publicacion_prevista).astimezone(zone), lang),
-            "aprobada_por": ed.aprobada_por}
         method = _method_for(p)
         for lang in LANGS:
             evs = [event_view(ctx, ee, lang, i) for i, ee in enumerate(ed.events)]
             ordered = sorted(evs, key=lambda e: -e["impacto"])
-            meta = ed_meta(lang)
+            meta = edition_meta(ed, p, lang)
             cl = c(lang)
             _write(croot / lang / "index.html", env.get_template("cover.html").render(
                 lang=lang, path="index.html", ed=meta, events=ordered, archive=[e.numero for e in eds], **cl))
@@ -410,11 +431,16 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     shutil.copytree(HERE / "static", tmp / "static")
     env = _env()
     base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days,
-            "umami_id": settings.umami_website_id}
+            "umami_id": settings.umami_website_id,
+            # The Internacional tab exists only once the section has a published edition (D76).
+            "intl_tab": bool(published_editions(s, INTERNATIONAL)), "sub": "", "canon": {}, "chat_country": None}
     profiles = site_countries(s)
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]
     built = [build_country(s, env, tmp, p, base, nav) for p in profiles]
+    if base["intl_tab"]:
+        from .international import build_international
+        build_international(s, env, tmp, profiles, base, nav)
     # Links from before the country sections (/pt/..., /es/..., /en/...) keep working: they were Brazil's.
     br = next((b for b in built if b["id"] == "BR"), None)
     if br is not None:

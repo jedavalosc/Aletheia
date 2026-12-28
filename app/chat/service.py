@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..config import LANGS, get_settings
-from ..countries import PROFILES, profile
+from ..countries import ALL, profile
 from ..editorial import load_terms
 from ..i18n import t
 from .corpus import Corpus, Doc, build_corpus
@@ -288,7 +288,7 @@ def _fallback(corpus: Corpus, question: str, lang: str, event: str | None, factu
 def handle(s: Session, question: str, lang: str, numero: int | None, event: str | None, factual: bool,
            session_id: str | None, country: str | None = None) -> tuple[str | None, Answer | None]:
     country = (country or get_settings().country_code).upper()
-    if country not in PROFILES:
+    if country not in ALL:
         return None, None
     corpus = corpus_for(s, numero, country)
     if corpus is None:

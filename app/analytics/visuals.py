@@ -185,6 +185,8 @@ def clear_event_visuals(s: Session, ed: m.Edition, ev: m.Event) -> None:
 
 
 def build_standard_visuals(s: Session, ed: m.Edition) -> None:
+    if not profile(ed.country_id).con_eje:
+        return  # the standard pieces draw coverage by pole
     tr = Tr(s)
     for ee in ed.events:
         ev = ee.event

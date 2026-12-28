@@ -48,6 +48,29 @@ UI = {
     "mode_llano_why": {"pt": "Respaldo em veículos de pelo menos dois polos ou em fonte primária.",
                        "es": "Respaldo en medios de al menos dos polos o en fuente primaria.",
                        "en": "Supported by outlets of at least two poles or by a primary source."},
+    # International section (D76): facts rest on independent origins, not on poles.
+    "intl": {"pt": "Internacional", "es": "Internacional", "en": "International"},
+    "sections": {"pt": "Seções", "es": "Secciones", "en": "Sections"},
+    "intl_statement": {"pt": "O mundo na semana. Cada oração ligada às fontes que a sustentam.",
+                       "es": "El mundo en la semana. Cada oración enlazada a las fuentes que la respaldan.",
+                       "en": "The world this week. Every sentence linked to the sources behind it."},
+    "intl_same": {"pt": "A mesma edição internacional em todos os países.", "es": "La misma edición internacional en todos los países.",
+                  "en": "The same international edition in every country."},
+    "intl_back": {"pt": "Voltar a Internacional", "es": "Volver a Internacional", "en": "Back to International"},
+    "reported_by": {"pt": "Informado por", "es": "Informado por", "en": "Reported by"},
+    "who_reported": {"pt": "Quem informou", "es": "Quién lo informó", "en": "Who reported it"},
+    "agency": {"pt": "agência", "es": "agencia", "en": "agency"},
+    "own_report": {"pt": "nota própria", "es": "nota propia", "en": "own report"},
+    "origin_unknown": {"pt": "não indica se é própria", "es": "no indica si es propia", "en": "does not say if it is its own"},
+    "published_in": {"pt": "publicada por {o}", "es": "publicada por {o}", "en": "published by {o}"},
+    "state_media": {"pt": "meio estatal", "es": "medio estatal", "en": "state media"},
+    "mode_llano_why_intl": {"pt": "Respaldo de pelo menos duas origens independentes ou de uma fonte primária.",
+                            "es": "Respaldo de al menos dos orígenes independientes o de una fuente primaria.",
+                            "en": "Supported by at least two independent origins or by a primary source."},
+    "mode_atribuido_why_intl": {"pt": "Uma só origem conhecida ou versões em disputa: aparece atribuído.",
+                                "es": "Un solo origen conocido o versiones en disputa: aparece atribuido.",
+                                "en": "One known origin only, or disputed versions: shown attributed."},
+    "mode_excluido_why_intl": {"pt": "Sem respaldo afirmativo.", "es": "Sin respaldo afirmativo.", "en": "No affirming support."},
     "mode_atribuido_why": {"pt": "Respaldo em um só polo ou cifra em disputa: aparece atribuído.",
                            "es": "Respaldo en un solo polo o cifra en disputa: aparece atribuido.",
                            "en": "Supported by one pole only, or a disputed figure: shown attributed."},
@@ -153,6 +176,7 @@ UI = {
     "section_saude": {"pt": "Saúde", "es": "Salud", "en": "Health"},
     "section_ciencia": {"pt": "Ciência", "es": "Ciencia", "en": "Science"},
     "section_educacao": {"pt": "Educação", "es": "Educación", "en": "Education"},
+    "section_seguridad": {"pt": "Segurança", "es": "Seguridad", "en": "Security"},
     "section_internacional": {"pt": "Internacional", "es": "Internacional", "en": "International"},
     "exceptional": {"pt": "Inclusão excepcional", "es": "Inclusión excepcional", "en": "Exceptional inclusion"},
     "disputed_table": {"pt": "Cifras em disputa", "es": "Cifras en disputa", "en": "Disputed figures"},
@@ -257,6 +281,20 @@ class Tr:
 
     def row(self, tipo: str, sid: int, campo: str, lang: str) -> m.Translation | None:
         return self.cache.get((tipo, sid, campo, lang))
+
+
+# Where an international source is based. Outlets of several countries have none.
+PLACES = {
+    "ES": {"pt": "Espanha", "es": "España", "en": "Spain"}, "GB": {"pt": "Reino Unido", "es": "Reino Unido", "en": "United Kingdom"},
+    "DE": {"pt": "Alemanha", "es": "Alemania", "en": "Germany"}, "CO": {"pt": "Colômbia", "es": "Colombia", "en": "Colombia"},
+    "IN": {"pt": "Índia", "es": "India", "en": "India"}, "ZA": {"pt": "África do Sul", "es": "Sudáfrica", "en": "South Africa"},
+    "BR": {"pt": "Brasil", "es": "Brasil", "en": "Brazil"}, "PE": {"pt": "Peru", "es": "Perú", "en": "Peru"},
+    "BO": {"pt": "Bolívia", "es": "Bolivia", "en": "Bolivia"}, "AR": {"pt": "Argentina", "es": "Argentina", "en": "Argentina"},
+}
+
+
+def place(code: str | None, lang: str) -> str:
+    return PLACES.get(code or "", {}).get(lang, "")
 
 
 def fmt_date(d, lang: str) -> str:

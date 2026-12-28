@@ -76,7 +76,7 @@ def verify_sentence(orden: int, texto: str, claim_ids: list[str], event_id: int 
     attributed = has_attribution(texto, lang)
     if any(r.modo == "atribuido" for r in refs) and not attributed:
         issues.append(SentenceIssue(orden, "falta_atribucion",
-                                    "Cita una afirmación de un solo polo sin atribuirla"))
+                                    "Cita una afirmación de un solo polo u origen sin atribuirla"))
     for h in violations(texto, terms, lang):
         issues.append(SentenceIssue(orden, "termino_cargado", f"'{h.termino}' sin atribución ({h.motivo})"))
     for p in certainty_hits(texto, lang):

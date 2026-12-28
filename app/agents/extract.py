@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..analytics.core import apply_selection
-from ..countries import profile
+from ..countries import INTERNATIONAL, profile
 from ..editorial import load_terms
 from ..rules.claims import POSTURAS, claim_problems, fragment_in_source, unsupported_numbers
 from .base import BudgetExceeded, Run, agent_run
@@ -95,7 +95,8 @@ def pick_articles(s: Session, event_id: int) -> list[tuple[m.Article, m.Outlet]]
     rows = s.execute(select(m.Article, m.Outlet).join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id)
                      .join(m.Outlet, m.Outlet.id == m.Article.outlet_id).where(m.ArticleEvent.event_id == event_id)
                      .order_by(m.ArticleEvent.score_similitud.desc())).all()
-    rows.sort(key=lambda r: (r[0].resumen is None,))  # prefer articles with a summary
+    # Prefer articles with a summary; in the international section, those whose origin is known go first.
+    rows.sort(key=lambda r: (r[1].country_id == INTERNATIONAL and r[0].origen_nota is None, r[0].resumen is None))
     per = defaultdict(int)
     out = []
     for a, o in rows:
@@ -108,10 +109,15 @@ def pick_articles(s: Session, event_id: int) -> list[tuple[m.Article, m.Outlet]]
     return out
 
 
-def listing(arts: list[tuple[m.Article, m.Outlet]]) -> str:
+def listing(arts: list[tuple[m.Article, m.Outlet]], origins: bool = False) -> str:
+    """origins: also say each note's language and who made it (international section)."""
     lines = []
     for i, (a, o) in enumerate(arts, 1):
-        lines.append(f"[{i}] {o.nombre} — {a.titular}" + (f"\n    Resumo: {a.resumen}" if a.resumen else ""))
+        note = ""
+        if origins:
+            made = f"cable de {a.agencia}" if a.agencia else "nota propia" if a.origen_nota else "origen no indicado"
+            note = f" ({a.idioma}; {made})"
+        lines.append(f"[{i}] {o.nombre}{note} — {a.titular}" + (f"\n    Resumo: {a.resumen}" if a.resumen else ""))
     return "\n".join(lines)
 
 
@@ -142,7 +148,8 @@ def gate(raw: list, arts, terms, lang: str = "pt") -> tuple[list[dict], list[dic
         problems = claim_problems(c, terms, lang)
         if not any(x["postura"] == "afirma" for x in supports):
             problems.append("nenhum apoio válido que afirme a afirmação")
-        missing = unsupported_numbers(c.get("texto") or "", [x["fragmento"] for x in supports], lang)
+        missing = unsupported_numbers(c.get("texto") or "", [x["fragmento"] for x in supports], lang,
+                                      [arts[x["n"] - 1][0].idioma or lang for x in supports])
         if missing:
             problems.append(f"números ausentes dos fragmentos: {missing}")
         (rejected if problems else kept).append({**c, "problemas": problems} if problems else c)
@@ -210,7 +217,7 @@ def extract_week(s: Session, country_id: str = "BR", monday: date | None = None,
     monday = monday or current_monday(country_id=country_id)
     start, _ = week_bounds(monday, country_id)
     terms = load_terms(s, country_id, prof.source_lang)
-    extract_system, verify_system = prof.render(EXTRACT_SYSTEM), prof.render(VERIFY_SYSTEM)
+    extract_system, verify_system = prof.system("extract", EXTRACT_SYSTEM), prof.system("verify", VERIFY_SYSTEM)
     principal = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == country_id, m.Cleavage.tipo == "principal",
                                                    m.Cleavage.activo.is_(True))).first()
     stats = defaultdict(int)
@@ -255,7 +262,7 @@ def extract_week(s: Session, country_id: str = "BR", monday: date | None = None,
             arts = pick_articles(s, ev.id)
             if len({o.id for _, o in arts}) < 2:
                 continue
-            text = listing(arts)
+            text = listing(arts, origins=not prof.con_eje)
             try:
                 with run.step("extractor", ev.titulo_provisional[:200], {"articulos": len(arts)}) as st:
                     raw = run.llm(st, extract_system, text, EXTRACT_VERSION, max_tokens=6000)
@@ -315,7 +322,7 @@ def extract_week(s: Session, country_id: str = "BR", monday: date | None = None,
                                {"texto": claim.texto_normalizado, "evento": ev.id, "titulo": ev.titulo_provisional},
                                prioridad=2)
             s.flush()
-            if principal is not None:
+            if principal is not None or not prof.con_eje:
                 with run.step("regla_seleccion", str(ev.id)) as st:
                     apply_selection(s, ev.id, SimpleNamespace(corte_ingesta=datetime.now(timezone.utc)), principal)
                     st.salida = {c.codigo: c.modo for c in s.scalars(select(m.Claim).where(
