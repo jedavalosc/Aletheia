@@ -28,6 +28,77 @@
     a.addEventListener("click", function () { setFactual(false); });
   });
 
+  // --- Engraved band: parallel cuts, one per row. A cut swells inside the letters and thins outside,
+  // so the word shows only through line weight. It opens once, from left to right.
+  function engrave(cv) {
+    var word = cv.dataset.engrave, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ctx = cv.getContext("2d"), W, H, dpr, pitch, rows, step, tone, raf = 0, t0 = 0;
+    function smooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    // The cuts follow a slow relief, like the ground of a plate; the letters are sampled along them.
+    function wave(x, r) { return pitch * (1.5 * Math.sin(x / W * 9 + r * 0.11) + 0.8 * Math.sin(x / W * 17 - r * 0.19)); }
+    function measure() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+      if (!W || !H) return false;
+      cv.width = W * dpr; cv.height = H * dpr;
+      rows = Math.round(Math.max(34, Math.min(58, H / 4.5))); pitch = H / rows; step = Math.max(1.5, W / 700);
+      var m = document.createElement("canvas"); m.width = W; m.height = H;
+      var g = m.getContext("2d", { willReadFrequently: true }), fam = getComputedStyle(doc).getPropertyValue("--head");
+      g.font = "600 100px " + fam;
+      var b = g.measureText(word), size = Math.min(100 * W * 0.9 / b.width, 100 * H * 0.7 / b.actualBoundingBoxAscent);
+      g.font = "600 " + size + "px " + fam; g.textAlign = "center";
+      var base = (H + b.actualBoundingBoxAscent * size / 100) / 2;
+      g.lineWidth = size * 0.022; g.lineJoin = "round"; // hairlines must be wider than one cut
+      g.fillText(word, W / 2, base); g.strokeText(word, W / 2, base);
+      var px = g.getImageData(0, 0, W, H).data, n = Math.floor(W / step) + 1, r, i, d, sum;
+      tone = [];
+      for (r = 0; r < rows; r++) {
+        var row = new Float32Array(n), y = (r + 0.5) * pitch, yy;
+        for (i = 0; i < n; i++) {
+          // Average a few pixels along the cut: the burin enters and leaves in a taper, never in a step.
+          yy = Math.max(0, Math.min(H - 1, Math.round(y + wave(i * step, r))));
+          for (sum = 0, d = -2; d <= 2; d++) sum += px[(yy * W + Math.max(0, Math.min(W - 1, Math.round(i * step + d * step * 0.6)))) * 4 + 3];
+          row[i] = sum / 1275;
+        }
+        tone.push(row);
+      }
+      return true;
+    }
+    function draw(p) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = getComputedStyle(cv).color;
+      var front = -0.15 + p * 1.3;
+      tone.forEach(function (row, r) { // one closed shape per cut
+        var y = (r + 0.5) * pitch, up = [], down = [], i, x, k, w, c;
+        for (i = 0; i < row.length; i++) {
+          x = i * step; k = row[i] * smooth((front - x / W) / 0.15 + 0.5);
+          w = pitch * (0.13 + 0.07 * Math.sin(x / W * 5 + r * 0.16) + 0.6 * k) / 2;
+          c = y + wave(x, r);
+          up.push(x, c - w); down.push(x, c + w);
+        }
+        ctx.beginPath(); ctx.moveTo(up[0], up[1]);
+        for (i = 2; i < up.length; i += 2) ctx.lineTo(up[i], up[i + 1]);
+        for (i = down.length - 2; i >= 0; i -= 2) ctx.lineTo(down[i], down[i + 1]);
+        ctx.fill();
+      });
+    }
+    function frame(now) { t0 = t0 || now; var p = Math.min(1, (now - t0) / 1500); draw(p); raf = p < 1 ? requestAnimationFrame(frame) : 0; }
+    function finish() { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (measure()) draw(1); }
+    if (measure()) { if (still) draw(1); else raf = requestAnimationFrame(frame); }
+    var w0 = W;
+    window.addEventListener("resize", function () { if (cv.clientWidth !== w0) { w0 = cv.clientWidth; finish(); } });
+    if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", finish);
+  }
+  document.querySelectorAll("[data-engrave]").forEach(function (cv) {
+    var go = function () { engrave(cv); };
+    if (document.fonts && document.fonts.load) document.fonts.load('600 40px "Aletheia Display"').then(go, go); else go();
+  });
+  function circle(code) {
+    var ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), p = document.createElementNS(ns, "path");
+    s.setAttribute("viewBox", "0 0 100 40"); s.setAttribute("preserveAspectRatio", "none"); s.setAttribute("aria-hidden", "true");
+    p.setAttribute("d", "M58 3C24 0 2 9 3 21c1 12 26 17 51 16 26-1 44-8 43-19C96 7 74 2 44 5"); p.setAttribute("pathLength", "1");
+    s.appendChild(p); code.appendChild(s);
+  }
+
   // --- Sentence -> sources
   document.querySelectorAll("details.src").forEach(function (d) { d.open = false; });
   document.querySelectorAll(".sent").forEach(function (s) {
@@ -37,6 +108,7 @@
       var det = document.getElementById(s.getAttribute("aria-controls"));
       var open = s.getAttribute("aria-expanded") === "true";
       document.querySelectorAll(".sent[aria-expanded=true]").forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
+      document.querySelectorAll(".code svg").forEach(function (x) { x.remove(); });
       det.querySelectorAll(".claim").forEach(function (c) { c.classList.remove("hit"); });
       if (open) { det.open = false; return; }
       s.setAttribute("aria-expanded", "true");
@@ -44,7 +116,7 @@
       var first = null;
       (s.dataset.claims || "").split(" ").forEach(function (id) {
         var c = det.querySelector('[data-claim="' + id + '"]');
-        if (c) { c.classList.add("hit"); first = first || c; }
+        if (c) { c.classList.add("hit"); circle(c.querySelector(".code")); first = first || c; }
       });
       if (first) first.scrollIntoView({ block: "nearest" });
     }

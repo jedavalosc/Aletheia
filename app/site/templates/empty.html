@@ -16,16 +16,15 @@
     <button type="button" id="hero-close" class="hero-close" hidden>{{ t('wip_back_loop', lang) }}</button>
   </div>
 </figure>
-<div class="col wip">
-  <p class="wip-badge ui">{{ t('wip_badge', lang) }}</p>
-  <h1>{{ site_name }}</h1>
-  <p class="wip-lead">{{ t('wip_lead', lang) }}</p>
-  <h2 class="ui">{{ t('wip_why_h', lang) }}</h2>
-  <p>{{ t('wip_why', lang) }}</p>
-  <h2 class="ui">{{ t('wip_how_h', lang) }}</h2>
-  <ul class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul>
-  <h2 class="ui">{{ t('wip_what_h', lang) }}</h2>
-  <ul class="wip-list">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang, country=country_name) }}</li>{% endfor %}</ul>
+<div class="wip">
+  <p class="tags"><span class="sec">{{ t('wip_badge', lang) }}</span></p>
+  <h1 class="wip-lead">{{ t('wip_lead', lang) }}</h1>
+  <section class="band"><h2>{{ t('wip_why_h', lang) }}</h2>
+  <p class="wip-why">{{ t('wip_why', lang) }}</p></section>
+  <section class="band"><h2>{{ t('wip_how_h', lang) }}</h2>
+  <ul class="wip-list">{% for k in ['wip_h1', 'wip_h2', 'wip_h3', 'wip_h4'] %}<li>{{ t(k, lang) }}</li>{% endfor %}</ul></section>
+  <section class="band"><h2>{{ t('wip_what_h', lang) }}</h2>
+  <ul class="wip-list three">{% for k in ['wip_p1', 'wip_p2', 'wip_p3'] %}<li>{{ t(k, lang, country=country_name) }}</li>{% endfor %}</ul></section>
   <p class="ui small wip-note">{{ t('wip_note', lang, site=site_name) }}</p>
   {% set order = [source_lang] + (LANGS|reject('equalto', source_lang)|reject('equalto', 'en')|list) + ['en'] %}
   <nav class="lang ui small" aria-label="{{ t('language', lang) }}">{% for l in order %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>

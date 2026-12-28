@@ -3,11 +3,12 @@
 <title>Aletheia News</title>
 <meta name="description" content="Aletheia News: edições semanais com cada oração ligada às suas fontes · ediciones semanales con cada oración enlazada a sus fuentes · weekly editions, every sentence linked to its sources.">
 {% for c in countries %}<link rel="alternate" hreflang="{{ c.source_lang }}-{{ c.id }}" href="{{ base_url }}{{ c.root }}/{{ c.source_lang }}/index.html">
-{% endfor %}<link rel="stylesheet" href="/static/aletheia.css">
+{% endfor %}<link rel="stylesheet" href="{{ asset('aletheia.css') }}">
 {% if umami_id %}<script defer src="https://cloud.umami.is/script.js" data-website-id="{{ umami_id }}"></script>
 {% endif %}</head><body>
 <header class="masthead"><div class="wrap"><div class="name">Aletheia News</div>
 <div class="tag">{{ t('tagline', 'pt') }} · <span lang="es">{{ t('tagline', 'es') }}</span> · <span lang="en">{{ t('tagline', 'en') }}</span></div></div></header>
+<div class="plate" aria-hidden="true"><canvas data-engrave="ALETHEIA"></canvas></div>
 <main id="main" class="wrap">
 <ul class="countries">
 {% for c in countries %}{% set b = built[c.id] %}
@@ -17,6 +18,7 @@
 {% endfor %}
 </ul>
 </main>
+<script src="{{ asset('aletheia.js') }}" defer></script>
 <script>
 /* D63: "/" opens the visitor's edition. The server already used the saved choice and the CDN country;
    here the browser's time zone is the last hint. Nothing leaves the browser. ?elegir keeps the chooser. */

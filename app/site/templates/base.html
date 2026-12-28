@@ -9,7 +9,8 @@
 {% endfor %}<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ root }}/{{ source_lang }}/{{ path }}">
 <link rel="canonical" href="{{ base_url }}{{ root }}/{{ lang }}/{{ path }}">
 <link rel="preload" href="/static/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/static/aletheia.css">
+<link rel="preload" href="/static/fonts/aletheia-display-latin-560-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ asset('aletheia.css') }}">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%235E5546'/%3E%3Ctext x='8' y='12' font-size='11' text-anchor='middle' fill='%23FBFAF7' font-family='Georgia'%3EA%3C/text%3E%3C/svg%3E">
 {% if ed is defined and ed.demo %}<meta name="robots" content="noindex">{% endif %}
 {% if umami_id %}<script defer src="https://cloud.umami.is/script.js" data-website-id="{{ umami_id }}"></script>
@@ -30,10 +31,11 @@
 {% if ed.demo %}<div class="demo" role="note"><div class="wrap">{{ t('demo_banner', lang) }} <span>{{ t('demo_banner_long', lang) }}</span></div></div>{% endif %}
 {% endif %}
 <header class="masthead"><div class="wrap">
-  <a href="{{ root }}/{{ lang }}/index.html"><div class="name">Aletheia News <span class="smallcaps">{{ country_name }}</span></div></a>
+  <a class="home" href="{{ root }}/{{ lang }}/index.html"><div class="name">Aletheia News <span class="smallcaps">{{ country_name }}</span></div></a>
   <div class="tag">{{ t('tagline', lang) }}</div>
-  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> · {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
+  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
 </div></header>
+{% block plate %}{% endblock %}
 <main id="main" class="wrap">
 {% block main %}{% endblock %}
 </main>
@@ -62,6 +64,6 @@
 verifying:{{ t('chat_verifying', lang)|tojson }},unavailable:{{ t('chat_unavailable', lang)|tojson }},
 segLabels:{fato:{{ t('seg_fato', lang)|tojson }},interpretacao:{{ t('seg_interpretacao', lang)|tojson }},metodologia:{{ t('seg_metodologia', lang)|tojson }},cobertura:{{ t('seg_cobertura', lang)|tojson }}}};</script>
 {% endif %}
-<script src="/static/aletheia.js" defer></script>
+<script src="{{ asset('aletheia.js') }}" defer></script>
 </body>
 </html>
