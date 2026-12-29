@@ -71,7 +71,11 @@ def _pool(s: Session, start, end) -> list[tuple[m.Article, m.Outlet]]:
         m.Article.es_ficticio.is_(False), m.Outlet.es_ficticio.is_(False),
         m.Outlet.country_id.in_([INTERNATIONAL, *PROFILES]),
         m.Article.fecha_pub >= start, m.Article.fecha_pub <= end).order_by(m.Article.id)).all()
-    return [(a, o) for a, o in rows if o.country_id == INTERNATIONAL or INTL_PATH.search(a.url)]
+    # Events a country's grouping sent here because they do not involve it (D79).
+    sent = set(s.scalars(select(m.ArticleEvent.article_id).join(m.Event, m.Event.id == m.ArticleEvent.event_id).where(
+        m.Event.country_id.in_(list(PROFILES)), m.Event.seccion == "internacional", m.Event.fuera_de_alcance.is_(True),
+        m.Event.fecha_inicio >= start, m.Event.fecha_inicio <= end)))
+    return [(a, o) for a, o in rows if o.country_id == INTERNATIONAL or a.id in sent or INTL_PATH.search(a.url)]
 
 
 def _pair(run: Run, st: m.AgentStep, lines: list[str]) -> list[list[int]]:
