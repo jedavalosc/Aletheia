@@ -8,7 +8,7 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 
 **D2. Recuperación léxica (BM25) en la fase 1; pgvector en la fase 2.** El corpus del chat es una sola edición (unos 100 documentos), y la recuperación léxica con plegado de acentos funciona en los tres idiomas porque cada documento se indexa con sus tres versiones. La columna de embeddings y la extensión `pgvector` entran en la migración de la fase 2, junto con la agrupación de eventos, que es donde hacen falta. Fly Managed Postgres incluye pgvector.
 
-**D3. Un proceso web sirve sitio, API, chat y panel.** El sitio se reconstruye al arrancar (el disco de Fly es efímero), al aprobar una edición y cada dos minutos si otra Machine publicó (`_site_sync` en `app/main.py`), porque `fly deploy` crea dos Machines por defecto.
+**D3. Un proceso web sirve sitio, API, chat y panel.** El sitio se reconstruye al arrancar (el disco de Fly es efímero), al aprobar una edición y cada hora si otra Machine publicó (D82) (`_site_sync` en `app/main.py`), porque `fly deploy` crea dos Machines por defecto.
 
 **D4. Pipeline programado a diario e idempotente.** `fly machine run --schedule` admite `hourly/daily/weekly/monthly`, sin hora exacta. El pipeline se programa a diario y solo actúa entre el sábado 00:00 y el lunes 06:00 BRT, cuando ya pasó el corte del viernes 23:59 y la edición de la semana aún no existe. El fin de semana queda para la revisión humana.
 
@@ -199,3 +199,5 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Números escritos con letras.** «Ocho años» en la fuente respalda «8 años». Las cifras compuestas («treinta y seis», «veinte mil») no se interpretan.
 - **Notas con el dato del título.** Hasta dos por cada número entran primero, aunque superen el límite por medio.
 - **Etiquetas.** Un tipo mal escrito se corrige, y una cifra sin valor o medida queda como hecho común.
+
+**D82. El sitio deja descansar la base de datos.** El 29/12 Neon suspendió la base por cuota agotada y el sitio dejó de arrancar. El proceso web preguntaba cada dos minutos si había una edición nueva; como Neon se suspende tras cinco minutos sin consultas, la base quedaba encendida mientras el sitio estuviera despierto. Ahora pregunta cada hora (`SITE_SYNC_SECONDS`). Publicar desde el panel regenera el sitio en el momento, como antes; solo una edición publicada fuera de ese proceso puede tardar hasta una hora en verse.
