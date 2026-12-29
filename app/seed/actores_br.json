@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "fecha": "2026-12-29",
+ "eje": "lulismo-bolsonarismo",
+ "campo_a": [
+  "Luiz Inácio Lula da Silva (presidente reeleito), Geraldo Alckmin e o gabinete",
+  "PT, PCdoB e PV",
+  "PSOL e Rede",
+  "PSB e PDT"
+ ],
+ "campo_b": [
+  "Jair, Flávio, Michelle, Eduardo e Carlos Bolsonaro",
+  "PL",
+  "Novo, que faz oposição junto com o PL"
+ ],
+ "ninguno": [
+  "partidos de centro: União Brasil, PP, Republicanos, PSD e MDB",
+  "os presidentes da Câmara e do Senado",
+  "STF, TSE e Ministério Público",
+  "governadores e prefeitos, salvo que o texto os vincule a um campo"
+ ],
+ "fuentes": [
+  "https://www.infomoney.com.br/politica/ao-vivo-eleicoes-segundo-turno-2026/",
+  "https://en.wikipedia.org/wiki/2026_Brazilian_general_election",
+  "https://mais.opovo.com.br/colunistas/joao-paulo-biage-politica-brasilia/2026/11/15/governo-tem-a-chance-de-isolar-o-pl-no-congresso.html",
+  "https://neofeed.com.br/poder/o-xadrez-da-direita-os-rumos-do-bolsonarismo-apos-sua-segunda-derrota-no-planalto/"
+ ]
+}

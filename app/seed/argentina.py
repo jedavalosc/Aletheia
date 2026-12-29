@@ -18,14 +18,14 @@ START = date(2026, 12, 14)
 AXES = [
     ("libertarios-peronismo", "Oficialismo libertario / peronismo", "principal", True, 0,
      "Fractura que ordena la cobertura desde 2023: La Libertad Avanza y aliados frente al peronismo en sus "
-     "variantes. El PRO y los radicales se reparten entre ambos lados según el tema: revisar con el primer "
-     "índice de medios.",
-     [("campo-libertario", "Oficialismo libertario y aliados"), ("campo-peronista", "Peronismo y aliados")]),
+     "variantes. El PRO y los bloques de la UCR que votan con el gobierno cuentan como aliados; el Frente de "
+     "Izquierda y Provincias Unidas quedan fuera de los dos campos (D81).",
+     [("campo-libertario", "Gobierno de Milei y aliados"), ("campo-peronista", "Peronismo y aliados")]),
     ("amba-interior", "AMBA / interior", "territorial", True, 1,
      "Polo por sede: Ciudad de Buenos Aires y conurbano (AMBA, incluida La Plata) frente al resto de las "
      "provincias. Mide cuánto de la agenda nacional se escribe desde el puerto.",
      [("amba", "Medios del AMBA"), ("interior", "Medios del interior")]),
-    ("ortodoxia-heterodoxia", "Ortodoxia de mercado / heterodoxia", "secundario", True, 2,
+    ("ortodoxia-heterodoxia", "Ortodoxia de mercado / heterodoxia", "secundario", False, 2,
      "Explica la cobertura económica (inflación, ajuste, tipo de cambio, FMI), que no siempre sigue al eje 1.",
      [("ortodoxia", "Ortodoxia de mercado"), ("heterodoxia", "Heterodoxia y desarrollismo")]),
     ("agenda-de-derechos", "Agenda de derechos / agenda conservadora", "candidato", False, 3,
@@ -40,7 +40,7 @@ TRANSLATED_AXES = {
         "AMBA / interior": "AMBA / interior",
         "Ortodoxia de mercado / heterodoxia": "Ortodoxia de mercado / heterodoxia",
         "Agenda de derechos / agenda conservadora": "Agenda de direitos / agenda conservadora",
-        "Oficialismo libertario y aliados": "Governismo libertário e aliados", "Peronismo y aliados": "Peronismo e aliados",
+        "Gobierno de Milei y aliados": "Governo de Milei e aliados", "Peronismo y aliados": "Peronismo e aliados",
         "Medios del AMBA": "Veículos da AMBA", "Medios del interior": "Veículos do interior",
         "Ortodoxia de mercado": "Ortodoxia de mercado", "Heterodoxia y desarrollismo": "Heterodoxia e desenvolvimentismo",
         "Agenda de derechos": "Agenda de direitos", "Agenda conservadora": "Agenda conservadora",
@@ -50,7 +50,7 @@ TRANSLATED_AXES = {
         "AMBA / interior": "Greater Buenos Aires / interior provinces",
         "Ortodoxia de mercado / heterodoxia": "Market orthodoxy / heterodoxy",
         "Agenda de derechos / agenda conservadora": "Rights agenda / conservative agenda",
-        "Oficialismo libertario y aliados": "Libertarian government and allies", "Peronismo y aliados": "Peronism and allies",
+        "Gobierno de Milei y aliados": "Milei government and allies", "Peronismo y aliados": "Peronism and allies",
         "Medios del AMBA": "Greater Buenos Aires outlets", "Medios del interior": "Interior-province outlets",
         "Ortodoxia de mercado": "Market orthodoxy", "Heterodoxia y desarrollismo": "Heterodoxy and developmentalism",
         "Agenda de derechos": "Rights agenda", "Agenda conservadora": "Conservative agenda",

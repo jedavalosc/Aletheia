@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "fecha": "2026-12-29",
+ "eje": "gobierno-oposicion",
+ "campo_a": [
+  "Rodrigo Paz (presidente)",
+  "su gabinete",
+  "los legisladores del PDC alineados con Paz",
+  "los diputados elegidos por Libre que ahora apoyan a Paz"
+ ],
+ "campo_b": [
+  "Edmand Lara (vicepresidente, se declaró opositor) y los legisladores del PDC que lo siguen",
+  "Jorge Tuto Quiroga y la Alianza Libre",
+  "Samuel Doria Medina y Unidad Nacional",
+  "Evo Morales y EVO Pueblo",
+  "las organizaciones que pidieron la renuncia de Paz en los bloqueos de 2026: CSUTCB, Fejuve de El Alto, federación Túpac Katari"
+ ],
+ "ninguno": [
+  "los gobernadores y alcaldes, salvo que el texto los vincule con un campo",
+  "la COB, que firmó un acuerdo con el gobierno en junio de 2026",
+  "tribunales, fiscalía y órgano electoral"
+ ],
+ "fuentes": [
+  "https://www.vision360.bo/noticias/2026/12/21/82690-paz-destaca-bloque-legislativo-al-margen-de-partidos-y-libre-exhibe-a-40-diputados-proplata",
+  "https://www.vision360.bo/noticias/2026/12/16/82102-tension-politica-marca-el-cierre-de-2026-opositores-cuestionan-la-gestion-de-paz-y-el-les-recuerda-que-no-ganaron-una-eleccion",
+  "https://en.wikipedia.org/wiki/2026_Bolivian_protests"
+ ]
+}

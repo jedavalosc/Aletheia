@@ -5,12 +5,14 @@ Zona horaria: America/La_Paz (BOT, UTC−4). Crónica escrita en español y trad
 
 ## Ejes (hipótesis)
 
-1. **Masismo / antimasismo** (principal). Con Rodrigo Paz en el gobierno desde el 8 de noviembre de 2025 y el
-   MAS dividido (evistas y arcistas), puede que gobierno/oposición lo reemplace como eje principal.
+1. **Gobierno / oposición** (principal desde el 29/12/2026, D81). Reemplaza a masismo / antimasismo. La oposición
+   es diversa: Lara, Quiroga, Doria Medina y los seguidores de Morales.
 2. **Occidente andino / oriente** (territorial, no se estima): LP, OR, PT = −1; SC, BE, PA, TJ = +1;
    Cochabamba y Chuquisaca quedan fuera del eje.
-3. **Gobierno / oposición** (secundario).
+3. **Reformas de mercado / Estado y organizaciones sociales** (secundario, inactivo).
 4. **Agenda indígena originaria / urbana** (candidato, inactivo).
+
+Quién está en cada campo: `app/seed/actores_bo.json`.
 
 ## Fuentes
 

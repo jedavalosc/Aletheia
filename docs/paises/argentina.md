@@ -5,9 +5,9 @@ Zona horaria: America/Argentina/Buenos_Aires (ART, UTC−3). Crónica escrita en
 
 ## Ejes (hipótesis)
 
-1. **Oficialismo libertario / peronismo** (principal). PRO y UCR se reparten según el tema.
+1. **Oficialismo libertario / peronismo** (principal). Quién está en cada campo: `app/seed/actores_ar.json` (D81).
 2. **AMBA / interior** (territorial, no se estima): CABA y GBA (incluida La Plata) = −1; el resto = +1.
-3. **Ortodoxia de mercado / heterodoxia** (secundario).
+3. **Ortodoxia de mercado / heterodoxia** (secundario, inactivo).
 4. **Agenda de derechos / agenda conservadora** (candidato, inactivo).
 
 ## Fuentes

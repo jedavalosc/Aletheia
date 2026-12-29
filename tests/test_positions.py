@@ -2,7 +2,7 @@
 import random
 from datetime import timedelta
 
-from app.rules.positions import Item, estimate, krippendorff_alpha_interval
+from app.rules.positions import Item, estimate, krippendorff_alpha_interval, outlet_reliability, side_agreement
 
 
 def test_alpha_matches_known_cases():
@@ -26,6 +26,46 @@ def test_estimate_recovers_order_and_removes_agenda_effects():
     est = {x.outlet_id: x for x in estimate(items, reps=300)}
     assert [o for o, _ in sorted(est.items(), key=lambda kv: kv[1].score)] == [0, 1, 2, 3, 4]
     assert est[0].hi < 0 < est[4].lo and est[2].lo < 0 < est[2].hi
+
+
+def test_outlet_reliability_and_side_agreement():
+    rng = random.Random(4)
+    slant = {o: (o - 4) / 4 for o in range(9)}
+    def world(second_sees_the_outlet):
+        return [Item(e * 10 + o, o, e, [slant[o] * 2 + rng.gauss(0, .8),
+                                        (slant[o] * 2 if second_sees_the_outlet else 0) + rng.gauss(0, .8)])
+                for e in range(30) for o in slant]
+    r, n = outlet_reliability(world(True))
+    assert n == 9 and r > 0.9
+    assert outlet_reliability(world(False))[0] < 0.8
+    assert outlet_reliability([i for i in world(True) if i.outlet_id < 5]) == (None, 5)  # too few outlets
+    assert outlet_reliability(world(True), exclude={0, 1, 2, 3}) == (None, 5)
+    assert side_agreement([(1, 2), (-1, -.5), (1, -1), (0, 2), (None, 1), (2, None)]) == (2 / 3, 3)
+    assert side_agreement([(0, 1)]) == (None, 0)
+
+
+def test_gate_reasons():
+    from app.agents.positions import gate
+    ok = {"n": 40, "con_inclinacion": 12, "mismo_lado": 0.9}
+    assert gate(0.85, 8, ok) == ([], False)
+    assert gate(0.79, 8, ok)[0] and not gate(0.79, 8, ok)[1]
+    assert gate(None, 5, ok)[0]
+    for missing in (None, {**ok, "n": 39}, {**ok, "con_inclinacion": 9}):
+        reasons, only_editor = gate(0.85, 8, missing)
+        assert reasons and only_editor
+    reasons, only_editor = gate(0.85, 8, {**ok, "mismo_lado": 0.7})
+    assert reasons and not only_editor
+
+
+def test_actor_lists_match_the_principal_axis():
+    from types import SimpleNamespace
+    from app.agents.positions import actors_for
+    from app.seed.country import config_module
+    for cid in ("BR", "PE", "BO", "AR"):
+        slug = next(a[0] for a in config_module(cid).AXES if a[2] == "principal")
+        a = actors_for(SimpleNamespace(country_id=cid, slug=slug))
+        assert a and a["campo_a"] and a["campo_b"] and a["ninguno"] and all(u.startswith("https://") for u in a["fuentes"])
+        assert actors_for(SimpleNamespace(country_id=cid, slug="otro")) is None
 
 
 def _world(s, n_events=24):
@@ -77,26 +117,37 @@ def test_positions_end_to_end_gate_then_publish(demo_db, monkeypatch):
     from app import models as m
     from app.agents import base
     from app.agents.cluster import current_monday
-    from app.agents.positions import editor_agreement, estimate_positions
+    from app.agents.positions import editor_sample, estimate_positions
     from app.analytics.core import pole_members
     from app.db import session
 
     with session() as s:
         outs, lean = _world(s)
         axis = s.scalars(select(m.Cleavage).where(m.Cleavage.slug == "lulismo-bolsonarismo")).one()
-        # 1. A verifier that codes at random: alpha too low, nothing published, queue says why.
+        ours = m.OutletPosition.outlet_id.in_([o.id for o in outs])
+        published = select(m.OutletPosition).where(m.OutletPosition.cleavage_id == axis.id, ours)
+        # 1. A verifier that codes at random: the models do not place the outlets alike.
         monkeypatch.setenv("VERIFIER_MODEL", "fake-noisy")
         monkeypatch.setattr(base.Run, "llm", _fake(noisy_verifier=True))
         r1 = estimate_positions(s, "BR", current_monday(), force=True)
-        assert r1["alpha_modelos"] < 0.667 and "estimados" not in r1
+        assert r1["correlacion_medios"] < 0.8 and r1["bloqueo"] and "estimados" not in r1
         assert s.scalars(select(m.ReviewItem).where(m.ReviewItem.tipo == "posicoes_nao_publicadas")).first()
-        assert not s.scalars(select(m.OutletPosition).where(m.OutletPosition.cleavage_id == axis.id,
-                                                            m.OutletPosition.outlet_id.in_([o.id for o in outs]))).all()
-        # 2. Consistent annotators: positions published, provisional, with interval and details.
+        # 2. Consistent annotators but no editor sample: still nothing, and the queue asks for it.
         monkeypatch.setenv("VERIFIER_MODEL", "fake-consistent")
         monkeypatch.setattr(base.Run, "llm", _fake())
         r2 = estimate_positions(s, "BR", current_monday(), force=True)
-        assert r2["alpha_modelos"] > 0.9 and r2["estimados"] >= 9
+        assert r2["correlacion_medios"] > 0.9 and "estimados" not in r2 and not s.scalars(published).all()
+        assert s.scalars(select(m.ReviewItem).where(m.ReviewItem.tipo == "validacao_editor_pendente")).first()
+        # 3. The editor codes the blind sample as the texts read: positions published, provisional, with details.
+        sample = editor_sample(s, axis, "test")
+        assert len(sample) == 40 and sum(not a.titular.endswith("NN") for a in sample) >= 20
+        for a in sample:
+            s.add(m.PositionAnnotation(article_id=a.id, cleavage_id=axis.id, codificador="editor:test", prompt_version="editor",
+                                       valor={"AA": -1, "BB": 1, "NN": 0}.get(a.titular[-2:])))
+        s.flush()
+        r2 = estimate_positions(s, "BR", current_monday(), force=True)
+        assert r2["validacion_editor"]["mismo_lado"] == 1.0 and r2["estimados"] >= 9
+        assert r2["codigos_nuevos_agent"] == r2["codigos_nuevos_verifier"] == 0  # codes are reused, no model cost
         from datetime import datetime, timezone
         members = {pm.pole.slug: pm.outlet_ids for pm in pole_members(s, axis, datetime.now(timezone.utc))}
         a_side = {o.id for o in outs if lean[o.id] == "AA"}
@@ -106,19 +157,9 @@ def test_positions_end_to_end_gate_then_publish(demo_db, monkeypatch):
         p = s.scalars(select(m.OutletPosition).where(m.OutletPosition.outlet_id == outs[0].id,
                                                      m.OutletPosition.cleavage_id == axis.id)
                       .order_by(m.OutletPosition.id.desc())).first()
-        assert p.provisional and p.detalle["alpha_modelos"] > 0.9 and p.ic_inferior <= p.score <= p.ic_superior
-        # 3. Renewal: within 28 days nothing happens unless forced.
+        assert p.provisional and p.detalle["correlacion_medios"] > 0.9 and p.ic_inferior <= p.score <= p.ic_superior
+        # 4. Renewal: within 28 days nothing happens unless forced.
         assert "omitido" in estimate_positions(s, "BR", current_monday())
-        # 4. Territorial axis comes from the head-office region.
+        # 5. Territorial axis comes from the head-office region.
         terr = s.scalars(select(m.Cleavage).where(m.Cleavage.tipo == "territorial", m.Cleavage.country_id == "BR")).one()
         assert s.scalars(select(m.OutletPosition).where(m.OutletPosition.cleavage_id == terr.id)).first()
-        # 5. Editor agreement.
-        coders = sorted(set(s.scalars(select(m.PositionAnnotation.codificador).where(
-            m.PositionAnnotation.codificador == "modelo:fake-consistent"))))
-        arts = s.scalars(select(m.PositionAnnotation).where(m.PositionAnnotation.codificador == coders[0])).all()[:10]
-        for x in arts:
-            s.add(m.PositionAnnotation(article_id=x.article_id, event_id=x.event_id, cleavage_id=axis.id,
-                                       codificador="editor:test", prompt_version="editor", valor=x.valor))
-        s.flush()
-        ag = editor_agreement(s, axis.id, coders)
-        assert ag["n"] == 10 and ag["alpha"] == 1.0

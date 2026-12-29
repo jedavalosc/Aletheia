@@ -360,7 +360,7 @@ def edit_sentence(sent_id: int, background: BackgroundTasks, texto: str = Form(.
 
 @router.get("/posicoes", response_class=HTMLResponse)
 def positions_page(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
-    from .agents.positions import POSITION_VERSION, editor_agreement, editor_sample
+    from .agents.positions import EDITOR_TEXTS, actors_for, current_coders, editor_agreement, editor_sample, prompt_version
     from .analytics.core import positions_in_force
     with session() as s:
         country = pais
@@ -380,14 +380,12 @@ def positions_page(request: Request, user: str = Depends(editor), pais: str = De
                 continue
             side = poles[0].etiqueta if p.ic_superior < 0 else poles[1].etiqueta if p.ic_inferior > 0 else "sem polo (intervalo cruza zero)"
             rows.append({"o": o, "p": p, "side": side})
-        coders = sorted(set(s.scalars(select(m.PositionAnnotation.codificador).where(
-            m.PositionAnnotation.cleavage_id == axis.id, m.PositionAnnotation.codificador.like("modelo:%")))))
-        agreement = editor_agreement(s, axis.id, coders) if coders else None
-        sample = editor_sample(s, axis.id, user, n=20)
+        agreement = editor_agreement(s, axis, current_coders(s, axis))
+        sample = editor_sample(s, axis, user)
         last_run = s.scalars(select(m.AgentRun).where(m.AgentRun.tipo == "posiciones", m.AgentRun.country_id == country)
                              .order_by(m.AgentRun.id.desc())).first()
         return page("positions.html", user, pais=pais, axis=axis, poles=poles, rows=rows, agreement=agreement, sample=sample,
-                    last_run=last_run, prompt=POSITION_VERSION, msg=request.query_params.get("msg"))
+                    last_run=last_run, prompt=prompt_version(axis), actors=actors_for(axis), needed=EDITOR_TEXTS, msg=request.query_params.get("msg"))
 
 
 @router.post("/posicoes/codificar")
@@ -653,7 +651,8 @@ def resolve_item(item_id: int, estado: str = Form(...), nome: str = Form(...), r
                 s.flush()
                 ev = s.get(m.Event, c.event_id)
                 principal = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == ev.country_id,
-                                                               m.Cleavage.tipo == "principal")).first()
+                                                               m.Cleavage.tipo == "principal",
+                                                               m.Cleavage.activo.is_(True))).first()
                 if principal is not None or not profile(ev.country_id).con_eje:
                     from types import SimpleNamespace
                     from .analytics.core import apply_selection
