@@ -117,7 +117,7 @@ def test_positions_end_to_end_gate_then_publish(demo_db, monkeypatch):
     from app import models as m
     from app.agents import base
     from app.agents.cluster import current_monday
-    from app.agents.positions import editor_sample, estimate_positions
+    from app.agents.positions import current_coders, editor_sample, estimate_positions
     from app.analytics.core import pole_members
     from app.db import session
 
@@ -140,7 +140,9 @@ def test_positions_end_to_end_gate_then_publish(demo_db, monkeypatch):
         assert s.scalars(select(m.ReviewItem).where(m.ReviewItem.tipo == "validacao_editor_pendente")).first()
         # 3. The editor codes the blind sample as the texts read: positions published, provisional, with details.
         sample = editor_sample(s, axis, "test")
-        assert len(sample) == 40 and sum(not a.titular.endswith("NN") for a in sample) >= 20
+        # The replaced verifier's codes stay out of it: two thirds are texts the current models see leaning.
+        assert set(current_coders(s, axis)) == set(r2["anotadores"]) and "modelo:fake-consistent" in r2["anotadores"]
+        assert len(sample) == 40 and sum(a.titular.endswith(("AA", "BB")) for a in sample) == 27
         for a in sample:
             s.add(m.PositionAnnotation(article_id=a.id, cleavage_id=axis.id, codificador="editor:test", prompt_version="editor",
                                        valor={"AA": -1, "BB": 1, "NN": 0}.get(a.titular[-2:])))

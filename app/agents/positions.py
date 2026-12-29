@@ -25,7 +25,7 @@ from datetime import date, datetime, time, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m
@@ -99,12 +99,15 @@ def system_prompt(axis: m.Cleavage) -> str:
 
 
 def current_coders(s: Session, axis: m.Cleavage) -> list[str]:
-    """The two model annotators that coded last under the current prompt (read from the codes, not from the
-    settings: the panel and the weekly job may run with different keys)."""
-    rows = s.execute(select(m.PositionAnnotation.codificador, func.max(m.PositionAnnotation.id)).where(
-        m.PositionAnnotation.cleavage_id == axis.id, m.PositionAnnotation.codificador.like("modelo:%"),
-        m.PositionAnnotation.prompt_version == prompt_version(axis)).group_by(m.PositionAnnotation.codificador)).all()
-    return sorted(c for c, _ in sorted(rows, key=lambda r: -r[1])[:2])
+    """The two model annotators of the last run under the current prompt (read from the run, not from the settings:
+    the panel and the weekly job may run with different keys). The newest codes are not enough to tell: when only
+    one model changes, the other one's codes are reused and the retired model would look more recent."""
+    version = prompt_version(axis)
+    for r in s.scalars(select(m.AgentRun.resumen).where(m.AgentRun.tipo == "posiciones", m.AgentRun.country_id == axis.country_id)
+                       .order_by(m.AgentRun.id.desc()).limit(20)):
+        if r and r.get("prompt") == version and r.get("eixo") == axis.slug and len(r.get("anotadores") or []) == 2:
+            return sorted(r["anotadores"])
+    return []
 
 
 def monday_of(d: date) -> date:
@@ -308,7 +311,7 @@ def estimate_positions(s: Session, country_id: str = "BR", monday: date | None =
         editor = editor_agreement(s, axis, coders) if len(coders) == 2 else None
         stats.update({"alpha_modelos": None if alpha is None else round(alpha, 3), "textos_utiles": len(items),
                       "correlacion_medios": None if rel is None else round(rel, 3), "medios_comparados": compared,
-                      "validacion_editor": editor, "prompt": prompt_version(axis)})
+                      "validacion_editor": editor, "prompt": prompt_version(axis), "anotadores": coders})
         actors = actors_for(axis)
         if actors is None or (monday - date.fromisoformat(actors["fecha"])).days > ACTORS_MAX_DAYS:
             run.review("lista_atores_vencida", "cleavage", axis.id,
