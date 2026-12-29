@@ -247,7 +247,8 @@ def _ingestion_alerts(s, ed: m.Edition) -> None:
                                              m.Edition.es_demo.is_(False))).first()
     if prev is None:
         return
-    axis = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == ed.country_id, m.Cleavage.tipo == "principal")).first()
+    axis = s.scalars(select(m.Cleavage).where(m.Cleavage.country_id == ed.country_id, m.Cleavage.tipo == "principal",
+                                              m.Cleavage.activo.is_(True))).first()
     now_a, prev_a = active_outlets(s, ed), active_outlets(s, prev)
     for pm in pole_members(s, axis, ed.corte_ingesta):
         a, b = len(pm.outlet_ids & now_a), len(pm.outlet_ids & prev_a)

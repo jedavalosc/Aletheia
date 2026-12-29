@@ -122,7 +122,7 @@ etapas:
     programacion: [app/pipeline/weekly.py::positions]
     pantalla: /admin/posicoes
     compuertas: [acuerdo_anotadores, tope_gasto]
-    cola: [posicoes_nao_publicadas, posicoes_sem_estimativa, validacao_editor_pendente]
+    cola: [posicoes_nao_publicadas, posicoes_sem_estimativa, validacao_editor_pendente, lista_atores_vencida]
     pruebas:
       - tests/test_positions.py::test_alpha_matches_known_cases
       - tests/test_positions.py::test_estimate_recovers_order_and_removes_agenda_effects
@@ -464,8 +464,8 @@ compuertas:
     codigo: [app/rules/verifier.py::verify_sentence, app/rules/verifier.py::verify_brief, app/rules/verifier.py::number_supported, app/editorial.py::verify_brief_all_languages, app/agents/draft.py::code_issues]
     pruebas: [tests/test_rules.py::test_sentence_without_claim_rejected, tests/test_rules.py::test_nonexistent_and_foreign_claims_rejected, tests/test_draft.py::test_code_issues_catch_numbers_attribution_unaccepted_and_title_form, tests/test_draft.py::test_discouraged_verbs_outside_quotes]
   - id: acuerdo_anotadores
-    codigo: [app/rules/positions.py::krippendorff_alpha_interval, app/agents/positions.py::estimate_positions, app/agents/positions.py::editor_agreement]
-    pruebas: [tests/test_positions.py::test_alpha_matches_known_cases, tests/test_positions.py::test_positions_end_to_end_gate_then_publish]
+    codigo: [app/rules/positions.py::outlet_reliability, app/rules/positions.py::side_agreement, app/agents/positions.py::gate, app/agents/positions.py::editor_agreement]
+    pruebas: [tests/test_positions.py::test_gate_reasons, tests/test_positions.py::test_positions_end_to_end_gate_then_publish]
   - id: regla_literal
     codigo: [app/agents/draft.py::literal_to_claims, app/agents/draft.py::faithful_issues]
     pruebas: [tests/test_draft.py::test_literal_sentence_overrules_checker_but_not_changes_of_meaning, tests/test_draft.py::test_last_checker_verdict_wins]

@@ -16,19 +16,19 @@ from .. import models as m
 START = date(2026, 12, 14)
 
 AXES = [
-    ("masismo-antimasismo", "Masismo / antimasismo", "principal", True, 0,
-     "Fractura dominante desde 2006 y en la crisis de 2019. Desde el 8 de noviembre de 2025 gobierna Rodrigo Paz "
-     "(PDC) y el MAS está dividido entre evistas y arcistas: revisar con el primer índice de medios si el eje "
-     "sigue ordenando la cobertura o si lo reemplaza gobierno/oposición.",
-     [("campo-masista", "Campo del MAS (seguidores de Morales y de Arce)"), ("campo-antimasista", "Campo opositor al MAS")]),
+    ("gobierno-oposicion", "Gobierno / oposición", "principal", True, 0,
+     "Ordena la cobertura desde 2026: a favor o en contra del gobierno de Rodrigo Paz, por encima de los partidos. "
+     "La oposición es diversa (el vicepresidente Lara, Quiroga, Doria Medina, los seguidores de Morales), así que "
+     "este eje no distingue izquierda de derecha. Reemplaza al eje del MAS (D81).",
+     [("oficialismo", "Gobierno de Rodrigo Paz y quienes lo apoyan"), ("oposicion", "Críticos del gobierno de Paz")]),
     ("occidente-oriente", "Occidente andino / oriente", "territorial", True, 1,
      "Polo por departamento de la sede: La Paz, Oruro y Potosí frente a Santa Cruz, Beni, Pando y Tarija. "
      "Cochabamba y Chuquisaca no entran en este eje (voto y cobertura mixtos).",
      [("occidente", "Medios del occidente andino"), ("oriente", "Medios del oriente y Tarija")]),
-    ("gobierno-oposicion", "Gobierno / oposición", "secundario", True, 2,
-     "Explica la cobertura del gobierno de Paz, del estado de excepción de 2026 y de los bloqueos, que no se "
-     "reduce al eje 1: parte del antimasismo (Quiroga, Doria Medina) está en la oposición.",
-     [("oficialismo", "Cercanos al gobierno"), ("oposicion", "Críticos del gobierno")]),
+    ("mercado-estado", "Reformas de mercado / Estado y organizaciones sociales", "secundario", False, 2,
+     "Separa a los opositores que el eje principal junta. Inactivo: no se muestra hasta que se pueda medir (D81).",
+     [("reformas-mercado", "Partidarios de las reformas de mercado"),
+      ("estado-organizaciones", "Defensores del papel del Estado y las organizaciones sociales")]),
     ("indigena-urbano", "Agenda indígena originaria / urbana", "candidato", False, 3,
      "Candidato: evaluar si añade información frente a los ejes 1 y 2 antes de activarlo.",
      [("indigena-originario", "Organizaciones indígenas originarias campesinas"),
@@ -37,24 +37,28 @@ AXES = [
 
 TRANSLATED_AXES = {
     "pt": {
-        "Masismo / antimasismo": "Masismo / antimasismo",
-        "Occidente andino / oriente": "Ocidente andino / oriente",
         "Gobierno / oposición": "Governo / oposição",
+        "Occidente andino / oriente": "Ocidente andino / oriente",
+        "Reformas de mercado / Estado y organizaciones sociales": "Reformas de mercado / Estado e organizações sociais",
         "Agenda indígena originaria / urbana": "Agenda indígena originária / urbana",
-        "Campo del MAS (seguidores de Morales y de Arce)": "Campo do MAS (seguidores de Morales e de Arce)", "Campo opositor al MAS": "Campo opositor ao MAS",
+        "Gobierno de Rodrigo Paz y quienes lo apoyan": "Governo de Rodrigo Paz e quem o apoia",
+        "Críticos del gobierno de Paz": "Críticos do governo de Paz",
         "Medios del occidente andino": "Veículos do ocidente andino", "Medios del oriente y Tarija": "Veículos do oriente e de Tarija",
-        "Cercanos al gobierno": "Próximos do governo", "Críticos del gobierno": "Críticos do governo",
+        "Partidarios de las reformas de mercado": "Partidários das reformas de mercado",
+        "Defensores del papel del Estado y las organizaciones sociales": "Defensores do papel do Estado e das organizações sociais",
         "Organizaciones indígenas originarias campesinas": "Organizações indígenas originárias camponesas",
         "Sectores urbanos y empresariales": "Setores urbanos e empresariais",
     },
     "en": {
-        "Masismo / antimasismo": "MAS / anti-MAS",
-        "Occidente andino / oriente": "Andean west / eastern lowlands",
         "Gobierno / oposición": "Government / opposition",
+        "Occidente andino / oriente": "Andean west / eastern lowlands",
+        "Reformas de mercado / Estado y organizaciones sociales": "Market reforms / state and social organisations",
         "Agenda indígena originaria / urbana": "Indigenous / urban agenda",
-        "Campo del MAS (seguidores de Morales y de Arce)": "MAS camp (Evo and Arce wings)", "Campo opositor al MAS": "Anti-MAS camp",
+        "Gobierno de Rodrigo Paz y quienes lo apoyan": "Rodrigo Paz's government and its supporters",
+        "Críticos del gobierno de Paz": "Critics of the Paz government",
         "Medios del occidente andino": "Andean west outlets", "Medios del oriente y Tarija": "Eastern lowlands and Tarija outlets",
-        "Cercanos al gobierno": "Close to the government", "Críticos del gobierno": "Critics of the government",
+        "Partidarios de las reformas de mercado": "Supporters of market reforms",
+        "Defensores del papel del Estado y las organizaciones sociales": "Defenders of the role of the state and social organisations",
         "Organizaciones indígenas originarias campesinas": "Indigenous and peasant organisations",
         "Sectores urbanos y empresariales": "Urban and business sectors",
     },
@@ -112,7 +116,7 @@ CONTEXT = [
 ]
 
 EXCLUSIONS = [
-    ("Azul del MAS-IPSP (polo del eje principal)", ["#0033A0", "#1E4C9A"], "partidario"),
+    ("Azul del MAS-IPSP", ["#0033A0", "#1E4C9A"], "partidario"),
     ("Wiphala", [], "emblema"),
     ("Tricolor rojo, amarillo y verde (bandera)", ["#D52B1E", "#F9E300", "#007934"], "emblema"),
     ("Verde y blanco de Santa Cruz (bandera departamental, identidad cívica del oriente)", ["#00843D", "#FFFFFF"], "emblema"),

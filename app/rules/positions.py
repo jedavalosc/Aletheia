@@ -20,7 +20,13 @@ from dataclasses import dataclass, field
 
 MIN_ARTICLES = 15   # outlets with fewer annotated articles get no estimate
 MIN_EVENT_OUTLETS = 3  # an event contributes only if at least 3 outlets framed it
-ALPHA_GATE = 0.667  # Krippendorff: below this, model coding is not reliable enough to publish
+# The gate is on what gets published, an outlet's average, not on single headlines (D81).
+RELIABILITY_GATE = 0.80        # Pearson correlation between the outlet positions each model yields on its own
+MIN_RELIABILITY_OUTLETS = 6    # with fewer outlets that correlation says nothing
+EDITOR_TEXTS = 40              # texts the editor must code blind
+EDITOR_LEANING = 10            # of them, at least this many where both the editor and the models see a lean
+EDITOR_SIDE_GATE = 0.80        # share of those where they see it towards the same camp
+MIN_POLE_OUTLETS = 2           # each camp needs this many outlets
 
 
 def krippendorff_alpha_interval(units: list[list[float | None]]) -> float | None:
@@ -80,6 +86,28 @@ def _scores(items: list[Item], pick) -> dict[int, list[float]]:
 
 def _rescale(x: float) -> float:
     return max(-1.0, min(1.0, x / 2.0))  # deviations live in [-4, 4]; ±2 is already extreme
+
+
+def outlet_reliability(items: list[Item], exclude: set[int] = frozenset()) -> tuple[float | None, int]:
+    """Correlation between the outlet positions of annotator 1 and annotator 2, each computed alone, over
+    outlets with MIN_ARTICLES texts. Returns (r, outlets compared); r is None when it cannot be computed."""
+    items = [it for it in items if len(it.codes) == 2]
+    one, two = (_scores(items, lambda it, k=k: it.codes[k]) for k in (0, 1))
+    outs = [o for o in one if len(one[o]) >= MIN_ARTICLES and o not in exclude]
+    if len(outs) < MIN_RELIABILITY_OUTLETS:
+        return None, len(outs)
+    x, y = ([sum(d[o]) / len(d[o]) for o in outs] for d in (one, two))
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    vx, vy = sum((a - mx) ** 2 for a in x), sum((b - my) ** 2 for b in y)
+    if vx == 0 or vy == 0:
+        return None, len(outs)
+    return sum((a - mx) * (b - my) for a, b in zip(x, y)) / (vx * vy) ** 0.5, len(outs)
+
+
+def side_agreement(pairs: list[tuple[float | None, float | None]]) -> tuple[float | None, int]:
+    """Of the texts where both the editor and the models see a lean, the share on the same side, and how many."""
+    both = [(a, b) for a, b in pairs if a and b]
+    return (sum((a > 0) == (b > 0) for a, b in both) / len(both) if both else None), len(both)
 
 
 def estimate(items: list[Item], reps: int = 1000, seed: int = 7) -> list[Estimate]:

@@ -21,12 +21,12 @@ START = date(2026, 10, 1)
 AXES = [
     # slug, nombre, tipo, activo, orden, descripcion, poles[(slug, etiqueta)]
     ("lulismo-bolsonarismo", "Lulismo / bolsonarismo", "principal", True, 0,
-     "Fratura que ordena boa parte do ecossistema desde 2018. Nomes dos polos a revisar após a eleição de 2026.",
+     "Fratura que ordena boa parte do ecossistema desde 2018. Continua após a eleição de 2026, em que Lula venceu Flávio Bolsonaro; os partidos de centro não entram em nenhum campo (D81).",
      [("campo-lulista", "Campo lulista e aliados"), ("campo-bolsonarista", "Campo bolsonarista e aliados")]),
     ("centro-sul-norte-nordeste", "Centro-Sul / Norte-Nordeste", "territorial", True, 1,
      "A imprensa nacional se concentra no Sudeste; voto e agenda regional diferem de forma marcada.",
      [("centro-sul", "Veículos do eixo Rio–São Paulo–Sul"), ("norte-nordeste", "Veículos regionais do Norte e Nordeste")]),
-    ("institucionalismo-antissistema", "Institucionalismo / antissistema", "secundario", True, 2,
+    ("institucionalismo-antissistema", "Institucionalismo / antissistema", "secundario", False, 2,
      "Explica cobertura que não se encaixa no eixo 1, como decisões judiciais e regulação de plataformas.",
      [("institucionalista", "Defensores de STF, TSE e Congresso como árbitros"), ("antissistema", "Críticos dessas instituições")]),
     ("agenda-de-costumes", "Agenda de costumes", "candidato", False, 3,

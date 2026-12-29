@@ -1,0 +1,26 @@
+{
+ "version": 1,
+ "fecha": "2026-12-29",
+ "eje": "fujimorismo-antifujimorismo",
+ "campo_a": [
+  "Keiko Fujimori (presidenta) y Fuerza Popular",
+  "su gabinete: Luis Galarreta (premier), Elmer Cuba (Economía), Carlos Espá (canciller)",
+  "Renovación Popular"
+ ],
+ "campo_b": [
+  "Roberto Sánchez y Juntos por el Perú",
+  "Ahora Nación",
+  "Obras y Ricardo Belmont",
+  "Partido del Buen Gobierno y Jorge Nieto (se declara oposición, aunque negocia leyes)"
+ ],
+ "ninguno": [
+  "JNE, ONPE, Tribunal Constitucional, Poder Judicial y Ministerio Público",
+  "gobernadores regionales y alcaldes, salvo que el texto los vincule con un campo"
+ ],
+ "fuentes": [
+  "https://www.servindi.org/seccion-politica-actualidad-noticias/26/07/2026/peru-bloque-opositor-podria-conformar-mayoria",
+  "https://larepublica.pe/politica/2026/12/14/gobierno-de-keiko-fujimori-tiene-mayor-control-de-la-camara-de-diputados-hnews-780654",
+  "https://www.swissinfo.ch/spa/keiko-fujimori-cierra-2026-con-un-37-%25-de-aprobaci%C3%B3n-y-55-%25-de-rechazo,-seg%C3%BAn-sondeo/92535294",
+  "https://canaln.pe/actualidad/jorge-nieto-confirma-que-oposicion-al-proximo-gobierno-n492216"
+ ]
+}
