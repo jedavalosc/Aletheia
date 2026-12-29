@@ -51,9 +51,10 @@ def _publication_marker():
 
 async def _site_sync():
     """Each web Machine rebuilds its static copy when a newer edition is published
-    (approval may have happened on another Machine)."""
+    (approval may have happened on another Machine). The panel rebuilds its own process at once, so this
+    is only a fallback: hourly, because asking every two minutes kept the database awake all day (D82)."""
     while True:
-        await asyncio.sleep(120)
+        await asyncio.sleep(get_settings().site_sync_seconds)
         try:
             if await run_in_threadpool(rebuild_site, True):
                 from .chat.service import invalidate_corpus

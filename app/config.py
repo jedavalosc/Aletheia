@@ -75,6 +75,9 @@ class Settings:
     chat_max_tokens: int = field(default_factory=lambda: _int(
         "CHAT_MAX_TOKENS", 4000 if os.environ.get("CHAT_PROVIDER", "anthropic") == "openai_compatible" else 1200))
 
+    # How often the web process looks for an edition published elsewhere (D82).
+    site_sync_seconds: int = field(default_factory=lambda: max(60, _int("SITE_SYNC_SECONDS", 3600)))
+
     @property
     def chat_key(self) -> str | None:
         return self.anthropic_api_key if self.chat_provider == "anthropic" else self.chat_api_key
