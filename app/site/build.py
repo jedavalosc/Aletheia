@@ -210,7 +210,10 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                                               m.Visual.estado.in_(["verificada", "aprobada"])).order_by(m.Visual.id)):
         tx = texts_for(s, tr, v, lang)
         vs = []
+        active_ids = {a.id for a in ctx.active_axes}
         for var in variants(s, v):
+            if var and var.get("axis_id") not in active_ids:
+                continue  # drawn before its axis was retired or hidden (D81)
             axis = s.get(m.Cleavage, var.get("axis_id", v.spec.get("axis_id"))) if "axis_id" in (var or v.spec) else None
             vs.append({"svg": Markup(render(s, tr, v, lang, var or None)),
                        "axis": axis.slug if axis else "", "measure": var.get("measure", "medios") if var else "medios",
@@ -310,6 +313,8 @@ def methodology_view(ctx: Ctx, lang: str) -> dict:
                      "region": o.region, "pos": pos})
     axes = []
     for a in ctx.axes:
+        if a.vigente_hasta is not None:
+            continue  # retired axis: its history stays in the database (D81)
         axes.append({"label": ctx.axis_label(a, lang), "tipo": a.tipo, "activo": a.activo, "hipotesis": a.es_hipotesis,
                      "desde": fmt_date(a.vigente_desde, lang), "desc": a.descripcion,
                      "poles": [ctx.pole_label(p, lang) for p in a.poles]})

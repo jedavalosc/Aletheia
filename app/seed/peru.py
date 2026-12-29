@@ -20,16 +20,15 @@ AXES = [
     # slug, nombre, tipo, activo, orden, descripcion, poles[(slug, etiqueta)]
     ("fujimorismo-antifujimorismo", "Fujimorismo / antifujimorismo", "principal", True, 0,
      "Fractura más estable desde los noventa; cruza izquierda y derecha. Desde el 28 de julio de 2026 el "
-     "fujimorismo gobierna, así que el polo fujimorista coincide en buena parte con el oficialismo: revisar "
-     "los nombres de los polos con el primer índice de medios.",
-     [("campo-fujimorista", "Campo fujimorista y aliados"), ("campo-antifujimorista", "Campo antifujimorista")]),
+     "fujimorismo gobierna, así que el primer campo es también el oficialismo (D81).",
+     [("campo-fujimorista", "Gobierno de Keiko Fujimori y aliados"), ("campo-antifujimorista", "Oposición al fujimorismo")]),
     ("lima-sur-andino", "Lima y Callao / sur andino", "territorial", True, 1,
      "Con 98% de actas de la segunda vuelta de 2026, Sánchez rondaba 81% en Apurímac y Huancavelica y 78% en "
      "Cusco; Fujimori ganaba el Callao con cerca de 66% (Infobae, citado en el documento de arquitectura). "
      "Polo por región de la sede: Lima y Callao frente a Arequipa, Cusco, Puno, Apurímac, Ayacucho, "
      "Huancavelica, Moquegua y Tacna. Los medios del norte y la Amazonía no entran en este eje.",
      [("lima-callao", "Medios de Lima y Callao"), ("sur-andino", "Medios regionales del sur andino")]),
-    ("establishment-antisistema", "Establishment institucional / antisistema", "secundario", True, 2,
+    ("establishment-antisistema", "Establishment institucional / antisistema", "secundario", False, 2,
      "No coincide del todo con el eje 1. Explica cobertura sobre el JNE, la ONPE, el Congreso bicameral y el "
      "Tribunal Constitucional, incluida la disputa sobre la proclamación del 3 de julio de 2026.",
      [("institucional", "Defensores del Congreso y los organismos electorales"),
@@ -46,7 +45,7 @@ TRANSLATED_AXES = {
         "Lima y Callao / sur andino": "Lima e Callao / sul andino",
         "Establishment institucional / antisistema": "Establishment institucional / antissistema",
         "Agenda de valores": "Agenda de costumes",
-        "Campo fujimorista y aliados": "Campo fujimorista e aliados", "Campo antifujimorista": "Campo antifujimorista",
+        "Gobierno de Keiko Fujimori y aliados": "Governo de Keiko Fujimori e aliados", "Oposición al fujimorismo": "Oposição ao fujimorismo",
         "Medios de Lima y Callao": "Veículos de Lima e Callao",
         "Medios regionales del sur andino": "Veículos regionais do sul andino",
         "Defensores del Congreso y los organismos electorales": "Defensores do Congresso e dos órgãos eleitorais",
@@ -58,7 +57,7 @@ TRANSLATED_AXES = {
         "Lima y Callao / sur andino": "Lima and Callao / Andean south",
         "Establishment institucional / antisistema": "Institutional establishment / anti-system",
         "Agenda de valores": "Social-values agenda",
-        "Campo fujimorista y aliados": "Fujimorista camp and allies", "Campo antifujimorista": "Anti-Fujimorista camp",
+        "Gobierno de Keiko Fujimori y aliados": "Keiko Fujimori's government and allies", "Oposición al fujimorismo": "Opposition to Fujimorismo",
         "Medios de Lima y Callao": "Lima and Callao outlets",
         "Medios regionales del sur andino": "Regional outlets of the Andean south",
         "Defensores del Congreso y los organismos electorales": "Defenders of Congress and the electoral bodies",

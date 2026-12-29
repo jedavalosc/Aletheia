@@ -1,0 +1,28 @@
+{
+ "version": 1,
+ "fecha": "2026-12-29",
+ "eje": "libertarios-peronismo",
+ "campo_a": [
+  "Javier Milei (presidente), su gabinete y La Libertad Avanza",
+  "PRO",
+  "los bloques de la UCR y el MID en Diputados, que votan con el gobierno"
+ ],
+ "campo_b": [
+  "el peronismo: Partido Justicialista, Unión por la Patria y Fuerza Patria",
+  "Axel Kicillof",
+  "Cristina Kirchner",
+  "Sergio Massa"
+ ],
+ "ninguno": [
+  "Frente de Izquierda (FIT)",
+  "Provincias Unidas, que votó dividida",
+  "Coalición Cívica",
+  "bloques provinciales y gobernadores, salvo que el texto los vincule con un campo",
+  "tribunales y organismos de control"
+ ],
+ "fuentes": [
+  "https://infobae.com/politica/2026/12/26/la-consolidacion-de-lla-en-la-camara-de-diputados-y-lo-que-anticipa-para-el-armado-electoral-de-2027",
+  "https://www.lanacion.com.ar/politica/tras-varias-concesiones-el-gobierno-logro-sancionar-el-presupuesto-2027-nid22122026/",
+  "https://en.wikipedia.org/wiki/2027_Argentine_general_election"
+ ]
+}

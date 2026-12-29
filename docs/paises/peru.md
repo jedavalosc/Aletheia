@@ -6,10 +6,10 @@ Zona horaria: America/Lima (PET, UTC−5). Crónica escrita en español y traduc
 ## Ejes (hipótesis)
 
 1. **Fujimorismo / antifujimorismo** (principal). Desde el 28 de julio de 2026 gobierna Keiko Fujimori, así que el
-   polo fujimorista coincide en buena parte con el oficialismo.
+   primer campo es también el oficialismo. Quién está en cada campo: `app/seed/actores_pe.json` (D81).
 2. **Lima y Callao / sur andino** (territorial, no se estima): sede en LIM o CAL = −1; ARE, CUS, PUN, APU, AYA, HUV,
    MOQ, TAC = +1; el norte y la Amazonía quedan fuera del eje.
-3. **Establishment institucional / antisistema** (secundario).
+3. **Establishment institucional / antisistema** (secundario, inactivo).
 4. **Agenda de valores** (candidato, inactivo).
 
 ## Fuentes
