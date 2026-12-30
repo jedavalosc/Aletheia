@@ -33,7 +33,7 @@
 {% endif %}
 <header class="masthead"><div class="wrap">
   <a class="home" href="{{ root }}/{{ lang }}/index.html"><div class="name"><svg class="eye-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M1.5 12.5C8 4.5 14 1.8 20.5 1.8S33 5.5 38.5 12C32.5 19 26.5 22.2 20 22.2S7.5 19 1.5 12.5Z"/><circle cx="20" cy="12" r="6.6"/><circle class="pupil" cx="20" cy="12" r="2.6"/></svg>Aletheia News <span class="smallcaps">{{ country_name }}</span></div></a>
-  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/{{ sub }}index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
+  {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ nav_lang(lang, c.source_lang) }}/{{ sub }}index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
 </div></header>
 {% block hero %}{% endblock %}
 {% set en_casos = path.startswith('casos/') %}
