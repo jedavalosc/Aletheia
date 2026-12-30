@@ -1,0 +1,8 @@
+{% for tb in ev.tables %}
+<section class="capa">
+  <h2>{{ t('disputed_table', lang) }}: {{ tb.medida }}</h2>
+  <div class="scroll"><table class="disp"><thead><tr><th scope="col">{{ t('source', lang) }}</th><th scope="col">{{ t('figure', lang) }}</th><th scope="col">{{ t('claim', lang) }}</th></tr></thead>
+  <tbody>{% for r in tb.rows %}<tr><td>{{ r.fonte }}</td><td class="num">{{ r.valor }} {{ r.unidad }}</td><td><a href="#{{ r.codigo }}">{{ r.codigo }}</a></td></tr>{% endfor %}</tbody></table></div>
+  <p class="ui small muted">{{ t('figures_note', lang) }}</p>
+</section>
+{% endfor %}

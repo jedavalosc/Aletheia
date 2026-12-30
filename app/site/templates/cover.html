@@ -1,43 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ t('edition_n', lang, n=ed.numero) }} · {{ site_name }}{% endblock %}
-{% block version %}{{ t('version', lang) }} 1{% endblock %}
 {% block night_class %} open{% endblock %}
-{% block hero %}
-<div class="opening wrap">
-  <canvas class="eye" data-eye aria-hidden="true"></canvas>
-  <div class="opening-text">
-    <p class="statement">{{ t('tagline', lang) }}</p>
-    <p class="ed-week">{{ ed.semana }}</p>
-    <p class="small muted ui">{{ t('cutoff_note', lang, d=ed.corte_dia) }}</p>
-  </div>
-</div>
-{% endblock %}
+{% block trust_week %}<span>{{ ed.semana }}</span>{% endblock %}
+{% block hero %}{% set statement = t('tagline', lang) %}{% include "_opening.html" %}{% endblock %}
+{% block main_class %}{% endblock %}
 {% block main %}
-{% if caso %}{% set c = caso %}<section class="casos portada" aria-label="{{ t('case', lang) }}"><div class="lead">{% include "_case_card.html" %}</div></section>
-{% endif %}
-<div class="list-head"><div><h1>{{ t('events_by_impact', lang) }}</h1><p class="small muted ui">{{ t('impact_note', lang) }}</p></div>
-  <button type="button" class="toggle" data-factual-toggle aria-pressed="false">{{ t('factual_mode', lang) }}</button></div>
-<ol class="events">
-{% for e in events %}
-  <li{% if loop.first %} class="lead"{% endif %}>
-    <div class="ev-main">
-      <p class="tags"><span class="sec {{ e.seccion }}">{{ e.seccion_label }}</span>{% if e.excepcional %} <span class="badge">{{ t('exceptional', lang) }}</span>{% endif %}</p>
-      <h2><a href="{{ e.url }}">{{ e.titulo }}</a></h2>
-      {% if e.paras %}<p class="dek">{{ e.paras[0].sentences[0].texto }}</p>{% endif %}
-    </div>
-    {% if e.cover_bars %}
-    <div class="minicov coverage-block" role="group" aria-label="{{ t('coverage', lang) }}">
-    {% for r in e.cover_bars %}
-      <div class="cov"><span class="cov-pole">{{ r.label }}</span>
-      {# One cell per active outlet of the pole: the denominator is drawn, not only written. #}
-      {% if 0 < r.total <= 48 %}<span class="cells" aria-hidden="true">{% for i in range(r.total) %}<i{% if i < r.n %} class="p{{ r.slot }}"{% endif %}></i>{% endfor %}</span>
-      {% elif r.total %}<span class="minibar" aria-hidden="true"><i class="p{{ r.slot }}" style="width:{{ (r.pct*100)|round(1) }}%"></i></span>{% endif %}
-      <span class="cov-n">{{ r.text }}</span></div>
-    {% endfor %}
-    </div>
-    {% endif %}
-  </li>
-{% endfor %}
-</ol>
-{% if archive|length > 1 %}<section class="archive"><h2>{{ t('archive', lang) }}</h2><p class="ui small">{% for n in archive[1:] %}{{ t('edition_n', lang, n=n) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
+{% set tag = 'h2' %}
+<div class="wrap list-head"><p><b>{{ t('events_by_impact', lang) }}</b> {{ t('impact_note', lang) }}</p>
+  {% if events|selectattr('cover_bars')|list %}<button type="button" class="sw" role="switch" data-factual-toggle aria-checked="false"><i aria-hidden="true"></i>{{ t('factual_mode', lang) }}</button>{% endif %}</div>
+{% if events|length > 1 %}<ol class="wrap events" start="2">{% for e in events[1:5] %}<li>{% include "_story.html" %}</li>{% endfor %}</ol>{% endif %}
+{% if caso %}{% set c = caso %}<section class="caso-portada" aria-label="{{ t('case', lang) }}"><div class="wrap">{% include "_case_card.html" %}</div></section>{% endif %}
+{% if events|length > 5 %}<ol class="wrap events" start="6">{% for e in events[5:] %}<li>{% include "_story.html" %}</li>{% endfor %}</ol>{% endif %}
+{% if archive|length > 1 %}<section class="wrap archive"><h2>{{ t('archive', lang) }}</h2><p class="ui small">{% for n in archive[1:] %}{{ t('edition_n', lang, n=n) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
 {% endblock %}

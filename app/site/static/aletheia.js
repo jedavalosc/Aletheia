@@ -9,7 +9,7 @@
   // --- Pure Factual Mode (a per-reader convenience; never sent anywhere except as a chat flag)
   function setFactual(on) {
     doc.classList.toggle("factual", on);
-    document.querySelectorAll("[data-factual-toggle]").forEach(function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    document.querySelectorAll("[data-factual-toggle]").forEach(function (b) { b.setAttribute("aria-checked", on ? "true" : "false"); });
     store("aletheia-factual", on ? "1" : "0");
   }
   document.querySelectorAll("[data-factual-toggle]").forEach(function (b) {
@@ -117,32 +117,83 @@
   }
   document.querySelectorAll("[data-eye]").forEach(eye);
 
-  // --- Sentence -> sources
-  document.querySelectorAll("details.src").forEach(function (d) { d.open = false; });
-  document.querySelectorAll(".sent").forEach(function (s) {
-    function go(ev) {
-      if (ev.type === "keydown" && ev.key !== "Enter" && ev.key !== " ") return;
-      ev.preventDefault();
-      var det = document.getElementById(s.getAttribute("aria-controls"));
-      var open = s.getAttribute("aria-expanded") === "true";
-      document.querySelectorAll(".sent[aria-expanded=true]").forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
-      det.querySelectorAll(".claim").forEach(function (c) { c.classList.remove("hit"); });
-      if (open) { det.open = false; return; }
-      s.setAttribute("aria-expanded", "true");
-      det.open = true;
-      var first = null;
-      (s.dataset.claims || "").split(" ").forEach(function (id) {
-        var c = det.querySelector('[data-claim="' + id + '"]');
-        if (c) { c.classList.add("hit"); first = first || c; }
-      });
-      if (first) first.scrollIntoView({ block: "nearest" });
-    }
-    s.addEventListener("click", go); s.addEventListener("keydown", go);
+  // --- Panels: sources and conversation. One at a time; Escape closes and gives the focus back.
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var opener = null, onClose = [];
+  function closePanels(refocus) {
+    document.querySelectorAll(".pan.on").forEach(function (p) { p.classList.remove("on"); });
+    doc.classList.remove("reading");
+    onClose.forEach(function (f) { f(); });
+    if (refocus && opener) opener.focus({ preventScroll: true });
+  }
+  function openPanel(p, from) {
+    document.querySelectorAll(".pan.on").forEach(function (x) { if (x !== p) closePanels(false); });
+    opener = from; p.classList.add("on"); doc.classList.add("reading");
+  }
+  document.querySelectorAll(".pan [data-close]").forEach(function (b) { b.addEventListener("click", function () { closePanels(true); }); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    var menu = document.querySelector(".menu[open]");
+    if (menu) { menu.open = false; menu.querySelector("summary").focus(); } else if (document.querySelector(".pan.on")) closePanels(true);
+  });
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll(".menu[open]").forEach(function (m) { if (!m.contains(e.target)) m.open = false; });
   });
 
-  // --- Axis switch (triptych + coverage) and measure switch
-  function show(group, attr, value) {
-    document.querySelectorAll("[data-" + group + "]").forEach(function (el) { el.hidden = el.getAttribute("data-" + group) !== value; });
+  // --- Sentence -> its sources, beside the text: nothing the reader is reading moves.
+  (function () {
+    var pan = document.getElementById("fuentes"), sents = Array.prototype.slice.call(document.querySelectorAll(".sent")), at = -1;
+    if (!pan || !sents.length) return;
+    var title = pan.querySelector("h2"), body = pan.querySelector(".pan-body"), pos = pan.querySelector("[data-pos]"),
+        dispute = pan.querySelector("[data-dispute]"), disputeUrl = dispute.getAttribute("href"), steps = pan.querySelectorAll("[data-step]");
+    onClose.push(function () { at = -1; sents.forEach(function (s) { s.setAttribute("aria-expanded", "false"); }); });
+    function ids(s) { return (s.dataset.claims || "").split(" ").filter(Boolean); }
+    function open(i, focus) {
+      if (i === at) { closePanels(true); return; }
+      var s = sents[i], n = +s.dataset.n, d = pan.dataset;
+      openPanel(pan, s); at = i;
+      sents.forEach(function (x) { x.setAttribute("aria-expanded", x === s ? "true" : "false"); });
+      title.textContent = n === 0 ? d.none : n === 1 ? d.one : d.many.replace("{n}", n);
+      body.textContent = "";
+      ids(s).forEach(function (id) {
+        var c = document.getElementById(id); if (!c) return;
+        c = c.cloneNode(true); c.removeAttribute("id"); body.appendChild(c);
+      });
+      body.scrollTop = 0;
+      pos.textContent = d.of.replace("{i}", i + 1).replace("{n}", sents.length);
+      dispute.href = disputeUrl + "?ref=" + encodeURIComponent(ids(s)[0] || "");
+      steps[0].disabled = i === 0; steps[1].disabled = i === sents.length - 1;
+      // Only a sentence hidden by the bar or by the sheet makes the page scroll.
+      var r = s.getBoundingClientRect(), limit = window.innerWidth < 1100 ? window.innerHeight * 0.38 : window.innerHeight;
+      if (r.top < 72 || r.bottom > limit - 8) window.scrollBy({ top: r.top - Math.max(64, Math.min(96, limit - r.height - 8)), behavior: still ? "auto" : "smooth" });
+      if (focus) title.focus({ preventScroll: true });
+    }
+    sents.forEach(function (s, i) {
+      s.addEventListener("click", function () { open(i); });
+      s.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(i, true); } });
+    });
+    steps.forEach(function (b) {
+      b.addEventListener("click", function () { open(at + +b.dataset.step); if (b.disabled) title.focus({ preventScroll: true }); });
+    });
+    // A link to a claim (tables, analysis, conversation, another page) opens the sentence that uses it.
+    function goTo(hash) {
+      var id = decodeURIComponent(hash.slice(1)), i = sents.findIndex(function (s) { return ids(s).indexOf(id) >= 0; });
+      if (i >= 0 && i !== at) open(i, true);
+      return i >= 0;
+    }
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="#"]');
+      if (a && a.pathname === location.pathname && a.host === location.host && a.hash && goTo(a.hash)) { e.preventDefault(); history.replaceState(null, "", a.hash); }
+    });
+    if (location.hash) goTo(location.hash);
+  })();
+  function openTarget() { var d = location.hash === "#historico" && document.getElementById("historico"); if (d) d.open = true; }
+  window.addEventListener("hashchange", openTarget); openTarget();
+  document.querySelectorAll('a[href="#historico"]').forEach(function (a) { a.addEventListener("click", function () { document.getElementById("historico").open = true; }); });
+
+  // --- Axis switch (poles + coverage) and measure switch
+  function show(group, value) {
+    document.querySelectorAll("[data-" + group + "]").forEach(function (el) { el.toggleAttribute("data-off", el.getAttribute("data-" + group) !== value); });
   }
   var state = { axis: null, measure: "medios" };
   function applyCoverage() {
@@ -157,7 +208,7 @@
     b.addEventListener("click", function () {
       state.axis = b.dataset.axisBtn;
       document.querySelectorAll("[data-axis-btn]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-      show("axis-view", "axis-view", state.axis); applyCoverage();
+      show("axis-view", state.axis); applyCoverage();
     });
   });
   document.querySelectorAll("[data-measure-btn]").forEach(function (b) {
@@ -165,17 +216,6 @@
       state.measure = b.dataset.measureBtn;
       document.querySelectorAll("[data-measure-btn]").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.measureBtn === state.measure ? "true" : "false"); });
       applyCoverage();
-    });
-  });
-
-  // --- Mobile tabs for the triptych (chronicle open by default)
-  document.querySelectorAll(".tabs").forEach(function (tabs) {
-    var root = tabs.nextElementSibling;
-    tabs.querySelectorAll("[role=tab]").forEach(function (t) {
-      t.addEventListener("click", function () {
-        tabs.querySelectorAll("[role=tab]").forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
-        root.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("active", p.dataset.pane === t.dataset.pane); });
-      });
     });
   });
 
@@ -188,9 +228,11 @@
     if (claims) return Promise.resolve(claims);
     return fetch(L.claimsUrl).then(function (r) { return r.json(); }).then(function (j) { claims = j; return j; }).catch(function () { claims = {}; return claims; });
   }
-  openBtn.addEventListener("click", function () { panel.hidden = false; openBtn.hidden = true; ta.focus(); });
-  panel.querySelector("[data-close]").addEventListener("click", function () { panel.hidden = true; openBtn.hidden = false; openBtn.focus(); });
-  panel.addEventListener("keydown", function (e) { if (e.key === "Escape") panel.querySelector("[data-close]").click(); });
+  onClose.push(function () { openBtn.setAttribute("aria-expanded", "false"); });
+  openBtn.addEventListener("click", function () {
+    if (panel.classList.contains("on")) { closePanels(true); return; }
+    openPanel(panel, openBtn); openBtn.setAttribute("aria-expanded", "true"); ta.focus({ preventScroll: true });
+  });
   ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }

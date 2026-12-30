@@ -1,0 +1,6 @@
+<div class="wrap ev-head">
+<p class="back"><a href="{{ root }}/{{ lang }}/{{ sub }}index.html">← {{ t('intl_back' if sub else 'back', lang) }}</a></p>
+<p class="tags"><span class="sec">{{ ev.seccion_label }}</span></p>
+{% if ev.excepcional %}<p class="ui small"><span class="badge">{{ t('exceptional', lang) }}</span> {{ ev.excepcional }}</p>{% endif %}
+<h1 class="ev-title">{{ ev.titulo }}</h1>
+</div>
