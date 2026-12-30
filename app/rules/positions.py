@@ -27,6 +27,7 @@ EDITOR_TEXTS = 40              # texts the editor must code blind
 EDITOR_LEANING = 10            # of them, at least this many where both the editor and the models see a lean
 EDITOR_SIDE_GATE = 0.80        # share of those where they see it towards the same camp
 MIN_POLE_OUTLETS = 2           # each camp needs this many outlets
+TERRITORIAL_METHOD = "Região da sede (fato registrado, não estimativa)"  # stored in outlet_position.metodo
 
 
 def krippendorff_alpha_interval(units: list[list[float | None]]) -> float | None:

@@ -26,6 +26,7 @@ from ..editorial import load_terms
 from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
+from ..rules.positions import TERRITORIAL_METHOD
 from .cases import build_cases, card, cases_of, load_cases
 
 HERE = Path(__file__).parent
@@ -44,11 +45,30 @@ def asset_url(rel: str) -> str:
     return f"/static/{rel}?v={_asset_digest(rel, f.stat().st_mtime_ns)}"
 
 
+def nav_lang(lang: str, target_source: str) -> str:
+    """Language the country menu opens another country in: the reader's, except that Portuguese does not
+    follow them out of Brazil (D84). The language switcher still offers it."""
+    return target_source if lang == "pt" else lang
+
+
+_TWO_MODELS = re.compile(r"Dois modelos \((?P<models>.+)\), correlação por veículo (?P<r>[\d.]+);")
+
+
+def method_label(metodo: str, lang: str) -> str:
+    """outlet_position.metodo is stored in Portuguese, the panel's language; readers get it in theirs."""
+    if metodo == TERRITORIAL_METHOD:
+        return t("method_territorial", lang)
+    if mt := _TWO_MODELS.match(metodo):
+        return t("method_two_models", lang, m=mt["models"], r=mt["r"])
+    return metodo
+
+
 def _env() -> Environment:
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]),
                       trim_blocks=True, lstrip_blocks=True)
     env.globals.update(t=t, fmt_date=fmt_date, fmt_pct=fmt_pct, fmt_num=fmt_num, LANGS=LANGS)
     env.globals["asset"] = asset_url
+    env.globals["nav_lang"] = nav_lang
     return env
 
 
@@ -309,7 +329,7 @@ def methodology_view(ctx: Ctx, lang: str) -> dict:
                           .order_by(m.OutletPosition.vigente_desde.desc())).first()
             pos.append(None if p is None else {"score": f"{p.score:+.2f}", "ic": f"[{p.ic_inferior:+.2f}; {p.ic_superior:+.2f}]",
                                                 "pole": ctx.pole_label(ctx.pole_of[a.id][o.id], lang) if o.id in ctx.pole_of[a.id] else t("no_pole", lang),
-                                                "method": p.metodo, "provisional": p.provisional})
+                                                "method": method_label(p.metodo, lang), "provisional": p.provisional})
         rows.append({"name": o.nombre, "fict": o.es_ficticio, "official": o.es_fuente_oficial, "tipo": o.tipo,
                      "region": o.region, "pos": pos})
     axes = []

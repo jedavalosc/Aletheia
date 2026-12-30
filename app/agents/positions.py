@@ -32,7 +32,7 @@ from .. import models as m
 from ..countries import profile
 from ..rules.positions import (EDITOR_LEANING, EDITOR_SIDE_GATE, EDITOR_TEXTS, MIN_EVENT_OUTLETS, MIN_POLE_OUTLETS,
                                MIN_RELIABILITY_OUTLETS, RELIABILITY_GATE, Item, estimate, krippendorff_alpha_interval,
-                               outlet_reliability, side_agreement)
+                               TERRITORIAL_METHOD, outlet_reliability, side_agreement)
 from .base import BudgetExceeded, agent_run
 
 POSITION_VERSION = "position-4"
@@ -263,7 +263,7 @@ def territorial_positions(s: Session, country_id: str, monday: date) -> int:
         if last is not None and last.score == sc:
             continue
         s.add(m.OutletPosition(outlet_id=o.id, cleavage_id=axis.id, score=sc, ic_inferior=sc, ic_superior=sc,
-                               metodo="Região da sede (fato registrado, não estimativa)", n_articulos_base=0,
+                               metodo=TERRITORIAL_METHOD, n_articulos_base=0,
                                provisional=False, vigente_desde=monday, detalle={"regiao": o.region}))
         n += 1
     s.flush()
