@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t('cases', lang) }} · {{ site_name }}{% endblock %}
+{% block description %}{{ t('cases_statement', lang) }}{% endblock %}
+{% block hero %}
+<div class="wrap ev-head">
+<h1 class="ev-title">{{ t('cases_statement', lang) }}</h1>
+{% include "_page_langs.html" %}
+</div>
+{% endblock %}
+{% block main %}
+<ol class="casos">
+{% for c in cards %}
+  <li{% if loop.first %} class="lead"{% endif %}>{% include "_case_card.html" %}</li>
+{% endfor %}
+</ol>
+{% endblock %}

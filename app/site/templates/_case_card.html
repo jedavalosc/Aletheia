@@ -1,0 +1,6 @@
+<a class="caso-img" href="{{ c.url }}" tabindex="-1" aria-hidden="true"><img src="{{ c.img }}" alt="" width="1600" height="900" loading="lazy"></a>
+<div>
+  <p class="tags"><span class="sec">{{ t('case', lang) }} · {{ c.where }}</span> <span class="ui small muted">{{ c.fecha }}</span>{% if c.note %} <span class="badge">{{ c.note }}</span>{% endif %}</p>
+  <h2 lang="{{ c.lang }}"><a href="{{ c.url }}" hreflang="{{ c.lang }}">{{ c.titulo }}</a></h2>
+  <p class="dek" lang="{{ c.lang }}">{{ c.resumen }}</p>
+</div>

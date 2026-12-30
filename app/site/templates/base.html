@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ site_name }}{% endblock %}</title>
 <meta name="description" content="{% block description %}{{ t('tagline', lang) }}{% endblock %}">
-{% for l in LANGS %}<link rel="alternate" hreflang="{{ htmllang[l] }}" href="{{ base_url }}{{ canon.get(l, root) }}/{{ l }}/{{ path }}">
-{% endfor %}<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ canon.get(source_lang, root) }}/{{ source_lang }}/{{ path }}">
+{% for l in page_langs or LANGS %}<link rel="alternate" hreflang="{{ htmllang[l] }}" href="{{ base_url }}{{ canon.get(l, root) }}/{{ l }}/{{ path }}">
+{% endfor %}{% set dl = source_lang if not page_langs or source_lang in page_langs else page_langs[0] %}<link rel="alternate" hreflang="x-default" href="{{ base_url }}{{ canon.get(dl, root) }}/{{ dl }}/{{ path }}">
 <link rel="canonical" href="{{ base_url }}{{ canon.get(lang, root) }}/{{ lang }}/{{ path }}">
 <link rel="preload" href="/static/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/static/fonts/inter-display-latin-480-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23131718'/%3E%3Cg fill='none' stroke='%23E9DFC8' stroke-width='2'%3E%3Cpath d='M3 16.300C8 10 12 7.500 16.300 7.500S25 10.500 29 16C25 21.500 20.500 24.500 16 24.500S7 21.500 3 16.300Z'/%3E%3Ccircle cx='16' cy='16' r='5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='2' fill='%23E9DFC8'/%3E%3C/svg%3E">
 {% if ed is defined and ed.demo %}<meta name="robots" content="noindex">{% endif %}
 {% if umami_id %}<script defer src="https://cloud.umami.is/script.js" data-website-id="{{ umami_id }}"></script>
-{% endif %}</head>
+{% endif %}{% block head %}{% endblock %}</head>
 <body>
 <a class="skip" href="#main">{{ t('skip', lang) }}</a>
 <div class="night{% block night_class %}{% endblock %}"{% block night_attrs %}{% endblock %}>
@@ -36,10 +36,12 @@
   {% if countries|length > 1 %}<nav class="paises ui small" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ lang }}/{{ sub }}index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
 </div></header>
 {% block hero %}{% endblock %}
-{% if intl_tab %}
+{% set en_casos = path.startswith('casos/') %}
+{% if intl_tab or casos_tab %}
 <nav class="secciones" aria-label="{{ t('sections', lang) }}"><div class="wrap">
-  <a href="{{ root }}/{{ lang }}/index.html"{% if not sub %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
-  <a href="{{ root }}/{{ lang }}/internacional/index.html"{% if sub %} aria-current="{{ 'page' if path == 'internacional/index.html' else 'true' }}"{% endif %}>{{ t('intl', lang) }}</a>
+  <a href="{{ root }}/{{ lang }}/index.html"{% if not sub and not en_casos %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
+  {% if casos_tab %}<a href="{{ root }}/{{ lang }}/casos/index.html"{% if en_casos %} aria-current="{{ 'page' if path == 'casos/index.html' else 'true' }}"{% endif %}>{{ t('cases', lang) }}</a>{% endif %}
+  {% if intl_tab %}<a href="{{ root }}/{{ lang }}/internacional/index.html"{% if sub %} aria-current="{{ 'page' if path == 'internacional/index.html' else 'true' }}"{% endif %}>{{ t('intl', lang) }}</a>{% endif %}
 </div></nav>
 {% endif %}
 </div>

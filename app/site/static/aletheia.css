@@ -336,3 +336,33 @@ h1.wip-lead{font-size:clamp(1.875rem,4.4vw,3.25rem);max-width:19em;margin:0;padd
 }
 /* The list of sources is not coverage by pole: Pure Factual Mode keeps it. */
 html.factual .side.origenes{display:block!important}
+
+/* ---------- Cases (D83) ---------- */
+.casos{list-style:none;margin:0;padding:0}
+.casos>li,.casos.portada>.lead{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:16px 40px;align-items:start;border-top:1px solid var(--rule);padding:calc(var(--u)*4) 0}
+.casos>.lead,.casos.portada>.lead{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);border-top:0}
+.casos img,.caricatura img{display:block;width:100%;height:auto}
+.casos h2{margin:0;font-size:1.5rem;line-height:1.2}
+.casos .lead h2{font-size:clamp(1.75rem,3vw,2.375rem);line-height:1.1}
+.casos h2 a{color:var(--ink);text-decoration:none}
+.casos h2 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.casos .dek{margin:12px 0 0;max-width:62ch;font-size:1.0625rem;line-height:1.55;color:var(--grey-1)}
+.casos.portada{border-bottom:1px solid var(--rule);margin-bottom:calc(var(--u)*4)}
+.caso-dek{max-width:42rem;margin:0 0 calc(var(--u)*3);font-size:1.25rem;line-height:1.5;color:var(--grey-1)}
+.ev-head .lang a{color:var(--grey-1)}
+.ev-head .lang a[aria-current]{color:var(--ink);font-weight:600;text-decoration:none}
+.caricatura{margin:calc(var(--u)*3) 0 0}
+.caso .origenes{position:sticky;top:24px}
+.caso .origenes a{color:var(--grey-1);text-decoration:none}
+.caso .origenes a:hover{color:var(--ink);text-decoration:underline}
+.relato h2{scroll-margin-top:24px;margin-top:calc(var(--u)*6)}
+.relato .campo{margin:calc(var(--u)*6) 0 0;font:600 .8125rem/1.3 var(--ui);color:var(--brand)}
+.relato .campo+h2{margin-top:6px}
+.relato li{margin:0 0 10px;font-size:1.0625rem}
+.relato .tabla{overflow-x:auto}
+@media (max-width:960px){
+  .casos>li,.casos>.lead,.casos.portada>.lead{grid-template-columns:minmax(0,1fr)}
+  .caricatura{margin-left:-16px;margin-right:-16px}
+  .caso .origenes{display:none}
+  .caso-dek{font-size:1.125rem}
+}
