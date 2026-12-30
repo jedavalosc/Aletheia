@@ -126,9 +126,12 @@ def test_week_end_to_end_with_fake_agents(demo_db, monkeypatch, tmp_path):
     from app.db import session
     from app.editorial import edition_gates
     from app.pipeline.weekly import ensure_edition, window_for_monday
+    from app.site import cases
     from app.site.build import build_site
 
     monkeypatch.setattr(base.Run, "llm", _fake_llm)
+    # Published cases add their own tab; this test is about the Internacional one.
+    monkeypatch.setattr(cases, "CASES_DIR", tmp_path / "casos")
     monkeypatch.setenv("SITE_COUNTRIES", "BR,PE")
     monday = current_monday(country_id="XW")
     with session() as s:
