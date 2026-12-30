@@ -1,0 +1,2 @@
+{% set ls = page_langs or LANGS %}
+{% if ls|length > 1 %}<nav class="lang ui small" aria-label="{{ t('language', lang) }}">{% for l in ls %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</nav>{% endif %}

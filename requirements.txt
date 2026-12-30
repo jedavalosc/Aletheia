@@ -11,3 +11,4 @@ pydantic>=2.8
 python-multipart>=0.0.9
 httpx==0.28.1
 PyYAML==6.0.3
+markdown-it-py==4.4.0

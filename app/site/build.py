@@ -26,6 +26,7 @@ from ..editorial import load_terms
 from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
+from .cases import build_cases, card, cases_of, load_cases
 
 HERE = Path(__file__).parent
 PAGE_BUDGET = 300 * 1024
@@ -375,24 +376,28 @@ def edition_meta(ed: m.Edition, p: Profile, lang: str) -> dict:
         "aprobada_por": ed.aprobada_por}
 
 
+def country_common(p: Profile, base: dict, nav: list[dict], lang: str) -> dict:
+    """Variables shared by every page of a country, in one language."""
+    return {**base, "root": f"/{p.slug}", "country_id": p.id, "source_lang": p.source_lang, "htmllang": _htmllang(p),
+            "countries": nav, "country_name": p.name(lang), "site_name": p.site_name(lang),
+            "privacy_law": p.privacy_law.get(lang, ""), "casos_tab": bool(cases_of(base["casos"], p.id)), "lang": lang}
+
+
 def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dict, nav: list[dict]) -> dict:
     root = f"/{p.slug}"
     croot = tmp / p.slug
     eds = published_editions(s, p.id)
-    common = {**base, "root": root, "country_id": p.id, "country_name": "", "site_name": "",
-              "source_lang": p.source_lang, "htmllang": _htmllang(p), "countries": nav,
-              "privacy_law": ""}
+    mine = cases_of(base["casos"], p.id)
 
     def c(lang: str) -> dict:
-        return {**common, "country_name": p.name(lang), "site_name": p.site_name(lang),
-                "privacy_law": p.privacy_law.get(lang, "")}
+        return country_common(p, base, nav, lang)
 
     for lang in LANGS:
         (croot / lang / "eventos").mkdir(parents=True, exist_ok=True)
     pages = ["index.html"]
     if not eds:
         for lang in LANGS:
-            _write(croot / lang / "index.html", env.get_template("empty.html").render(lang=lang, path="index.html", **c(lang)))
+            _write(croot / lang / "index.html", env.get_template("empty.html").render(path="index.html", **c(lang)))
     else:
         ed = eds[0]
         ctx = Ctx(s, ed)
@@ -403,15 +408,16 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
             meta = edition_meta(ed, p, lang)
             cl = c(lang)
             _write(croot / lang / "index.html", env.get_template("cover.html").render(
-                lang=lang, path="index.html", ed=meta, events=ordered, archive=[e.numero for e in eds], **cl))
+                path="index.html", ed=meta, events=ordered, archive=[e.numero for e in eds],
+                caso=card(mine[0], p, lang) if mine else None, **cl))
             for e in evs:
                 _write(croot / lang / "eventos" / f"{e['slug']}.html", env.get_template("event.html").render(
-                    lang=lang, path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **cl))
+                    path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **cl))
             _write(croot / lang / "metodologia.html", env.get_template("methodology.html").render(
-                lang=lang, path="metodologia.html", ed=meta, mv=methodology_view(ctx, lang), method=method,
+                path="metodologia.html", ed=meta, mv=methodology_view(ctx, lang), method=method,
                 pole_order=[{"slug": e["slug"], "titulo": e["titulo"], "flip": e["flip"]} for e in evs], **cl))
             _write(croot / lang / "contestar.html", env.get_template("dispute.html").render(
-                lang=lang, path="contestar.html", ed=meta, **cl))
+                path="contestar.html", ed=meta, **cl))
             (croot / lang / "claims.json").write_text(json.dumps(_claims_json(ctx, ed, lang), ensure_ascii=False),
                                                       encoding="utf-8")
         pages += ["metodologia.html", "contestar.html", "claims.json"] + [f"eventos/{e['slug']}.html" for e in evs]
@@ -442,7 +448,9 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days,
             "umami_id": settings.umami_website_id,
             # The Internacional tab exists only once the section has a published edition (D76).
-            "intl_tab": bool(published_editions(s, INTERNATIONAL)), "sub": "", "canon": {}, "chat_country": None}
+            "intl_tab": bool(published_editions(s, INTERNATIONAL)), "sub": "", "canon": {}, "chat_country": None,
+            # The Casos tab exists in a country only once it has an approved case (D83).
+            "casos": load_cases(), "page_langs": None}
     profiles = site_countries(s)
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]
@@ -450,6 +458,9 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     if base["intl_tab"]:
         from .international import build_international
         build_international(s, env, tmp, profiles, base, nav)
+    with_edition = {b["id"] for b in built if b["edition"]}
+    build_cases(env, tmp, base["casos"], profiles, lambda p, lang: {
+        **country_common(p, base, nav, lang), "contestar": p.id in with_edition})
     # Links from before the country sections (/pt/..., /es/..., /en/...) keep working: they were Brazil's.
     br = next((b for b in built if b["id"] == "BR"), None)
     if br is not None:

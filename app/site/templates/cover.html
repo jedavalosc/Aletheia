@@ -13,6 +13,8 @@
 </div>
 {% endblock %}
 {% block main %}
+{% if caso %}{% set c = caso %}<section class="casos portada" aria-label="{{ t('case', lang) }}"><div class="lead">{% include "_case_card.html" %}</div></section>
+{% endif %}
 <div class="list-head"><div><h1>{{ t('events_by_impact', lang) }}</h1><p class="small muted ui">{{ t('impact_note', lang) }}</p></div>
   <button type="button" class="toggle" data-factual-toggle aria-pressed="false">{{ t('factual_mode', lang) }}</button></div>
 <ol class="events">
