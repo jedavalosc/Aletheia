@@ -95,7 +95,7 @@ etapas:
     ejecutor: agente
     run_tipo: afirmaciones
     pasos_registrados: [extractor, verificador, regla_seleccion]
-    agentes: [extractor, verificador_afirmaciones]
+    agentes: [extractor, extractor_correccion, verificador_afirmaciones]
     codigo: [app/agents/extract.py::extract_week, app/agents/extract.py::pick_articles, app/agents/extract.py::merge]
     cli: python -m app.cli extract
     programacion: [app/pipeline/weekly.py::extract]
@@ -105,6 +105,7 @@ etapas:
       - tests/test_extract.py::test_gate_drops_invented_supports_and_numbers_and_loaded_terms
       - tests/test_extract.py::test_merge_requires_checker_confirmation
       - tests/test_extract.py::test_extract_end_to_end_with_fake_agents
+      - tests/test_extract_repair.py::test_second_pass_recovers_the_central_figure
     spec: ["encargo §6 (afirmaciones atómicas, alineación)", "encargo §14", docs/agentes.md]
     sigue_a: [agrupacion]
     pos: [2, 0]
@@ -324,6 +325,17 @@ agentes:
     rol_modelo: agent
     prompt: app/agents/extract.py::EXTRACT_SYSTEM
     prompt_version: app/agents/extract.py::EXTRACT_VERSION
+    llamada: app/agents/extract.py::extract_week
+    compuertas: [compuertas_afirmaciones, tope_gasto]
+    cola: []
+
+  - id: extractor_correccion
+    etapa: extraccion_afirmaciones
+    estado: implementado
+    paso_registrado: extractor
+    rol_modelo: agent
+    prompt: app/agents/extract.py::REPAIR_RULES
+    prompt_version: app/agents/extract.py::REPAIR_VERSION
     llamada: app/agents/extract.py::extract_week
     compuertas: [compuertas_afirmaciones, tope_gasto]
     cola: []

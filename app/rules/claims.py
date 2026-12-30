@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 
-from .language import discouraged_verbs, numbers_in
+from .language import discouraged_verbs, number_words_in, numbers_in
 from .loaded_terms import Term, violations
 
 TIPOS = {"quien", "que", "cuando", "donde", "cifra", "cita"}
@@ -37,8 +37,20 @@ def unsupported_numbers(text: str, fragments: list[str], lang: str = "pt", langs
     fragment when it is not the claim's (an English "1,240" supports a Spanish "1.240")."""
     allowed: set[float] = set()
     for i, f in enumerate(fragments):
-        allowed |= numbers_in(f, langs[i] if langs else lang)
+        allowed |= numbers_in(f, langs[i] if langs else lang) | number_words_in(f, langs[i] if langs else lang)
     return sorted(n for n in numbers_in(text, lang) if not any(abs(n - a) < 1e-9 for a in allowed))
+
+
+_TIPO_ALIAS = {"quem": "quien", "quando": "cuando", "onde": "donde", "o que": "que", "número": "cifra", "citação": "cita"}
+
+
+def normalise_type(c: dict) -> dict:
+    """The type is a label, not evidence: fix it instead of losing the claim. A figure without a value or a
+    measured quantity is kept as an ordinary fact (its numbers are still checked against the fragments)."""
+    tipo = _TIPO_ALIAS.get(c.get("tipo"), c.get("tipo"))
+    if tipo == "cifra" and (c.get("valor") is None or not c.get("medida")):
+        tipo = "que"
+    return {**c, "tipo": tipo}
 
 
 def claim_problems(c: dict, terms: list[Term], lang: str = "pt") -> list[str]:

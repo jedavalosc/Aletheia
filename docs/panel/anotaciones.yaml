@@ -280,6 +280,8 @@ agentes:
     tarea: {es: "Sección Internacional: decir qué notas en español, inglés y portugués cuentan el mismo hecho. El código decide si el evento tiene dos orígenes independientes.", en: "International section: say which notes in Spanish, English and Portuguese tell the same event. Code decides whether the event has two independent origins."}
   extractor:
     tarea: {es: "Extraer hasta 12 afirmaciones atómicas por evento, cada una con fragmentos literales y postura por artículo.", en: "Extract up to 12 atomic claims per event, each with verbatim fragments and a stance per article."}
+  extractor_correccion:
+    tarea: {es: "Corregir una sola vez las afirmaciones que las compuertas rechazaron y añadir el hecho del título que falte (D80).", en: "Correct once the claims the gates rejected, and add the title's fact if it is missing (D80)."}
   verificador_afirmaciones:
     tarea: {es: "Confirmar, matizar o rechazar cada afirmación solo contra los textos, sin conocimiento propio (D42).", en: "Confirm, qualify or reject each claim only against the texts, without its own knowledge (D42)."}
   chat:
@@ -700,6 +702,7 @@ nombres:
   agente_evento: {es: "Agente de eventos", en: "Event agent"}
   emparejador: {es: "Emparejador entre idiomas", en: "Cross-language matcher"}
   extractor: {es: "Extractor de afirmaciones", en: "Claim extractor"}
+  extractor_correccion: {es: "Corrector de afirmaciones", en: "Claim corrector"}
   verificador_afirmaciones: {es: "Verificador de afirmaciones", en: "Claim checker"}
   redactor: {es: "Redactor", en: "Drafter"}
   anotador_posicion: {es: "Anotadores de posición", en: "Position annotators"}
