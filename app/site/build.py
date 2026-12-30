@@ -154,7 +154,8 @@ def paragraphs_view(ctx: Ctx, ev: m.Event, brief: m.NeutralBrief, claims: dict[s
         for sp in c.supports:
             sups.append({"outlet": ctx.source_tag(sp.article, lang), "lang": sp.article.idioma, "fragment": sp.fragmento_fuente,
                          "stance": t(f"stance_{sp.postura}", lang), "url": sp.article.url, "headline": sp.article.titular})
-        return {"codigo": c.codigo, "texto": tr.get("claim", c.id, "texto", lang, c.texto_normalizado),
+        return {"codigo": c.codigo, "backers": {sp.article.outlet_id for sp in c.supports if sp.postura != "contradice"},
+                "texto": tr.get("claim", c.id, "texto", lang, c.texto_normalizado),
                 "modo": c.modo, "modo_label": t(f"mode_{c.modo}", lang), "modo_why": t(f"mode_{c.modo}_why{ctx.why}", lang),
                 "primaria": (c.fuente_primaria or {}).get("nombre"), "supports": sups}
 
@@ -170,7 +171,10 @@ def paragraphs_view(ctx: Ctx, ev: m.Event, brief: m.NeutralBrief, claims: dict[s
             for c in sn["claim_ids"]:
                 if c not in cids:
                     cids.append(c)
-        paras.append({"id": f"src-{ev.slug}-{pi}", "sentences": sents, "claims": [claim_view(claims[c]) for c in cids]})
+        views = {c: claim_view(claims[c]) for c in cids}
+        for sn in sents:  # the number after each sentence: outlets that back it, each counted once
+            sn["outlets"] = len(set().union(*(views[c]["backers"] for c in sn["claim_ids"])))
+        paras.append({"id": f"src-{ev.slug}-{pi}", "sentences": sents, "claims": list(views.values())})
     return paras
 
 
@@ -195,7 +199,7 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
 
     # Triptych columns per active axis. Pole order alternates between events (logged in methodology).
     flip = (ed.numero + index) % 2 == 1
-    classified = {sn.pole_id for sn in s.scalars(select(m.CoverageSnapshot).where(
+    snaps = {sn.pole_id: sn for sn in s.scalars(select(m.CoverageSnapshot).where(
         m.CoverageSnapshot.event_id == ev.id, m.CoverageSnapshot.edition_id == ed.id,
         m.CoverageSnapshot.subject == "evento", m.CoverageSnapshot.medios_activos_del_polo > 0))}
     axes_views = []
@@ -219,11 +223,18 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
                     c = claims[key]
                     omitted.append(tr.get("claim", c.id, "texto", lang, c.texto_normalizado))
             cols.append({"pole": ctx.pole_label(pole, lang), "slot": "a" if pole.orden == 0 else "b",
-                         "heads": heads, "omitted": omitted, "classified": pole.id in classified})
+                         "heads": heads, "omitted": omitted, "classified": pole.id in snaps, "cov": _coverage_row(snaps.get(pole.id), lang)})
         if flip:
             cols.reverse()
         axes_views.append({"id": a.slug, "label": ctx.axis_label(a, lang), "cols": cols,
                            "principal": a.id == ctx.principal.id})
+    # The page opens on the principal axis, or on the first one with classified outlets while that one has none (D85).
+    first = next((a for a in sorted(axes_views, key=lambda a: not a["principal"]) if any(c["classified"] for c in a["cols"])),
+                 next((a for a in axes_views if a["principal"]), None))
+    for a in axes_views:
+        a["shown"] = a is first
+    axes_views.sort(key=lambda a: not a["shown"])
+    shown = first["id"] if first else ctx.principal.slug
 
     # Visuals
     figures = []
@@ -238,7 +249,7 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
             axis = s.get(m.Cleavage, var.get("axis_id", v.spec.get("axis_id"))) if "axis_id" in (var or v.spec) else None
             vs.append({"svg": Markup(render(s, tr, v, lang, var or None)),
                        "axis": axis.slug if axis else "", "measure": var.get("measure", "medios") if var else "medios",
-                       "default": (not var) or (var.get("axis_id") == ctx.principal.id and var.get("measure") == "medios")})
+                       "default": (not var) or ((axis.slug if axis else shown) == shown and var.get("measure") == "medios")})
         flag = None
         if v.tipo == "puntociego":
             low = s.get(m.Pole, v.spec["low_pole_id"])
@@ -261,6 +272,14 @@ def event_view(ctx: Ctx, ee: m.EditionEvent, lang: str, index: int) -> dict:
     }
 
 
+def _coverage_row(sn: m.CoverageSnapshot | None, lang: str) -> dict:
+    """How many of a pole's active outlets covered the event. No outlets: a sentence, never 0% (D77)."""
+    if sn is None or not sn.medios_activos_del_polo:
+        return {"n": 0, "total": 0, "pct": 0.0, "text": t("pole_unclassified", lang)}
+    n, total = sn.medios_que_cubren, sn.medios_activos_del_polo
+    return {"n": n, "total": total, "pct": sn.pct, "text": f"{t('of_outlets', lang, a=n, b=total)} · {fmt_pct(sn.pct, lang)}"}
+
+
 def _cover_bars(ctx: Ctx, ev: m.Event, lang: str) -> list[dict]:
     rows = []
     for sn in ctx.s.scalars(select(m.CoverageSnapshot).where(
@@ -269,9 +288,7 @@ def _cover_bars(ctx: Ctx, ev: m.Event, lang: str) -> list[dict]:
             .join(m.Pole, m.Pole.id == m.CoverageSnapshot.pole_id).where(m.Pole.cleavage_id == ctx.principal.id)
             .order_by(m.Pole.orden)):
         pole = ctx.s.get(m.Pole, sn.pole_id)
-        rows.append({"label": ctx.pole_label(pole, lang), "pct": sn.pct, "n": sn.medios_que_cubren,
-                     "total": sn.medios_activos_del_polo, "slot": "a" if pole.orden == 0 else "b",
-                     "text": t("pole_unclassified", lang) if not sn.medios_activos_del_polo else f"{fmt_pct(sn.pct, lang)} · {t('of_outlets', lang, a=sn.medios_que_cubren, b=sn.medios_activos_del_polo)}"})
+        rows.append({"label": ctx.pole_label(pole, lang), "slot": "a" if pole.orden == 0 else "b", **_coverage_row(sn, lang)})
     # No outlet classified in any pole: nothing to compare on the cover (D77).
     return rows if any(r["total"] for r in rows) else []
 

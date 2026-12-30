@@ -1,0 +1,6 @@
+{# One event in a list. The first of the edition opens the page as its h1; the order is the edition's own. #}
+<p class="tags"><span class="sec">{{ e.seccion_label }}</span>{% if e.excepcional %} <span class="badge">{{ t('exceptional', lang) }}</span>{% endif %}</p>
+<{{ tag }}><a href="{{ e.url }}">{{ e.titulo }}</a></{{ tag }}>
+{% if e.paras %}<p class="dek">{{ e.paras[0].sentences[0].texto }}</p>{% endif %}
+{% if e.cover_bars %}<div class="minicov cob" role="group" aria-label="{{ t('coverage', lang) }}">{% for r in e.cover_bars %}<div class="cov"><span class="cov-pole">{{ r.label }}</span>{% include "_coverage_cells.html" %}<span class="cov-n">{{ r.text }}</span></div>{% endfor %}</div>{% endif %}
+{% if e.sources %}<p class="informado"><b>{{ t('reported_by', lang) }}</b> {% for f in e.sources %}{{ f.name }}{% if f.what %} ({{ f.what }}){% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}

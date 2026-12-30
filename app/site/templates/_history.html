@@ -1,0 +1,4 @@
+<details class="more" id="historico"><summary>{{ t('version_history', lang) }}</summary>
+  <p>{{ t('version_line', lang, v=ev.version, d=ed.publicada) }} — {{ t('cutoff', lang) }}: {{ ed.corte }}{% if ed.aprobada_por %} · {{ t('approved_by', lang) }}: {{ ed.aprobada_por }}{% endif %}</p>
+  <p><a href="{{ root }}/{{ lang }}/{{ sub }}contestar.html?ref={{ ev.slug }}">{{ t('dispute_long', lang) }}</a></p>
+</details>

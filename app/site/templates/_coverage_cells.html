@@ -1,0 +1,3 @@
+{# One cell per active outlet of the pole: the denominator is drawn, not only written. #}
+{% if 0 < r.total <= 48 %}<span class="cells" aria-hidden="true">{% for i in range(r.total) %}<i{% if i < r.n %} class="p{{ r.slot }}"{% endif %}></i>{% endfor %}</span>
+{% elif r.total %}<span class="minibar" aria-hidden="true"><i class="p{{ r.slot }}" style="width:{{ (r.pct*100)|round(1) }}%"></i></span>{% endif %}

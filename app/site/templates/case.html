@@ -10,7 +10,7 @@
 {% endblock %}
 {% block hero %}
 <div class="wrap ev-head">
-<p class="ui small"><a href="{{ root }}/{{ lang }}/casos/index.html">← {{ t('cases_back', lang) }}</a></p>
+<p class="back"><a href="{{ root }}/{{ lang }}/casos/index.html">← {{ t('cases_back', lang) }}</a></p>
 <p class="tags"><span class="sec">{{ t('case', lang) }} · {{ card.where }}</span></p>
 <h1 class="ev-title">{{ tx.titulo }}</h1>
 <p class="caso-dek">{{ tx.resumen }}</p>
@@ -20,12 +20,12 @@
 {% endblock %}
 {% block main %}
 <figure class="caricatura"><img src="{{ card.img }}" alt="{{ tx.alt }}" width="1600" height="900">{% if tx.pie %}<figcaption>{{ tx.pie }}</figcaption>{% endif %}</figure>
-<div class="intl caso">
-  <nav class="side origenes" aria-labelledby="toc-h"><h2 id="toc-h">{{ t('case_toc', lang) }}</h2>
-    <ul>{% for h in tx.toc %}<li><a href="#{{ h.id }}">{{ h.text }}</a></li>{% endfor %}</ul></nav>
+<div class="cr caso">
   <article class="chron relato">
 {{ tx.html }}
   <p class="ui small muted">{{ t('case_authors', lang) }}{% if contestar %} <a href="{{ root }}/{{ lang }}/contestar.html?ref=casos/{{ case.slug }}">{{ t('dispute_long', lang) }}</a>{% endif %}</p>
   </article>
+  <nav class="mar origenes toc" aria-labelledby="toc-h"><h2 id="toc-h">{{ t('case_toc', lang) }}</h2>
+    <ul>{% for h in tx.toc %}<li><a href="#{{ h.id }}">{{ h.text }}</a></li>{% endfor %}</ul></nav>
 </div>
 {% endblock %}

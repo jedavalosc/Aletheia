@@ -1,0 +1,8 @@
+<aside class="pan" id="fuentes" aria-labelledby="fuentes-h" data-none="{{ t('backed_none', lang) }}" data-one="{{ t('backed_one', lang) }}" data-many="{{ t('backed_many', lang, n='{n}') }}" data-of="{{ t('sentence_of', lang, i='{i}', n='{n}') }}">
+  <header><h2 id="fuentes-h" tabindex="-1"></h2>
+    <button class="ic" type="button" data-step="-1" aria-label="{{ t('sentence_prev', lang) }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 12.5l5-5 5 5"/></svg></button>
+    <button class="ic" type="button" data-step="1" aria-label="{{ t('sentence_next', lang) }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></button>
+    <button class="ic" type="button" data-close aria-label="{{ t('chat_close', lang) }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
+  <div class="pan-body" tabindex="0" role="region" aria-labelledby="fuentes-h"></div>
+  <footer><span data-pos></span><a data-dispute href="{{ root }}/{{ lang }}/{{ sub }}contestar.html">{{ t('dispute', lang) }}</a></footer>
+</aside>

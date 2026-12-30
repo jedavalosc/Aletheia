@@ -1,0 +1,30 @@
+{% set ac = ev.academic %}
+<section class="capa academic" id="academica" aria-labelledby="ac-h">
+  <h2 id="ac-h">{{ t('academic_label', lang) }}</h2>
+  <p class="tradition"><b>{{ t('tradition', lang) }}:</b> {{ ac.tradition }} · {{ t('commentator', lang) }}: {{ ac.scholar }}, {{ ac.affiliation }}{% if ac.reviewer %} · {{ t('peer_reviewer', lang) }}: {{ ac.reviewer }}{% endif %}</p>
+  <details>
+    <summary>{{ t('academic_label', lang).split('.')[0] }}</summary>
+    <p class="ui small">{{ t('disclosure', lang) }}: {{ ac.disclosures|join('; ') }}</p>
+    <div class="scales" aria-label="{{ t('series', lang) }}">{% for sc in ac.scales %}<div><b>{{ sc.label }}</b><br>{{ sc['items']|join(', ') or '—' }}</div>{% endfor %}</div>
+    {% for d in ac.by_discipline %}
+      <h3>{{ d.name }}</h3>
+      {% for st in d['items'] %}
+      <div class="stmt">
+        <div class="badges"><span class="badge">{{ st.plano }}</span><span class="badge st-{{ st.estatus }}">{{ st.estatus_label }}</span><span class="badge">{{ st.escala }}</span></div>
+        <p style="margin:0">{{ st.texto }}{% if st.demo %} <span class="ui small muted">({{ t('demo_text_note', lang) }})</span>{% endif %}</p>
+        {% if st.claims %}<p class="ui small" style="margin:2px 0">{% for c in st.claims %}<a href="#{{ c }}">{{ c }}</a> {% endfor %}</p>{% endif %}
+        <p class="ui small muted" style="margin:2px 0">{% for r in st.refs %}{{ r.cita }} [{{ t('role_' ~ r.rol, lang) }}{% if r.ficticia %}; {{ t('fictional_ref', lang) }}{% endif %}]{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      </div>
+      {% endfor %}
+    {% endfor %}
+    {% if not ac.has_explanatory %}<p class="reserved">{{ t('reserved_plane', lang) }}</p>{% endif %}
+    <h3>{{ t('disciplines', lang) }}</h3>
+    <ul class="ui small">{% for d in ac.discipline_map %}<li><b>{{ d.name }}</b>: {{ d.q }}</li>{% endfor %}</ul>
+    {% for g in ac.gaps %}<p class="gapnote">{{ t('no_commentator_from', lang, d=g.name) }}. {{ g.why }}</p>{% endfor %}
+  </details>
+  <div class="dont">
+    <h3>{{ t('what_we_dont_know', lang) }}</h3>
+    <table class="disp"><thead><tr><th scope="col">{{ t('what_we_dont_know', lang) }}</th><th scope="col">{{ t('why_unknown', lang) }}</th></tr></thead>
+    <tbody>{% for q in ac.dont_know %}<tr><td>{{ q.q }}</td><td>{{ q.reason }}. {{ q.why }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+</section>

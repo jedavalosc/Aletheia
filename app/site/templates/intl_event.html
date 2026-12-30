@@ -3,53 +3,18 @@
 {% block description %}{{ ev.paras[0].sentences[0].texto }}{% endblock %}
 {% block version %}{{ t('version', lang) }} {{ ev.version }} · <a href="#historico">{{ t('version_history', lang) }}</a>{% endblock %}
 {% block event_slug %}{{ ev.slug|tojson }}{% endblock %}
-{% block hero %}
-<div class="wrap ev-head">
-<p class="ui small"><a href="{{ root }}/{{ lang }}/{{ sub }}index.html">← {{ t('intl_back', lang) }}</a></p>
-<p class="tags"><span class="sec {{ ev.seccion }}">{{ ev.seccion_label }}</span></p>
-{% if ev.excepcional %}<p class="ui small"><span class="badge">{{ t('exceptional', lang) }}</span> {{ ev.excepcional }}</p>{% endif %}
-<h1 class="ev-title">{{ ev.titulo }}</h1>
-<p class="ui small muted ev-meta">{{ t('version_line', lang, v=ev.version, d=ed.publicada) }} · {{ t('cutoff', lang) }}: {{ ed.corte }}</p>
-</div>
-{% endblock %}
+{% block hero %}{% include "_event_head.html" %}{% endblock %}
 {% block main %}
 {% if ev.tr_note %}<p class="mt-warn" role="note">{{ ev.tr_note }}</p>{% endif %}
-<div class="intl">
-  <aside class="side origenes"><h2>{{ t('who_reported', lang) }}</h2>
-    <ul>{% for f in ev.sources %}<li>{{ f.name }}{% if f.what %}, {{ f.what }}{% endif %}{% if f.note %}<span>{{ f.note }}</span>{% endif %}</li>{% endfor %}</ul></aside>
-  <article class="chron" aria-label="{{ t('chronicle', lang) }}">
-  {% for p in ev.paras %}
-    <p>{% for sn in p.sentences %}<span class="sent" role="button" tabindex="0" aria-expanded="false" aria-controls="{{ p.id }}" data-claims="{{ sn.claim_ids|join(' ') }}" title="{{ t('show_sources', lang) }}">{{ sn.texto }}<span class="cnt" aria-hidden="true">{{ sn.claim_ids|length }}</span></span>{% if not loop.last %} {% endif %}{% endfor %}</p>
-    <details class="src" id="{{ p.id }}" open><summary>{{ t('sources_paragraph', lang) }}</summary>
-    {% for c in p.claims %}
-      <div class="claim" data-claim="{{ c.codigo }}" id="{{ c.codigo }}">
-        <p><span class="badge{% if c.modo == 'llano' %} fill{% endif %}" title="{{ c.modo_why }}">{{ c.modo_label }}</span> <b class="code">{{ c.codigo }}</b> · {{ c.texto }}</p>
-        {% if c.primaria %}<p>{{ t('primary_source', lang) }}: {{ c.primaria }}</p>{% endif %}
-        <p class="muted">{{ t('supported_by', lang) }} ({{ c.supports|length }}):</p>
-        <ul>{% for sp in c.supports %}<li>{{ sp.outlet }} — {{ sp.stance }}: <span class="frag" lang="{{ sp.lang }}">“{{ sp.fragment }}”</span> <a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
-      </div>
-    {% endfor %}
-    </details>
-  {% endfor %}
-  </article>
+<div class="cr">
+{% include "_chronicle.html" %}
+<aside class="mar" aria-label="{{ t('about_chronicle', lang) }}">
+  <p class="hint">{{ t('sources_hint', lang) }}</p>
+  <div class="origenes"><h2>{{ t('who_reported', lang) }}</h2>
+    <ul>{% for f in ev.sources %}<li>{{ f.name }}{% if f.what %}, {{ f.what }}{% endif %}{% if f.note %}<span>{{ f.note }}</span>{% endif %}</li>{% endfor %}</ul></div>
+</aside>
 </div>
-
-<div class="after">
-{% for tb in ev.tables %}
-<section class="band">
-  <h2>{{ t('disputed_table', lang) }}: {{ tb.medida }}</h2>
-  <div>
-  <table class="disp"><thead><tr><th scope="col">{{ t('source', lang) }}</th><th scope="col">{{ t('figure', lang) }}</th><th scope="col">{{ t('claim', lang) }}</th></tr></thead>
-  <tbody>{% for r in tb.rows %}<tr><td>{{ r.fonte }}</td><td class="num">{{ r.valor }} {{ r.unidad }}</td><td><a href="#{{ r.codigo }}">{{ r.codigo }}</a></td></tr>{% endfor %}</tbody></table>
-  <p class="ui small muted">{{ t('figures_note', lang) }}</p>
-  </div>
-</section>
-{% endfor %}
-
-<section class="band" id="historico" aria-labelledby="hist-h">
-  <h2 id="hist-h">{{ t('version_history', lang) }}</h2>
-  <div><ul class="ui small"><li>{{ t('version_line', lang, v=ev.version, d=ed.publicada) }} — {{ t('cutoff', lang) }}: {{ ed.corte }}{% if ed.aprobada_por %} · {{ t('approved_by', lang) }}: {{ ed.aprobada_por }}{% endif %}</li></ul>
-  <p class="ui small"><a href="{{ root }}/{{ lang }}/{{ sub }}contestar.html?ref={{ ev.slug }}">{{ t('dispute_long', lang) }}</a></p></div>
-</section>
-</div>
+{% include "_disputed_tables.html" %}
+{% include "_history.html" %}
 {% endblock %}
+{% block panel %}{% include "_sources_panel.html" %}{% endblock %}

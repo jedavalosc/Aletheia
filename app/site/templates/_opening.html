@@ -1,0 +1,7 @@
+<div class="opening wrap">
+  <div class="opening-text">
+    <p class="statement">{{ statement }}</p>
+    {% if events %}{% set e = events[0] %}{% set tag = 'h1' %}{% include "_story.html" %}{% endif %}
+  </div>
+  <canvas class="eye" data-eye aria-hidden="true"></canvas>
+</div>

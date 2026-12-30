@@ -1,0 +1,17 @@
+{# The chronicle. Each paragraph carries its sources in full: aletheia.js shows them beside the text, one sentence at a time;
+   without JavaScript, and on paper, they stay under the paragraph. #}
+<article class="chron" aria-label="{{ t('chronicle', lang) }}">
+{% for p in ev.paras %}
+  <p>{% for sn in p.sentences %}<span class="sent" role="button" tabindex="0" aria-expanded="false" aria-controls="fuentes" data-claims="{{ sn.claim_ids|join(' ') }}" data-n="{{ sn.outlets }}" title="{{ t('show_sources', lang) }}">{{ sn.texto }}{% if sn.outlets %}<sup aria-hidden="true">{{ sn.outlets }}</sup>{% endif %}</span>{% if not loop.last %} {% endif %}{% endfor %}</p>
+  <details class="src" id="{{ p.id }}" open><summary>{{ t('sources_paragraph', lang) }}</summary>
+  {% for c in p.claims %}
+    <div class="claim" data-claim="{{ c.codigo }}" id="{{ c.codigo }}">
+      <p class="claim-text"><span class="badge{% if c.modo == 'llano' %} fill{% endif %}">{{ c.modo_label }}</span> {{ c.texto }}</p>
+      <p class="why">{{ c.modo_why }} <span class="code">{{ c.codigo }}</span></p>
+      {% if c.primaria %}<p class="primary">{{ t('primary_source', lang) }}: {{ c.primaria }}</p>{% endif %}
+      <ul>{% for sp in c.supports %}<li><b>{{ sp.outlet }}</b> <span class="stance">{{ sp.stance }}</span><blockquote lang="{{ sp.lang }}">“{{ sp.fragment }}”</blockquote><a href="{{ sp.url }}" rel="nofollow noopener">{{ t('open_original', lang) }}</a></li>{% endfor %}</ul>
+    </div>
+  {% endfor %}
+  </details>
+{% endfor %}
+</article>
