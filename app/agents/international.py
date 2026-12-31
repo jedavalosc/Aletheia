@@ -10,7 +10,6 @@ Differs from a country's grouping in three things:
 from __future__ import annotations
 
 import hashlib
-import re
 from collections import defaultdict
 from datetime import date
 
@@ -23,7 +22,7 @@ from ..editorial import load_terms
 from ..rules.loaded_terms import violations
 from ..rules.origins import Source, bylines, note_origin, origin_key
 from .base import BudgetExceeded, Run, agent_run
-from .cluster import (SECTIONS, average_linkage, cohesion, current_monday, in_scope_prefilter, is_opinion, pairwise,
+from .cluster import (INTL_PATH, SECTIONS, average_linkage, cohesion, current_monday, in_scope_prefilter, is_opinion, pairwise,
                       section_by_rules, stopwords, system_for, tfidf, tokens, week_bounds, PROMPT_VERSION)
 
 PAIR_VERSION = "pair-1"
@@ -31,8 +30,6 @@ MIN_ORIGINS = 2
 MAX_LINES = 300       # groups shown to the pairing model
 MAX_CANDIDATES = 14   # events sent to the per-event agent; the edition takes up to 8
 INTL_SECTIONS = tuple(x for x in SECTIONS if x != "internacional") + ("seguridad",)
-# National outlets file foreign news under these URL sections.
-INTL_PATH = re.compile(r"/(mundo|el-mundo|internacional|internacionais|internacionales|world|exterior)(/|$)", re.I)
 
 PAIR_SYSTEM = """You pair news items for the international section of Aletheia News.
 You receive a numbered list. Each line is one news item or a small group of them, shown by one headline in Spanish,

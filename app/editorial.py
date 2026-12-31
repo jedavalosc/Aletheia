@@ -125,13 +125,26 @@ def edition_gates(s: Session, ed: m.Edition) -> list[str]:
     return problems
 
 
-def withdrawn_events(s: Session, ed: m.Edition) -> set[int]:
-    """Events the editor took out of this edition and has not put back. Drafting never re-adds them (D71)."""
-    last: dict[int, str] = {}
+FOREIGN_OUT = "exterior"  # human_review decision: taken off a country's page because it is foreign news (D86)
+
+
+def _withdrawals(s: Session, ed: m.Edition) -> dict[int, m.HumanReview]:
+    """Event id -> the decision that keeps it out of this edition."""
+    last: dict[int, m.HumanReview] = {}
     for r in s.scalars(select(m.HumanReview).where(m.HumanReview.target_tipo == f"edicao_{ed.id}")
                        .order_by(m.HumanReview.id)):
-        last[r.target_id] = r.decision
-    return {ev_id for ev_id, decision in last.items() if decision == "retirada"}
+        last[r.target_id] = r
+    return {ev_id: r for ev_id, r in last.items() if r.decision in ("retirada", FOREIGN_OUT)}
+
+
+def withdrawn_events(s: Session, ed: m.Edition) -> set[int]:
+    """Events the editor took out of this edition and has not put back. Drafting never re-adds them (D71)."""
+    return set(_withdrawals(s, ed))
+
+
+def moved_abroad(s: Session, ed: m.Edition) -> dict[int, datetime]:
+    """Event id -> when it left this edition for being foreign news. The site keeps a notice at its address (D86)."""
+    return {ev_id: r.fecha for ev_id, r in _withdrawals(s, ed).items() if r.decision == FOREIGN_OUT}
 
 
 def reorder_by_impact(ed: m.Edition) -> None:
@@ -140,9 +153,13 @@ def reorder_by_impact(ed: m.Edition) -> None:
         ee.orden = k
 
 
-def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo: str) -> None:
-    """Take an event out of an unpublished edition. Its chronicle, claims and articles stay in the database."""
-    if ed.estado == "publicada":
+def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo: str, exterior: bool = False) -> None:
+    """Take an event out of an edition. Its chronicle, claims and articles stay in the database.
+
+    A published edition only lets go of foreign news (exterior=True), because the site tells readers that reason (D86)."""
+    if exterior and not profile(ed.country_id).con_eje:
+        raise ValueError("A seção Internacional não tem notícias do exterior para retirar.")
+    if ed.estado == "publicada" and not exterior:
         raise ValueError("A edição já foi publicada; não é possível retirar eventos.")
     ee = next((x for x in ed.events if x.event_id == event_id), None)
     if ee is None:
@@ -151,7 +168,8 @@ def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo
     if len(ed.events) <= low:
         raise ValueError(f"A edição tem {len(ed.events)} eventos e o mínimo é {low}; não é possível retirar mais.")
     s.delete(ee)
-    s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor, decision="retirada",
+    s.add(m.HumanReview(target_tipo=f"edicao_{ed.id}", target_id=event_id, revisor=editor,
+                        decision=FOREIGN_OUT if exterior else "retirada",
                         comentarios=motivo))
     # Its chronicle no longer needs a decision: close what is pending about it in the queue.
     briefs = [str(i) for i in s.scalars(select(m.NeutralBrief.id).where(m.NeutralBrief.event_id == event_id,
@@ -167,10 +185,11 @@ def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo
 
 def restore_event(s: Session, ed: m.Edition, event_id: int, editor: str) -> None:
     """Undo withdraw_event. The chronicle comes back in the state it had."""
-    if ed.estado == "publicada":
-        raise ValueError("A edição já foi publicada; não é possível devolver eventos.")
-    if event_id not in withdrawn_events(s, ed):
+    out = _withdrawals(s, ed).get(event_id)
+    if out is None:
         raise ValueError("O evento não foi retirado desta edição.")
+    if ed.estado == "publicada" and out.decision != FOREIGN_OUT:
+        raise ValueError("A edição já foi publicada; não é possível devolver eventos.")
     high = event_limits(ed.country_id)[1]
     if len(ed.events) >= high:
         raise ValueError(f"A edição já tem o máximo de {high} eventos.")
