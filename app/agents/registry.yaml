@@ -55,7 +55,7 @@ etapas:
     cli: python -m app.cli cluster
     programacion: [app/pipeline/weekly.py::group]
     compuertas: [prefiltro_alcance_opinion, titulo_sin_terminos, tope_gasto]
-    cola: [agrupacion_dudosa, titulo_cargado, alcance_excepcional, agente_sin_respuesta, emparejador_sin_respuesta]
+    cola: [agrupacion_dudosa, exterior_duvidoso, titulo_cargado, alcance_excepcional, agente_sin_respuesta, emparejador_sin_respuesta]
     pruebas:
       - tests/test_international.py::test_week_end_to_end_with_fake_agents
       - tests/test_agents.py::test_scope_and_opinion_prefilter
@@ -305,7 +305,7 @@ agentes:
     prompt_version: app/agents/cluster.py::PROMPT_VERSION
     llamada: app/agents/cluster.py::adjudicate
     compuertas: [titulo_sin_terminos, tope_gasto]
-    cola: [agrupacion_dudosa, titulo_cargado, alcance_excepcional, agente_sin_respuesta]
+    cola: [agrupacion_dudosa, exterior_duvidoso, titulo_cargado, alcance_excepcional, agente_sin_respuesta]
 
   - id: emparejador
     etapa: agrupacion
