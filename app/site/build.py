@@ -22,7 +22,7 @@ from .. import models as m
 from ..analytics.visuals import render, texts_for, variants
 from ..config import DEFAULT_LANG, LANGS, get_settings
 from ..countries import INTERNATIONAL, PROFILES, Profile, profile
-from ..editorial import load_terms
+from ..editorial import load_terms, moved_abroad
 from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
@@ -444,6 +444,7 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
         ed = eds[0]
         ctx = Ctx(s, ed)
         method = _method_for(p)
+        moved = moved_abroad(s, ed)
         for lang in LANGS:
             evs = [event_view(ctx, ee, lang, i) for i, ee in enumerate(ed.events)]
             ordered = sorted(evs, key=lambda e: -e["impacto"])
@@ -455,6 +456,12 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
             for e in evs:
                 _write(croot / lang / "eventos" / f"{e['slug']}.html", env.get_template("event.html").render(
                     path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **cl))
+            for ev_id, when in moved.items():  # foreign news taken off this edition: its address explains why (D87)
+                ev = s.get(m.Event, ev_id)
+                b = approved_brief(s, ev, ed)
+                _write(croot / lang / "eventos" / f"{ev.slug}.html", env.get_template("moved.html").render(
+                    path=f"eventos/{ev.slug}.html", fecha=fmt_date(when.astimezone(p.zone), lang),
+                    titulo=ctx.tr.get("neutral_brief", b.id, "titulo", lang, b.titulo) if b else ev.titulo_provisional, **cl))
             _write(croot / lang / "metodologia.html", env.get_template("methodology.html").render(
                 path="metodologia.html", ed=meta, mv=methodology_view(ctx, lang), method=method,
                 pole_order=[{"slug": e["slug"], "titulo": e["titulo"], "flip": e["flip"]} for e in evs], **cl))
@@ -463,6 +470,7 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
             (croot / lang / "claims.json").write_text(json.dumps(_claims_json(ctx, ed, lang), ensure_ascii=False),
                                                       encoding="utf-8")
         pages += ["metodologia.html", "contestar.html", "claims.json"] + [f"eventos/{e['slug']}.html" for e in evs]
+        pages += [f"eventos/{s.get(m.Event, i).slug}.html" for i in moved]
     # /pe/ -> /pe/es/index.html (the source language of the country).
     _write(croot / "index.html", _redirect_html(f"{root}/{p.source_lang}/index.html"))
     return {"id": p.id, "root": root, "pages": pages, "edition": eds[0].numero if eds else None,

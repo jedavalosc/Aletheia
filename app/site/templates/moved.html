@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t('moved_h', lang, country=country_name) }} · {{ site_name }}{% endblock %}
+{% block description %}{{ t('moved_p', lang, d=fecha) }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}
+<div class="wrap ev-head">
+<h1 class="ev-title">{{ t('moved_h', lang, country=country_name) }}</h1>
+{% include "_page_langs.html" %}
+</div>
+{% endblock %}
+{% block main %}
+<div class="wrap">
+<p>{{ t('moved_p', lang, d=fecha) }}</p>
+<p class="ui small">{{ t('moved_title', lang) }}: {{ titulo }}</p>
+<p><a href="{{ root }}/{{ lang }}/index.html">{{ t('moved_back', lang, country=country_name) }}</a>{% if intl_tab %} · <a href="{{ root }}/{{ lang }}/internacional/index.html">{{ t('moved_intl', lang) }}</a>{% endif %}</p>
+</div>
+{% endblock %}

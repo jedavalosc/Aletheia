@@ -23,7 +23,7 @@ from .config import get_settings
 from .countries import ALL, profile
 from .db import session
 from .editorial import (approve_brief, approve_edition, edition_gates, mark_translation_reviewed, restore_event,
-                        verify_brief_all_languages, withdraw_event, withdrawn_events)
+                        verify_brief_all_languages, moved_abroad, withdraw_event, withdrawn_events)
 
 EVENTS_PER_PAGE = 40  # a real week has hundreds of events and thousands of articles
 router = APIRouter(prefix="/admin")
@@ -190,7 +190,8 @@ def edition_page(ed_id: int, request: Request, user: str = Depends(editor)):
                             .where(m.Event.country_id == ed.country_id, m.Event.semana_inicio == ed.semana_inicio)
                             .order_by(m.Event.impacto.desc(), m.Event.id)).all()
         withdrawn = [s.get(m.Event, i) for i in sorted(withdrawn_events(s, ed))]
-        return page("edition.html", user, ed=ed, withdrawn=withdrawn, events=events, gates=edition_gates(s, ed), targets=targets,
+        abroad = set(moved_abroad(s, ed))
+        return page("edition.html", user, ed=ed, withdrawn=withdrawn, abroad=abroad, country_page=profile(ed.country_id).con_eje, events=events, gates=edition_gates(s, ed), targets=targets,
                     msg=request.query_params.get("msg"))
 
 
@@ -246,30 +247,45 @@ def confirm_inclusion(ev_id: int, ed_id: int = Form(...), nome: str = Form(...),
         return _back(f"/admin/edicao/{ed_id}", "Inclusão confirmada.")
 
 
-@router.post("/evento/{ev_id}/retirar")
-def withdraw_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), motivo: str = Form(...),
-                         csrf: str = Form(...), user: str = Depends(editor)):
-    check_csrf(user, csrf)
+async def _refresh_if_published(ed_id: int) -> str:
+    """A change to a published edition shows at once: rebuild the site and the chat's corpus."""
     with session() as s:
-        try:
-            withdraw_event(s, s.get(m.Edition, ed_id) or _404(), ev_id, nome.strip(), motivo.strip())
-            msg = "Evento retirado da edição."
-        except ValueError as e:
-            msg = str(e)
-    return _back(f"/admin/edicao/{ed_id}", msg)
+        ed = s.get(m.Edition, ed_id)
+        if ed is None or ed.estado != "publicada":
+            return ""
+    from .chat.service import invalidate_corpus
+    from .main import rebuild_site
+    await run_in_threadpool(rebuild_site)
+    invalidate_corpus()
+    return " Site regenerado."
+
+
+@router.post("/evento/{ev_id}/retirar")
+async def withdraw_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), motivo: str = Form(""),
+                               exterior: str = Form(""), csrf: str = Form(...), user: str = Depends(editor)):
+    check_csrf(user, csrf)
+    abroad = exterior == "1"
+    if not abroad and not motivo.strip():
+        return _back(f"/admin/edicao/{ed_id}", "Informe o motivo.")
+    try:
+        with session() as s:
+            withdraw_event(s, s.get(m.Edition, ed_id) or _404(), ev_id, nome.strip(),
+                           motivo.strip() or "Notícia do exterior sem vínculo com o país", abroad)
+    except ValueError as e:
+        return _back(f"/admin/edicao/{ed_id}", str(e))
+    return _back(f"/admin/edicao/{ed_id}", "Evento retirado da edição." + await _refresh_if_published(ed_id))
 
 
 @router.post("/evento/{ev_id}/devolver")
-def restore_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), csrf: str = Form(...),
-                        user: str = Depends(editor)):
+async def restore_event_route(ev_id: int, ed_id: int = Form(...), nome: str = Form(...), csrf: str = Form(...),
+                              user: str = Depends(editor)):
     check_csrf(user, csrf)
-    with session() as s:
-        try:
+    try:
+        with session() as s:
             restore_event(s, s.get(m.Edition, ed_id) or _404(), ev_id, nome.strip())
-            msg = "Evento devolvido à edição."
-        except ValueError as e:
-            msg = str(e)
-    return _back(f"/admin/edicao/{ed_id}", msg)
+    except ValueError as e:
+        return _back(f"/admin/edicao/{ed_id}", str(e))
+    return _back(f"/admin/edicao/{ed_id}", "Evento devolvido à edição." + await _refresh_if_published(ed_id))
 
 
 @router.post("/traducao/{tr_id}/revisada")
