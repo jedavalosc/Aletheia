@@ -224,3 +224,11 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Privacidad.** Las miniaturas se copian al sitio y el reproductor (`youtube-nocookie.com`) se carga recién cuando el lector abre un video. La CSP solo permite ese marco.
 - **Fallos.** Si YouTube no responde, quedan los videos ya leídos; si el sitio acaba de arrancar, no se muestran hasta la lectura siguiente.
 - **Control.** Lo que se publica en el canal sale en el sitio sin otra aprobación; un video oculto o privado en YouTube deja de verse aquí en la lectura siguiente. `YOUTUBE_CHANNEL_ID` cambia el canal, y vacío apaga la función.
+
+**D87. Sin vínculo demostrado, una noticia del exterior no entra en la página de un país.** El 30/12/2026 el editor volvió a encontrar noticias ajenas en las páginas nacionales. En las ediciones del 21 al 27 de diciembre eran tres: la tormenta en Estados Unidos y la boda virtual de agentes de OpenAI en Bolivia, y la misa de Nochebuena del papa en Argentina. D79 tenía dos huecos: ante la duda la noticia se quedaba, y si el modelo no respondía también. Ahora (`cluster-3`):
+
+- El agente dice dónde ocurrió el evento y, si fue afuera, copia de un titular las palabras que nombran a la persona, empresa, institución, territorio, ciudadanos o política del país que participa o resulta afectada. El código comprueba que esas palabras estén en los titulares. Sin ellas, el evento va a Internacional.
+- No son vínculo: que lo publiquen medios del país, que pueda interesar a sus lectores, o compartir idioma, religión, frontera o región.
+- Si el modelo no responde, va a Internacional lo que la mayoría de los medios publicó en su sección de mundo, siempre que ningún titular nombre al país.
+- Los casos dudosos quedan en la cola del editor (`exterior_duvidoso`), que puede devolverlos a la página nacional.
+- El editor puede retirar una noticia del exterior de una edición ya publicada (**Retirar: notícia do exterior**). El sitio se regenera en el momento y en la dirección de la nota queda un aviso con la fecha y el motivo. Se puede deshacer. Es la única razón por la que se retira algo ya publicado (D71), y rige el mínimo de seis eventos.
