@@ -19,6 +19,10 @@ services:
         sync: false
       - key: ADMIN_PASSWORD     # password for /admin (user "editor")
         sync: false
+      - key: RESEND_API_KEY     # weekly edition by email (D90), full access; empty = form and sends off
+        sync: false
+      - key: CONTACT_EMAIL      # public: privacy page and replies to the emails; required to turn the emails on
+        sync: false
       - key: CHAT_PROVIDER
         value: openai_compatible
       - key: CHAT_BASE_URL

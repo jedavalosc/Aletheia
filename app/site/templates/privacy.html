@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% set T = {'pt': 'Privacidade', 'es': 'Privacidad', 'en': 'Privacy'}[lang] %}
+{% block title %}{{ T }} · {{ site_name }}{% endblock %}
+{% block main %}
+<div class="col">
+<h1>{{ T }}</h1>
+{% if lang == 'pt' %}
+<p>A Aletheia pede o mínimo de dados e não vende nem cede nenhum deles para publicidade.</p>
+{% if newsletter %}<h2>Assinatura por e-mail</h2>
+<p>Guardamos seu endereço, os países que você escolheu e a data em que confirmou. Usamos esses dados só para enviar a edição semanal. Não pedimos seu nome e não medimos se você abre os e-mails nem em que links toca.</p>
+<p>A lista fica na Resend, o serviço que faz os envios, com servidores fora do seu país. Antes de você confirmar, seu endereço existe só no e-mail de confirmação, que também passa pela Resend.</p>
+<p>Você cancela com o link no fim de cada envio. Para mudar de país, assine de novo com os países que quiser. Para ver, corrigir ou apagar seus dados, escreva para <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+<h2>Perguntas à edição</h2>
+<p>As conversas são guardadas sem seu nome nem seu endereço de internet e apagadas depois de {{ retention }} dias. As perguntas são respondidas com um serviço externo de inteligência artificial. Não escreva dados pessoais nelas.</p>
+<h2>Contestações</h2>
+<p>Guardamos o que você escrever no formulário. O contato é opcional e serve só para responder.</p>
+<h2>Visitas e cookies</h2>
+{% if umami_id %}<p>Contamos as visitas com Umami, que não usa cookies nem identifica as pessoas.</p>{% endif %}
+<p>Um cookie lembra o país que você escolheu, por um ano. Seu endereço de internet é usado só na memória do servidor, para limitar abusos.</p>
+{% elif lang == 'es' %}
+<p>Aletheia pide los datos mínimos y no vende ni cede ninguno para publicidad.</p>
+{% if newsletter %}<h2>Suscripción por correo</h2>
+<p>Guardamos tu dirección, los países que elegiste y la fecha en que confirmaste. Usamos esos datos solo para enviarte la edición semanal. No pedimos tu nombre y no medimos si abres los correos ni qué enlaces tocas.</p>
+<p>La lista se guarda en Resend, el servicio que hace los envíos, con servidores fuera de tu país. Antes de que confirmes, tu dirección existe solo en el correo de confirmación, que también pasa por Resend.</p>
+<p>Te das de baja con el enlace al final de cada envío. Para cambiar de país, suscríbete de nuevo con los países que quieras. Para ver, corregir o borrar tus datos, escribe a <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+<h2>Preguntas a la edición</h2>
+<p>Las conversaciones se guardan sin tu nombre ni tu dirección de internet y se borran después de {{ retention }} días. Las preguntas se responden con un servicio externo de inteligencia artificial. No escribas datos personales en ellas.</p>
+<h2>Disputas</h2>
+<p>Guardamos lo que escribas en el formulario. El contacto es opcional y sirve solo para responderte.</p>
+<h2>Visitas y cookies</h2>
+{% if umami_id %}<p>Contamos las visitas con Umami, que no usa cookies ni identifica a las personas.</p>{% endif %}
+<p>Una cookie recuerda el país que elegiste, durante un año. Tu dirección de internet se usa solo en la memoria del servidor, para limitar abusos.</p>
+{% else %}
+<p>Aletheia asks for as little data as possible and does not sell or share any of it for advertising.</p>
+{% if newsletter %}<h2>Email subscription</h2>
+<p>We keep your address, the countries you chose and the date you confirmed. We use them only to send you the weekly edition. We do not ask for your name, and we do not measure whether you open the emails or which links you follow.</p>
+<p>The list is kept at Resend, the service that sends the emails, on servers outside your country. Until you confirm, your address exists only in the confirmation email, which also goes through Resend.</p>
+<p>You can unsubscribe with the link at the end of every issue. To change countries, subscribe again with the ones you want. To see, correct or delete your data, write to <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.</p>{% endif %}
+<h2>Questions to the edition</h2>
+<p>Conversations are kept without your name or internet address and deleted after {{ retention }} days. Questions are answered with an external artificial intelligence service. Do not write personal data in them.</p>
+<h2>Disputes</h2>
+<p>We keep what you write in the form. The contact is optional and used only to reply to you.</p>
+<h2>Visits and cookies</h2>
+{% if umami_id %}<p>We count visits with Umami, which uses no cookies and does not identify people.</p>{% endif %}
+<p>A cookie remembers the country you chose, for a year. Your internet address is used only in the server's memory, to limit abuse.</p>
+{% endif %}
+</div>
+{% endblock %}

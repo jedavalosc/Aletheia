@@ -218,3 +218,10 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Cobertura.** El tríptico se retira: los dos polos van lado a lado después de la crónica, con el mismo tratamiento, y las barras repetidas pasan a "Cómo se mide y qué falta". Si el eje principal no tiene medios clasificados, la página abre en el primer eje que sí los tiene; el principal queda a un toque, con su aviso (D77).
 - **Barra.** País, casos, Internacional, idioma y "Preguntar" viven en una barra que acompaña al lector. El botón de conversar ya no tapa el texto. En el celular, las secciones tienen su propia fila, a la vista.
 - **Medidas.** Ocho tamaños de letra en lugar de veintiuno, en variables al inicio de `aletheia.css`. La primera noticia de la edición abre la portada; el orden no cambia. El caso destacado va después de la quinta noticia.
+
+**D90. Suscripción semanal por correo.** El 30/12/2026 el editor pidió que los lectores puedan recibir Aletheia cada semana y eligió Resend. Instrucciones en `docs/suscripcion.md`.
+- **Confirmación.** Nadie entra en la lista sin tocar el enlace de un correo. Hasta entonces, la dirección viaja solo dentro de ese enlace firmado, después del `#`, así que no llega a los registros del servidor ni a la analítica. Confirmar pide un toque más en el sitio, porque algunos correos abren los enlaces por su cuenta.
+- **Dónde está la lista.** En Resend, un segmento por país. La base de datos no guarda direcciones, y el sitio puede recibir suscripciones aunque la base esté caída.
+- **Envío.** Cada país recibe su última edición publicada, en su idioma, con un caso si salió uno en la semana y hasta tres noticias de Internacional. El editor programa cada envío desde el panel; no hay envío automático.
+- **Límites.** Tres pedidos por dirección y diez por conexión cada hora, y 90 confirmaciones al día, porque el plan gratuito de Resend envía 100. Los contadores viven en memoria y se reinician con el servidor.
+- **Privacidad.** Página nueva en cada país, enlazada al pie. No se miden aperturas ni clics.

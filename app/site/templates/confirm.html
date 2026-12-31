@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set L = {
+ 'pt': {'h': 'Confirme sua assinatura', 'p': 'Toque no botão para receber a Aletheia toda semana.', 'b': 'Confirmar', 'ok': 'Assinatura confirmada. A edição chega aos domingos.', 'bad': 'Este link não vale mais ou está incompleto. Assine de novo e enviaremos outro.', 'err': 'Não foi possível confirmar agora. Tente de novo em alguns minutos.', 'home': 'Ir para a edição'},
+ 'es': {'h': 'Confirma tu suscripción', 'p': 'Toca el botón para recibir Aletheia cada semana.', 'b': 'Confirmar', 'ok': 'Suscripción confirmada. La edición llega los domingos.', 'bad': 'Este enlace ya no vale o está incompleto. Suscríbete de nuevo y te enviaremos otro.', 'err': 'No fue posible confirmar ahora. Inténtalo en unos minutos.', 'home': 'Ir a la edición'},
+ 'en': {'h': 'Confirm your subscription', 'p': 'Press the button to receive Aletheia every week.', 'b': 'Confirm', 'ok': 'Subscription confirmed. The edition arrives on Sundays.', 'bad': 'This link has expired or is incomplete. Subscribe again and we will send another.', 'err': 'It could not be confirmed right now. Try again in a few minutes.', 'home': 'Go to the edition'}}[lang] %}
+{% block title %}{{ L.h }} · {{ site_name }}{% endblock %}
+{% block head %}<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">{% endblock %}
+{% block main %}
+<div class="col suscripcion-ok">
+<h1>{{ L.h }}</h1>
+<p>{{ L.p }}</p>
+<p><button type="button" id="ok">{{ L.b }}</button></p>
+<p id="estado" role="status" aria-live="polite"></p>
+<p><a href="{{ root }}/{{ lang }}/index.html">{{ L.home }}</a></p>
+</div>
+<script>
+(function(){var tk=location.hash.slice(1),b=document.getElementById("ok"),st=document.getElementById("estado");
+b.addEventListener("click",function(){b.disabled=true;st.textContent="…";
+fetch("/api/suscripcion/confirmar",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:tk})})
+.then(function(r){st.textContent=r.ok?{{ L.ok|tojson }}:r.status===422?{{ L.bad|tojson }}:{{ L.err|tojson }};b.hidden=r.ok;b.disabled=false;})
+.catch(function(){st.textContent={{ L.err|tojson }};b.disabled=false;});});})();
+</script>
+{% endblock %}

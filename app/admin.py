@@ -489,6 +489,60 @@ async def approve_edition_route(ed_id: int, nome: str = Form(...), csrf: str = F
     return _back("/admin", f"Edição publicada e site regenerado.")
 
 
+# ---- weekly email (D90)
+
+@router.get("/correo", response_class=HTMLResponse)
+def newsletter_page(request: Request, user: str = Depends(editor), pais: str = Depends(current_country)):
+    from . import newsletter as nl
+    p = profile(pais)
+    if not p.con_eje:
+        return _back("/admin", "A seção Internacional vai dentro do e-mail de cada país.")
+    done = error = None
+    with session() as s:
+        mail = nl.compose(s, p)
+    if mail and nl.enabled():
+        try:
+            done = nl.sent_broadcast(mail["name"])
+        except nl.NewsletterError as e:
+            error = str(e)
+    return page("newsletter.html", user, pais=pais, mail=mail, ligado=nl.enabled(), feito=done, erro=error,
+                quando=nl.next_sunday(p), msg=request.query_params.get("msg"))
+
+
+@router.post("/correo/prueba")
+def newsletter_test(para: str = Form(...), csrf: str = Form(...), user: str = Depends(editor),
+                    pais: str = Depends(current_country)):
+    check_csrf(user, csrf)
+    from . import newsletter as nl
+    to = nl.valid_email(para)
+    with session() as s:
+        mail = nl.compose(s, profile(pais))
+    if not (to and mail and nl.enabled()):
+        return _back("/admin/correo", "Não foi possível enviar o teste: confira o endereço e a configuração.")
+    try:
+        nl.send_test(mail, to)
+    except nl.NewsletterError as e:
+        return _back("/admin/correo", f"Teste não enviado: {e}")
+    return _back("/admin/correo", "Teste enviado.")
+
+
+@router.post("/correo/programar")
+def newsletter_schedule(numero: int = Form(...), csrf: str = Form(...), user: str = Depends(editor),
+                        pais: str = Depends(current_country)):
+    """The editor's go-ahead: nothing is sent to subscribers without this click."""
+    check_csrf(user, csrf)
+    from . import newsletter as nl
+    with session() as s:
+        mail = nl.compose(s, profile(pais))
+    if not (mail and nl.enabled()) or mail["demo"] or mail["numero"] != numero:
+        return _back("/admin/correo", "Não programado: a edição mudou ou não pode ser enviada. Confira a prévia.")
+    try:
+        at = nl.schedule(mail, profile(pais))
+    except nl.NewsletterError as e:
+        return _back("/admin/correo", f"Não programado: {e}")
+    return _back("/admin/correo", f"Programado para {at.strftime('%d/%m/%Y às %H:%M')} (hora do país).")
+
+
 # ---- configuration: loaded terms, axes, exclusions
 
 @router.get("/termos", response_class=HTMLResponse)

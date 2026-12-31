@@ -108,6 +108,12 @@ class Settings:
     # Umami Cloud analytics (cookieless) on the public pages. Empty turns it off (local development, tests).
     umami_website_id: str = field(default_factory=lambda: os.environ.get(
         "UMAMI_WEBSITE_ID", "8c661cdc-bdf7-4312-9e36-e877253a3f57").strip())
+    # Weekly edition by email (D90). Without both, the form and the sends stay off. The key needs full access
+    # (it manages the list). CONTACT_EMAIL is public: privacy page, and where replies to the emails go.
+    resend_api_key: str | None = field(default_factory=lambda: os.environ.get("RESEND_API_KEY", "").strip() or None)
+    contact_email: str | None = field(default_factory=lambda: os.environ.get("CONTACT_EMAIL", "").strip() or None)
+    newsletter_from: str = field(default_factory=lambda: os.environ.get(
+        "NEWSLETTER_FROM", "Aletheia News <semana@aletheia-news.org>"))
     # Header with the visitor's ISO country code set by a CDN in front of the site (Cloudflare: CF-IPCountry).
     # Read only to pick the edition on "/"; never stored or logged (D63).
     geo_header: str = field(default_factory=lambda: os.environ.get("GEO_COUNTRY_HEADER", "cf-ipcountry").lower())

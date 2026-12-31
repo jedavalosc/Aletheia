@@ -27,6 +27,7 @@ from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
 from ..rules.positions import TERRITORIAL_METHOD
+from ..newsletter import enabled as newsletter_enabled
 from .cases import build_cases, card, cases_of, load_cases
 
 HERE = Path(__file__).parent
@@ -431,6 +432,10 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
 
     for lang in LANGS:
         (croot / lang / "eventos").mkdir(parents=True, exist_ok=True)
+        _write(croot / lang / "privacidad.html", env.get_template("privacy.html").render(path="privacidad.html", **c(lang)))
+        if base["newsletter"]:  # no analytics on the page that carries the reader's link
+            _write(croot / lang / "confirmar.html", env.get_template("confirm.html").render(
+                path="confirmar.html", **{**c(lang), "umami_id": "", "newsletter": False}))
     pages = ["index.html"]
     if not eds:
         for lang in LANGS:
@@ -483,7 +488,7 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     shutil.copytree(HERE / "static", tmp / "static")
     env = _env()
     base = {"base_url": settings.public_base_url.rstrip("/"), "retention": settings.chat_retention_days,
-            "umami_id": settings.umami_website_id,
+            "umami_id": settings.umami_website_id, "newsletter": newsletter_enabled(), "contact_email": settings.contact_email,
             # The Internacional tab exists only once the section has a published edition (D76).
             "intl_tab": bool(published_editions(s, INTERNATIONAL)), "sub": "", "canon": {}, "chat_country": None,
             # The Casos tab exists in a country only once it has an approved case (D83).
