@@ -219,6 +219,14 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Barra.** País, casos, Internacional, idioma y "Preguntar" viven en una barra que acompaña al lector. El botón de conversar ya no tapa el texto. En el celular, las secciones tienen su propia fila, a la vista.
 - **Medidas.** Ocho tamaños de letra en lugar de veintiuno, en variables al inicio de `aletheia.css`. La primera noticia de la edición abre la portada; el orden no cambia. El caso destacado va después de la quinta noticia.
 
+**D87. Sin vínculo demostrado, una noticia del exterior no entra en la página de un país.** El 30/12/2026 el editor volvió a encontrar noticias ajenas en las páginas nacionales. En las ediciones del 21 al 27 de diciembre eran tres: la tormenta en Estados Unidos y la boda virtual de agentes de OpenAI en Bolivia, y la misa de Nochebuena del papa en Argentina. D79 tenía dos huecos: ante la duda la noticia se quedaba, y si el modelo no respondía también. Ahora (`cluster-3`):
+
+- El agente dice dónde ocurrió el evento y, si fue afuera, copia de un titular las palabras que nombran a la persona, empresa, institución, territorio, ciudadanos o política del país que participa o resulta afectada. El código comprueba que esas palabras estén en los titulares. Sin ellas, el evento va a Internacional.
+- No son vínculo: que lo publiquen medios del país, que pueda interesar a sus lectores, o compartir idioma, religión, frontera o región.
+- Si el modelo no responde, va a Internacional lo que la mayoría de los medios publicó en su sección de mundo, siempre que ningún titular nombre al país.
+- Los casos dudosos quedan en la cola del editor (`exterior_duvidoso`), que puede devolverlos a la página nacional.
+- El editor puede retirar una noticia del exterior de una edición ya publicada (**Retirar: notícia do exterior**). El sitio se regenera en el momento y en la dirección de la nota queda un aviso con la fecha y el motivo. Se puede deshacer. Es la única razón por la que se retira algo ya publicado (D71), y rige el mínimo de seis eventos.
+
 **D88. Conversación en los casos.** El 30/12/2026 el editor pidió que los casos tuvieran un chat para preguntar a la edición de Aletheia. Reusa el de las crónicas (panel, límite por IP, presupuesto diario, retención de 30 días, un reintento), con otra fuente: el texto del caso, y solo ese.
 - **Fuente.** Cada párrafo y cada fila de tabla del caso es un pasaje con su ancla en la página. El modelo recibe el caso entero, unas 5.000 a 8.000 fichas, y la respuesta enlaza a las secciones que cita.
 - **Verificador** (`app/chat/cases.py`). Un caso no tiene afirmaciones atómicas, así que se comprueba contra los pasajes: toda respuesta cita alguno, sus números están en los citados, y los nombres propios y las citas textuales están en el caso. No prueba que la paráfrasis sea fiel; el enlace al párrafo deja comprobarlo.

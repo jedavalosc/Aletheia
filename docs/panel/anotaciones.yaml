@@ -344,6 +344,9 @@ cola:
   agrupacion_dudosa:
     significa: {es: "El agente dice que el grupo mezcla eventos, o un grupo grande tiene baja cohesión.", en: "The agent says the group mixes events, or a large group has low cohesion."}
     resolver: {es: "En Eventos da semana: retirar artículos, fusionar o confirmar.", en: "In Eventos da semana: remove articles, merge or confirm."}
+  exterior_duvidoso:
+    significa: {es: "Un evento salió de la página del país hacia Internacional y hay una duda: el vínculo que indicó el modelo no está en los titulares, o el modelo no respondió.", en: "An event left the country page for International and there is a doubt: the link the model gave is not in the headlines, or the model did not answer."}
+    resolver: {es: "En Eventos da semana: si involucra al país, confirmar el evento; si no, descartar el aviso.", en: "In Eventos da semana: if it involves the country, confirm the event; if not, dismiss the notice."}
   titulo_cargado:
     significa: {es: "El título provisional contiene un término cargado sin atribución.", en: "The provisional title contains an unattributed loaded term."}
     resolver: {es: "Reescribir el título al confirmar el evento.", en: "Rewrite the title when confirming the event."}

@@ -207,13 +207,13 @@ def test_foreign_events_leave_the_country_and_reach_the_section(demo_db, monkeyp
     from app.agents.international import _pool
     from app.db import session
     from app.seed.country import seed_country
-    assert "outside Bolivia" in system_for("BO") and '"exterior"' not in system_for("XW")
+    assert "outside Bolivia" in system_for("BO") and '"vinculo"' not in system_for("XW")
 
     def fake(self, st, system, user, prompt_version, json_mode=True, max_tokens=None, role="agent"):
         st.modelo, st.prompt_version = "fake", prompt_version
         storm = "ormenta" in user
         return {"um_evento": True, "titulo": "Tormenta deja cortes de luz en Estados Unidos" if storm else "YPFB firma contrato de gas",
-                "secao": "sociedade" if storm else "economia", "alcance": "dentro", "exterior": storm}
+                "secao": "sociedade" if storm else "economia", "alcance": "dentro", "lugar": "exterior" if storm else "pais", "vinculo": ""}
 
     monkeypatch.setattr(base.Run, "llm", fake)
     monday = current_monday(country_id="BO")
