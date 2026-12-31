@@ -46,3 +46,4 @@ Una línea en cursiva justo antes de un título de sección se muestra como el c
 - La pestaña "Casos" aparece en un país cuando tiene al menos un caso publicado, propio o internacional. El más reciente abre también la portada.
 - Si un caso no está en el idioma del lector, la lista lo muestra en el idioma en que existe y lo avisa.
 - Un caso con errores se deja fuera y se registra, para que nunca tumbe el sitio. Las pruebas sí fallan (`tests/test_cases.py`).
+- Cada caso tiene una conversación que responde solo con su texto (D88). Sus primeras preguntas sugeridas son los títulos de sección que terminan en "?". La sección de opinión debe llamarse "La mirada de Aletheia" (en portugués "O olhar da Aletheia", en inglés "Aletheia's view"): así la conversación la rotula como opinión.

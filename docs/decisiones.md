@@ -218,3 +218,10 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Cobertura.** El tríptico se retira: los dos polos van lado a lado después de la crónica, con el mismo tratamiento, y las barras repetidas pasan a "Cómo se mide y qué falta". Si el eje principal no tiene medios clasificados, la página abre en el primer eje que sí los tiene; el principal queda a un toque, con su aviso (D77).
 - **Barra.** País, casos, Internacional, idioma y "Preguntar" viven en una barra que acompaña al lector. El botón de conversar ya no tapa el texto. En el celular, las secciones tienen su propia fila, a la vista.
 - **Medidas.** Ocho tamaños de letra en lugar de veintiuno, en variables al inicio de `aletheia.css`. La primera noticia de la edición abre la portada; el orden no cambia. El caso destacado va después de la quinta noticia.
+
+**D88. Conversación en los casos.** El 30/12/2026 el editor pidió que los casos tuvieran un chat para preguntar a la edición de Aletheia. Reusa el de las crónicas (panel, límite por IP, presupuesto diario, retención de 30 días, un reintento), con otra fuente: el texto del caso, y solo ese.
+- **Fuente.** Cada párrafo y cada fila de tabla del caso es un pasaje con su ancla en la página. El modelo recibe el caso entero, unas 5.000 a 8.000 fichas, y la respuesta enlaza a las secciones que cita.
+- **Verificador** (`app/chat/cases.py`). Un caso no tiene afirmaciones atómicas, así que se comprueba contra los pasajes: toda respuesta cita alguno, sus números están en los citados, y los nombres propios y las citas textuales están en el caso. No prueba que la paráfrasis sea fiel; el enlace al párrafo deja comprobarlo.
+- **Opinión.** Lo que sale de "La mirada de Aletheia" se rotula como opinión editorial y no se mezcla con hechos en un mismo segmento. La conversación no agrega opiniones propias.
+- **Sin modelo**, o si la respuesta se rechaza dos veces, muestra los párrafos más cercanos a la pregunta, palabra por palabra.
+- **Datos.** `chat_session` y `chat_suggestion` admiten un caso en lugar de una edición (migración 0010).
