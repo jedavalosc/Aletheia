@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..countries import INTERNATIONAL, Profile, profile
+from ..purpose_text import PURPOSE
 from ..i18n import place, t
 from ..methodology_text import METHOD_INTL
 from ..rules.origins import STATE_AGENCIES
@@ -111,7 +112,8 @@ def build_international(s: Session, env: Environment, tmp: Path, profiles: list[
             common = {**base, "root": ctx.root, "sub": SUB, "canon": canon, "chat_country": INTERNATIONAL, "country_id": p.id,
                       "country_name": p.name(lang), "site_name": p.site_name(lang), "source_lang": p.source_lang,
                       "htmllang": _htmllang(p), "countries": nav, "privacy_law": p.privacy_law.get(lang, ""),
-                      "lang": lang, "casos_tab": bool(cases_of(base["casos"], p.id)), "ed": edition_meta(ed, xw, lang)}
+                      "lang": lang, "casos_tab": bool(cases_of(base["casos"], p.id)),
+                      "con_edicion": p.id in base["con_edicion"], "P": PURPOSE[lang], "ed": edition_meta(ed, xw, lang)}
             evs = sorted((intl_event_view(ctx, ee, lang) for ee in ed.events), key=lambda e: -e["impacto"])
             _write(out / "index.html", env.get_template("intl_cover.html").render(
                 path=SUB + "index.html", events=evs, archive=[e.numero for e in eds], **common))

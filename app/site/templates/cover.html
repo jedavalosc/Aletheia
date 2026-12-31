@@ -6,6 +6,7 @@
 {% block main_class %}{% endblock %}
 {% block main %}
 {% set tag = 'h2' %}
+{% include "_purpose_band.html" %}
 <div class="wrap list-head"><p><b>{{ t('events_by_impact', lang) }}</b> {{ t('impact_note', lang) }}</p>
   {% if events|selectattr('cover_bars')|list %}<button type="button" class="sw" role="switch" data-factual-toggle aria-checked="false"><i aria-hidden="true"></i>{{ t('factual_mode', lang) }}</button>{% endif %}</div>
 {% if events|length > 1 %}<ol class="wrap events" start="2">{% for e in events[1:5] %}<li>{% include "_story.html" %}</li>{% endfor %}</ol>{% endif %}

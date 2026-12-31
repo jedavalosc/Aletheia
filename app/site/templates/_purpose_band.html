@@ -1,0 +1,5 @@
+<section class="prop-portada" aria-labelledby="prop-h"><div class="wrap">
+  <h2 id="prop-h">{{ P.belief }}</h2>
+  <dl>{% for k, v in P.band %}<div><dt>{% set parte = ['pupila', 'iris', 'contorno'][loop.index0] %}{% include "_eye_part.html" %}{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  <p><a href="{{ root }}/{{ lang }}/proposito.html">{{ P.more }}</a></p>
+</div></section>

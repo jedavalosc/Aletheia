@@ -239,3 +239,5 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Opinión.** Lo que sale de "La mirada de Aletheia" se rotula como opinión editorial y no se mezcla con hechos en un mismo segmento. La conversación no agrega opiniones propias.
 - **Sin modelo**, o si la respuesta se rechaza dos veces, muestra los párrafos más cercanos a la pregunta, palabra por palabra.
 - **Datos.** `chat_session` y `chat_suggestion` admiten un caso en lugar de una edición (migración 0010).
+
+**D91. Página de propósito.** El 31/12/2026 el editor pidió una ventana que explique por qué, cómo y qué hace Aletheia (el círculo de oro de Simon Sinek). Cada país con edición tiene ahora `proposito.html`, una pestaña "Propósito" y una franja corta en la portada. Los tres anillos se dibujan como partes del ojo: la pupila es el porqué, el iris el cómo y el contorno el qué. Los textos viven en `app/purpose_text.py`. Son promesas al lector: si cambia una regla del código, cambia el texto. La página dice también lo que falta; el aviso de que los medios no están clasificados desaparece solo cuando el eje principal tiene medios.
