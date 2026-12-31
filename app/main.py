@@ -33,9 +33,10 @@ _rebuild_lock = threading.Lock()
 def rebuild_site(only_if_stale: bool = False) -> bool:
     """One rebuild at a time: two of them would write to the same temporary folder and leave a partial
     site (D78). The marker is read before building, so a publication during the build triggers another."""
+    from .site import youtube
     from .site.build import build_site
     with _rebuild_lock:
-        marker = _publication_marker()
+        marker = (_publication_marker(), youtube.current())
         if only_if_stale and marker == _built_marker["v"]:
             return False
         with session() as s:
@@ -52,15 +53,17 @@ def _publication_marker():
 
 async def _site_sync():
     """Each web Machine rebuilds its static copy when a newer edition is published
-    (approval may have happened on another Machine). The panel rebuilds its own process at once, so this
+    (approval may have happened on another Machine) or the YouTube channel changed (D86). The panel rebuilds its own process at once, so this
     is only a fallback: hourly, because asking every two minutes kept the database awake all day (D82)."""
     while True:
         await asyncio.sleep(get_settings().site_sync_seconds)
         try:
+            from .site import youtube
+            await run_in_threadpool(youtube.refresh)
             if await run_in_threadpool(rebuild_site, True):
                 from .chat.service import invalidate_corpus
                 invalidate_corpus()
-                log.info("site rebuilt for publication marker %s", _built_marker["v"])
+                log.info("site rebuilt: new publication or new videos")
         except Exception:  # noqa: BLE001
             log.exception("site sync failed")
 
@@ -80,6 +83,8 @@ async def _daily_purge():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
+        from .site import youtube
+        await run_in_threadpool(youtube.refresh)
         await run_in_threadpool(rebuild_site)
     except Exception:  # noqa: BLE001
         log.exception("site build at startup failed; serving the previous build if any")
@@ -104,6 +109,8 @@ async def security_headers(request: Request, call_next):
                             "script-src 'self' 'unsafe-inline' https://cloud.umami.is; "
                             # Umami Cloud analytics: the script and where it sends page views.
                             "connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev; "
+                            # The player, only after the reader presses play (D86).
+                            "frame-src https://www.youtube-nocookie.com; "
                             "font-src 'self'; frame-ancestors 'none'")
     return resp
 

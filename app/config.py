@@ -108,6 +108,9 @@ class Settings:
     # Umami Cloud analytics (cookieless) on the public pages. Empty turns it off (local development, tests).
     umami_website_id: str = field(default_factory=lambda: os.environ.get(
         "UMAMI_WEBSITE_ID", "8c661cdc-bdf7-4312-9e36-e877253a3f57").strip())
+    # YouTube channel whose videos the site shows (D86). Empty turns it off (tests).
+    youtube_channel_id: str = field(default_factory=lambda: os.environ.get(
+        "YOUTUBE_CHANNEL_ID", "UCAYdm3kXDq7K0cOUo2Tb7xg").strip())
     # Weekly edition by email (D90). Without both, the form and the sends stay off. The key needs full access
     # (it manages the list). CONTACT_EMAIL is public: privacy page, and where replies to the emails go.
     resend_api_key: str | None = field(default_factory=lambda: os.environ.get("RESEND_API_KEY", "").strip() or None)

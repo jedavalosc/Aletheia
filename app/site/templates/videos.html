@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ t('videos', lang) }} · {{ site_name }}{% endblock %}
+{% block description %}{{ t('videos_statement', lang) }}{% endblock %}
+{% block hero %}
+<div class="wrap ev-head"><h1 class="ev-title">{{ t('videos_statement', lang) }}</h1></div>
+{% endblock %}
+{% block main %}
+<ul class="videos todos">{% for v in videos %}<li>{% include "_video_card.html" %}</li>{% endfor %}</ul>
+<p class="ui small muted">{{ t('videos_privacy', lang) }} <a href="https://www.youtube.com/channel/{{ youtube_channel }}" rel="noopener">{{ t('videos_channel', lang) }}</a></p>
+{% endblock %}
