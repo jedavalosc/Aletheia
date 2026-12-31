@@ -287,6 +287,9 @@ agentes:
   chat:
     sin_modelo: {es: "Respuesta extractiva verificada con el mismo código (offline_answer).", en: "Extractive answer verified by the same code (offline_answer)."}
     tarea: {es: "Responder sobre la edición en segmentos tipados (fato, cobertura, interpretacao, metodologia, sem_informacao, esclarecimento).", en: "Answer about the edition in typed segments (fact, coverage, interpretation, methodology, no-information, clarification)."}
+  chat_casos:
+    sin_modelo: {es: "Los pasajes del caso más cercanos a la pregunta, palabra por palabra (extractive_answer).", en: "The case's passages closest to the question, word for word (extractive_answer)."}
+    tarea: {es: "Responder sobre un caso publicado solo con sus pasajes, con enlaces a ellos y la opinión de Aletheia aparte (D88).", en: "Answer about one published case only from its passages, with links to them and Aletheia's opinion set apart (D88)."}
   redactor:
     tarea: {es: "Escribir título y crónica en portugués (pirámide invertida, registro de agencia) solo desde las afirmaciones aceptadas del evento, con claim_ids por oración; reparar ante la lista de problemas.", en: "Write the Portuguese title and chronicle (inverted pyramid, agency register) only from the event's accepted claims, with claim_ids per sentence; repair against the list of problems."}
     sin_modelo: {es: "No hay redacción sin modelo: el evento queda sin crónica y la edición no puede aprobarse.", en: "No drafting without a model: the event has no chronicle and the edition cannot be approved."}
@@ -326,6 +329,7 @@ compuertas:
   filtro_tematico: {regla: {es: "Un evento de deportes o farándula necesita razón de inclusión (restricción en base) y confirmación del editor para aprobar la edición.", en: "A sports or celebrity event needs an inclusion reason (database constraint) and editor confirmation before the edition can be approved."}, al_fallar: {es: "La edición no se puede aprobar hasta que el editor confirme la razón.", en: "The edition cannot be approved until the editor confirms the reason."}}
   compuertas_edicion: {regla: {es: "La edición se aprueba solo con 6–12 eventos, todas las crónicas aprobadas, inclusiones confirmadas y piezas verificadas.", en: "The edition is approved only with 6–12 events, all chronicles approved, inclusions confirmed and visuals verified."}, al_fallar: {es: "Aprobación rechazada con la lista de problemas.", en: "Approval refused with the list of problems."}}
   verificador_chat: {regla: {es: "Cada hecho cita claims de la edición y sus números aparecen en ellas; cobertura e interpretación citan su documento; nada de interpretación en Modo Factual Puro.", en: "Every fact cites edition claims whose numbers it uses; coverage and interpretation cite their document; no interpretation in Pure Factual Mode."}, al_fallar: {es: "El modelo recibe los motivos y reintenta una vez; si vuelve a fallar, respuesta extractiva.", en: "The model gets the reasons and retries once; if it fails again, an extractive answer."}}
+  verificador_chat_casos: {regla: {es: "Cada respuesta cita pasajes del caso; sus números están en ellos, y los nombres y citas textuales, en el caso; la opinión de Aletheia no se mezcla con hechos.", en: "Every answer cites passages of the case; its numbers are in them, and its names and quotations in the case; Aletheia's opinion is not mixed with facts."}, al_fallar: {es: "El modelo recibe los motivos y reintenta una vez; si vuelve a fallar, pasajes textuales.", en: "The model gets the reasons and retries once; if it fails again, verbatim passages."}}
   presupuesto_chat: {regla: {es: "Límite de preguntas por IP y hora y presupuesto diario en centavos; al agotarse, respuesta extractiva.", en: "Per-IP hourly limit and a daily budget in cents; when exhausted, extractive answers."}, al_fallar: {es: "Modo sin conexión (respuesta extractiva) o 429 por IP.", en: "Offline mode (extractive answer) or 429 per IP."}}
   tope_gasto: {regla: {es: "Cada corrida de agentes tiene un tope en centavos (AGENT_BUDGET_CENTS_PER_RUN; la redacción, AGENT_BUDGET_CENTS_DRAFT); al alcanzarlo se detiene limpia en estado 'tope_gasto'.", en: "Each agent run has a cap in cents (AGENT_BUDGET_CENTS_PER_RUN; drafting, AGENT_BUDGET_CENTS_DRAFT); when reached it stops cleanly in state 'tope_gasto'."}, al_fallar: {es: "La corrida termina en estado \"tope_gasto\"; la agrupación sigue con reglas deterministas.", en: "The run ends in state \"tope_gasto\"; grouping continues with deterministic rules."}}
   peso_pagina: {regla: {es: "Página de crónica por debajo de 300 KB, fuentes incluidas.", en: "Chronicle page under 300 KB, fonts included."}, al_fallar: {es: "Solo falla la prueba; el generador no bloquea.", en: "Only the test fails; the generator does not block."}}
@@ -701,6 +705,7 @@ nombres:
   sitio: {es: "Sitio estático", en: "Static site"}
   transparencia: {es: "Cómo se hizo la edición", en: "How the edition was made"}
   chat: {es: "Chat", en: "Chat"}
+  chat_casos: {es: "Chat de los casos", en: "Case chat"}
   arranque_pais: {es: "Arranque de país", en: "Country bootstrap"}
   agente_evento: {es: "Agente de eventos", en: "Event agent"}
   emparejador: {es: "Emparejador entre idiomas", en: "Cross-language matcher"}
@@ -733,6 +738,7 @@ nombres:
   reglas_academicas: {es: "Reglas académicas", en: "Academic rules"}
   filtro_tematico: {es: "Filtro temático", en: "Thematic filter"}
   compuertas_edicion: {es: "Compuertas de la edición", en: "Edition gates"}
+  verificador_chat_casos: {es: "Verificador del chat de casos", en: "Case chat verifier"}
   verificador_chat: {es: "Verificador del chat", en: "Chat verifier"}
   presupuesto_chat: {es: "Presupuesto y límite del chat", en: "Chat budget and rate limit"}
   tope_gasto: {es: "Tope de gasto por corrida", en: "Per-run spending cap"}

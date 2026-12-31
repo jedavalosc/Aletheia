@@ -231,7 +231,12 @@
   onClose.push(function () { openBtn.setAttribute("aria-expanded", "false"); });
   openBtn.addEventListener("click", function () {
     if (panel.classList.contains("on")) { closePanels(true); return; }
-    openPanel(panel, openBtn); openBtn.setAttribute("aria-expanded", "true"); ta.focus({ preventScroll: true });
+    openChat(openBtn);
+  });
+  function openChat(from) { openPanel(panel, from); openBtn.setAttribute("aria-expanded", "true"); ta.focus({ preventScroll: true }); }
+  document.querySelectorAll("[data-chat-open]").forEach(function (b) { b.addEventListener("click", function () { openChat(b); }); });
+  panel.querySelectorAll("[data-ask]").forEach(function (b) {
+    b.addEventListener("click", function () { ta.value = b.textContent; form.requestSubmit(); ta.focus({ preventScroll: true }); });
   });
   ta.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); form.requestSubmit(); } });
 
@@ -259,6 +264,21 @@
       p.appendChild(b);
     });
     box.appendChild(p);
+    if (!seg.pasajes || !seg.pasajes.length) return;
+    var where = el("p", "pasajes");
+    seg.pasajes.forEach(function (x) {
+      var a = el("a", null, x.titulo); a.href = "#" + x.id;
+      a.addEventListener("click", function (e) {
+        var target = document.getElementById(x.id); if (!target) return;
+        e.preventDefault();
+        if (window.innerWidth < 1100) closePanels(false); // on a phone the sheet covers the text
+        document.querySelectorAll(".citado").forEach(function (n) { n.classList.remove("citado"); });
+        target.classList.add("citado"); target.setAttribute("tabindex", "-1"); target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center", behavior: still ? "auto" : "smooth" });
+      });
+      where.appendChild(a);
+    });
+    box.appendChild(where);
   }
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -270,7 +290,7 @@
     log.scrollTop = log.scrollHeight;
     fetch("/api/chat", {
       method: "POST", headers: { "Content-Type": "application/json", "Accept": "text/event-stream" },
-      body: JSON.stringify({ pergunta: q, idioma: L.lang, pais: L.country || null, edicao: L.edition, evento: L.event || null,
+      body: JSON.stringify({ pergunta: q, idioma: L.lang, pais: L.country || null, edicao: L.edition, evento: L.event || null, caso: L.caso || null,
                              modo_factual: doc.classList.contains("factual"), sessao: sessionId })
     }).then(function (r) {
       if (!r.ok || !r.body) throw new Error(r.status);
