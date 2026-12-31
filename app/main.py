@@ -107,8 +107,9 @@ async def security_headers(request: Request, call_next):
     resp.headers.setdefault("Content-Security-Policy",
                             "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
                             "script-src 'self' 'unsafe-inline' https://cloud.umami.is; "
-                            # Umami Cloud analytics: the script and where it sends page views.
-                            "connect-src 'self' https://cloud.umami.is https://api-gateway.umami.dev; "
+                            # Umami Cloud analytics: the script and where it sends page views (gateway.umami.is; api-gateway is the old host).
+                            "connect-src 'self' https://cloud.umami.is https://gateway.umami.is "
+                            "https://api-gateway.umami.dev; "
                             # The player, only after the reader presses play (D86).
                             "frame-src https://www.youtube-nocookie.com; "
                             "font-src 'self'; frame-ancestors 'none'")
