@@ -1,0 +1,5 @@
+{% if videos %}<section class="wrap videos-banda" aria-labelledby="videos-h">
+  <div class="vid-head"><h2 id="videos-h">{{ t('videos', lang) }}</h2><a class="ui" href="{{ root }}/{{ lang }}/videos/index.html">{{ t('videos_all', lang) }}</a></div>
+  <ul class="videos">{% for v in videos[:3] %}<li>{% include "_video_card.html" %}</li>{% endfor %}</ul>
+  <p class="ui small muted">{{ t('videos_privacy', lang) }}</p>
+</section>{% endif %}

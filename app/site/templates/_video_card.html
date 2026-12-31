@@ -1,0 +1,3 @@
+<a class="vid" href="{{ v.url }}" rel="noopener" data-video="{{ v.id }}"><span class="vid-img">{% if v.img %}<img src="{{ v.img }}" alt="" width="480" height="360" loading="lazy">{% endif %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.500z"/></svg></span>
+  <span class="sr">{{ t('video_play', lang) }}: </span><span class="vid-t">{{ v.title }}</span></a>
+<p class="ui small muted">{{ video_date(v, zone, lang) }}</p>
