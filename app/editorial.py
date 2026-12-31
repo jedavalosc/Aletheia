@@ -125,7 +125,7 @@ def edition_gates(s: Session, ed: m.Edition) -> list[str]:
     return problems
 
 
-FOREIGN_OUT = "exterior"  # human_review decision: taken off a country's page because it is foreign news (D86)
+FOREIGN_OUT = "exterior"  # human_review decision: taken off a country's page because it is foreign news (D87)
 
 
 def _withdrawals(s: Session, ed: m.Edition) -> dict[int, m.HumanReview]:
@@ -143,7 +143,7 @@ def withdrawn_events(s: Session, ed: m.Edition) -> set[int]:
 
 
 def moved_abroad(s: Session, ed: m.Edition) -> dict[int, datetime]:
-    """Event id -> when it left this edition for being foreign news. The site keeps a notice at its address (D86)."""
+    """Event id -> when it left this edition for being foreign news. The site keeps a notice at its address (D87)."""
     return {ev_id: r.fecha for ev_id, r in _withdrawals(s, ed).items() if r.decision == FOREIGN_OUT}
 
 
@@ -156,7 +156,7 @@ def reorder_by_impact(ed: m.Edition) -> None:
 def withdraw_event(s: Session, ed: m.Edition, event_id: int, editor: str, motivo: str, exterior: bool = False) -> None:
     """Take an event out of an edition. Its chronicle, claims and articles stay in the database.
 
-    A published edition only lets go of foreign news (exterior=True), because the site tells readers that reason (D86)."""
+    A published edition only lets go of foreign news (exterior=True), because the site tells readers that reason (D87)."""
     if exterior and not profile(ed.country_id).con_eje:
         raise ValueError("A seção Internacional não tem notícias do exterior para retirar.")
     if ed.estado == "publicada" and not exterior:

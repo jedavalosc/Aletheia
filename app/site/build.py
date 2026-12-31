@@ -451,7 +451,7 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
             for e in evs:
                 _write(croot / lang / "eventos" / f"{e['slug']}.html", env.get_template("event.html").render(
                     path=f"eventos/{e['slug']}.html", ed=meta, ev=e, **cl))
-            for ev_id, when in moved.items():  # foreign news taken off this edition: its address explains why (D86)
+            for ev_id, when in moved.items():  # foreign news taken off this edition: its address explains why (D87)
                 ev = s.get(m.Event, ev_id)
                 b = approved_brief(s, ev, ed)
                 _write(croot / lang / "eventos" / f"{ev.slug}.html", env.get_template("moved.html").render(

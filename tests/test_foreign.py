@@ -1,4 +1,4 @@
-"""Foreign news stays off a country's page unless the headlines show the link (D86)."""
+"""Foreign news stays off a country's page unless the headlines show the link (D87)."""
 import pytest
 
 from app.agents.cluster import foreign_check
