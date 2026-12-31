@@ -28,6 +28,26 @@
     a.addEventListener("click", function () { setFactual(false); });
   });
 
+  // --- Videos (D86): the player loads on the reader's click. Without JavaScript, or in a new tab, the link opens YouTube.
+  document.querySelectorAll("a[data-video]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var pic = a.querySelector(".vid-img");
+      if (!pic) return; // already playing: the title opens YouTube
+      e.preventDefault();
+      var f = document.createElement("iframe");
+      f.className = "vid-player";
+      f.src = "https://www.youtube-nocookie.com/embed/" + a.getAttribute("data-video") + "?autoplay=1&rel=0";
+      f.title = a.querySelector(".vid-t").textContent;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      a.parentNode.insertBefore(f, a);
+      pic.remove();
+      f.focus();
+    });
+  });
+
   // --- The eye: fine strokes on the dark ground, as in the videos. It opens once and stays still.
   function eye(cv) {
     var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;

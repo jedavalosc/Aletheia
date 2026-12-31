@@ -27,6 +27,7 @@ from ..methodology_text import METHOD
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
 from ..rules.positions import TERRITORIAL_METHOD
+from . import youtube
 from .cases import build_cases, card, cases_of, load_cases
 
 HERE = Path(__file__).parent
@@ -69,6 +70,7 @@ def _env() -> Environment:
     env.globals.update(t=t, fmt_date=fmt_date, fmt_pct=fmt_pct, fmt_num=fmt_num, LANGS=LANGS)
     env.globals["asset"] = asset_url
     env.globals["nav_lang"] = nav_lang
+    env.globals["video_date"] = youtube.date_label
     return env
 
 
@@ -417,7 +419,7 @@ def country_common(p: Profile, base: dict, nav: list[dict], lang: str) -> dict:
     """Variables shared by every page of a country, in one language."""
     return {**base, "root": f"/{p.slug}", "country_id": p.id, "source_lang": p.source_lang, "htmllang": _htmllang(p),
             "countries": nav, "country_name": p.name(lang), "site_name": p.site_name(lang),
-            "privacy_law": p.privacy_law.get(lang, ""), "casos_tab": bool(cases_of(base["casos"], p.id)), "lang": lang}
+            "privacy_law": p.privacy_law.get(lang, ""), "casos_tab": bool(cases_of(base["casos"], p.id)), "zone": p.zone, "lang": lang}
 
 
 def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dict, nav: list[dict]) -> dict:
@@ -487,7 +489,9 @@ def build_site(s: Session, out: Path | None = None) -> Path:
             # The Internacional tab exists only once the section has a published edition (D76).
             "intl_tab": bool(published_editions(s, INTERNATIONAL)), "sub": "", "canon": {}, "chat_country": None,
             # The Casos tab exists in a country only once it has an approved case (D83).
-            "casos": load_cases(), "page_langs": None}
+            "casos": load_cases(), "page_langs": None,
+            # The channel's videos, as last read by the web process; without any, no tab and no band (D86).
+            "videos": youtube.current(), "youtube_channel": settings.youtube_channel_id}
     profiles = site_countries(s)
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]
@@ -498,6 +502,7 @@ def build_site(s: Session, out: Path | None = None) -> Path:
     with_edition = {b["id"] for b in built if b["edition"]}
     build_cases(env, tmp, base["casos"], profiles, lambda p, lang: {
         **country_common(p, base, nav, lang), "contestar": p.id in with_edition})
+    youtube.build_videos(env, tmp, base["videos"], profiles, lambda p, lang: country_common(p, base, nav, lang))
     # Links from before the country sections (/pt/..., /es/..., /en/...) keep working: they were Brazil's.
     br = next((b for b in built if b["id"] == "BR"), None)
     if br is not None:
