@@ -324,6 +324,57 @@ main li{margin-bottom:6px}
 .relato li{margin:0 0 12px}
 .relato .tabla{overflow-x:auto}
 
+/* Purpose (D91): why, how and what, drawn as the parts of the eye. */
+.ojo{flex:none;width:44px;height:27px;fill:none;stroke:var(--st-4);stroke-width:1.4;overflow:visible}
+.ojo-pupila .pupil{fill:var(--ink);stroke:var(--ink)}
+.ojo-iris .iris{stroke:var(--ink);stroke-width:2.2}
+.ojo-contorno path{stroke:var(--ink);stroke-width:2.2}
+.prop>section{display:grid;grid-template-columns:14rem minmax(0,1fr);gap:16px 40px;padding:72px 0;border-top:1px solid var(--rule)}
+.prop>section:first-child{border-top:0}
+.prop-k{display:flex;align-items:center;gap:14px;align-self:start;margin:0;font:500 var(--t4)/1.2 var(--head)}
+.prop h2{margin:0 0 32px;font-size:var(--t6);line-height:1.14;max-width:22em}
+.prop-text{max-width:var(--measure);font-size:var(--t4);line-height:1.6}
+.prop-text p{margin:0 0 24px}
+.prop-video{max-width:var(--measure);margin:40px 0 0}
+.prop-video video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:var(--night)}
+.prop-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}
+.prop-list h3{margin:0 0 8px}
+.prop-list p,.prop-cols p{margin:0;color:var(--grey-1)}
+.prop-list li,.prop-cols li{margin:0}
+.prop-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 56px}
+.prop-cols h3{margin:0 0 8px;font:600 var(--t2)/1.4 var(--ui);letter-spacing:0;color:var(--grey-2)}
+.prop-cols ul{list-style:none;margin:0;padding:0}
+.prop-cols li{padding:20px 0;border-top:1px solid var(--rule)}
+.prop-cols h4{margin:0 0 6px;font-size:var(--t4);line-height:1.3}
+.prop-yet{padding:40px;border-radius:20px;background:var(--soft)}
+.prop-yet h2{margin:0 0 16px}
+.prop-yet ul{max-width:var(--measure);margin:0 0 32px;padding-left:20px}
+.prop-yet li{margin-bottom:12px}
+.prop-yet p{margin:0}
+.prop-cta{display:inline-block;padding:14px 24px;border-radius:99px;background:var(--ink);color:var(--bg);font:600 var(--t2)/1.2 var(--ui);text-decoration:none}
+.prop-portada{background:var(--soft)}
+.prop-portada .wrap{padding-top:56px;padding-bottom:48px}
+.prop-portada h2{max-width:24em;margin:0 0 32px;font-size:var(--t5)}
+.prop-portada dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 48px;margin:0 0 24px}
+.prop-portada dt{display:flex;align-items:center;gap:12px;margin-bottom:10px;font:500 var(--t4)/1.2 var(--head)}
+.prop-portada dd{margin:0;color:var(--grey-1);line-height:1.5}
+.prop-portada p{margin:0;font:400 var(--t2)/1.4 var(--ui)}
+.prop-portada p a{display:inline-block;padding:8px 0}
+@media (max-width:760px){
+  .prop>section,.prop-list,.prop-cols,.prop-portada dl{grid-template-columns:minmax(0,1fr)}
+  .prop>section{padding:48px 0}
+  .prop h2{font-size:var(--t5);margin-bottom:24px}
+  .prop-text{font-size:1.1875rem}
+  .prop-yet{padding:28px 20px}
+  .prop-portada .wrap{padding-top:36px;padding-bottom:28px}
+  .prop-portada dl{gap:16px;margin-bottom:12px}
+  .prop-portada h2{margin-bottom:24px}
+  .prop-portada .ojo{width:34px;height:21px}
+  .prop-portada dl>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:12px}
+  .prop-portada dt{align-self:start;margin:0;font-size:var(--t3)}
+  .prop-portada dd{font-size:var(--t2)}
+}
+
 footer.site{margin-top:88px;padding:32px 0 72px;border-top:1px solid var(--rule);font:400 var(--t1)/1.6 var(--ui);color:var(--grey-2)}
 footer.site p{margin:0 0 8px}
 
@@ -353,7 +404,7 @@ footer.site p{margin:0 0 8px}
 @media (max-width:900px){
   .bar .secciones{display:none}
   .secciones+.menu{margin-left:auto}
-  .fila{display:flex;padding:0 12px;font:400 var(--t2)/1.4 var(--ui);border-bottom:1px solid var(--rule)}
+  .fila{display:flex;overflow-x:auto;padding:0 12px;font:400 var(--t2)/1.4 var(--ui);border-bottom:1px solid var(--rule)}
   .fila a{color:var(--grey-2);text-decoration:none}
   .fila a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--cream)}
 }

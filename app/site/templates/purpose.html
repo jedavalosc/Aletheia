@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ P.title }} · {{ site_name }}{% endblock %}
+{% block description %}{{ P.belief }}{% endblock %}
+{% block night_class %} open{% endblock %}
+{% block hero %}
+<div class="opening wrap">
+  <div class="opening-text">
+    <p class="statement">{{ P.title }}</p>
+    <h1>{{ P.belief }}</h1>
+    <p class="dek">{{ P.dek }}</p>
+  </div>
+  <canvas class="eye" data-eye aria-hidden="true"></canvas>
+</div>
+{% endblock %}
+{% set here = root ~ '/' ~ lang ~ '/' %}
+{% macro item(name, text, url) %}
+<li><h4>{% if url %}<a href="{{ url }}">{{ name }}</a>{% else %}{{ name }}{% endif %}</h4><p>{{ text }}</p></li>
+{% endmacro %}
+{% block main %}
+<div class="prop">
+<section aria-labelledby="por-que">
+  <p class="prop-k">{% set parte = 'pupila' %}{% include "_eye_part.html" %}{{ P.why_k }}</p>
+  <div><h2 id="por-que">{{ P.why_h }}</h2>
+  <div class="prop-text">{% for x in P.why %}<p>{{ x }}</p>{% endfor %}</div>
+  {# Brazil has its own manifesto in Portuguese; the other countries share the Spanish one. #}
+  {% set br = country_id == 'BR' %}{% set v = 'video/manifesto-br' if br else 'video/manifiesto' %}
+  <figure class="prop-video"><video controls playsinline preload="none" poster="{{ asset('video/hero-poster-br.jpg' if br else 'video/hero-poster.jpg') }}" aria-label="{{ t('wip_manifesto', lang) }}"><source src="{{ asset(v ~ '.webm') }}" type="video/webm"><source src="{{ asset(v ~ '.mp4') }}" type="video/mp4"></video>
+  <figcaption>{{ t('wip_play', lang) }} ({{ t('wip_play_note', lang) }})</figcaption></figure></div>
+</section>
+<section aria-labelledby="como">
+  <p class="prop-k">{% set parte = 'iris' %}{% include "_eye_part.html" %}{{ P.how_k }}</p>
+  <div><h2 id="como">{{ P.how_h }}</h2>
+  <ul class="prop-list">{% for n, x, u in P.how %}<li><h3>{{ n }}</h3><p>{{ x }}{% if u %} <a href="{{ here }}{{ u }}">{{ t('methodology' if u == 'metodologia.html' else 'dispute_long', lang) }}</a>{% endif %}</p></li>{% endfor %}</ul></div>
+</section>
+<section aria-labelledby="que">
+  <p class="prop-k">{% set parte = 'contorno' %}{% include "_eye_part.html" %}{{ P.what_k }}</p>
+  <div><h2 id="que">{{ P.what_h }}</h2>
+  <div class="prop-cols">
+  <div><h3>{{ P.sections }}</h3><ul>
+    {{ item(country_name, P.s_country, here ~ 'index.html') }}
+    {% if casos_tab %}{{ item(t('cases', lang), P.s_cases, here ~ 'casos/index.html') }}{% endif %}
+    {% if intl_tab %}{{ item(t('intl', lang), P.s_intl, here ~ 'internacional/index.html') }}{% endif %}
+  </ul></div>
+  <div><h3>{{ P.tools }}</h3><ul>
+    {{ item(t('chat_ask', lang), P.t_chat, none) }}
+    {{ item(t('factual_mode', lang), P.t_factual, none) }}
+    {{ item(t('media_index', lang), P.t_index, here ~ 'metodologia.html#indice') }}
+    {{ item(t('dispute_long', lang), P.t_dispute, here ~ 'contestar.html') }}
+  </ul></div>
+  </div></div>
+</section>
+</div>
+<section class="prop-yet" aria-labelledby="falta"><h2 id="falta">{{ P.yet_h }}</h2>
+  <ul>{% if not classified %}<li>{{ P.yet_poles }}</li>{% endif %}{% for x in P.yet %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p><a class="prop-cta" href="{{ here }}index.html">{{ P.read }}</a></p>
+</section>
+{% endblock %}

@@ -24,6 +24,7 @@ from ..config import DEFAULT_LANG, LANGS, get_settings
 from ..countries import INTERNATIONAL, PROFILES, Profile, profile
 from ..editorial import load_terms, moved_abroad
 from ..methodology_text import METHOD
+from ..purpose_text import PURPOSE
 from ..i18n import Tr, fmt_date, fmt_datetime_local, fmt_num, fmt_pct, t
 from ..rules.loaded_terms import highlight
 from ..rules.positions import TERRITORIAL_METHOD
@@ -417,7 +418,9 @@ def country_common(p: Profile, base: dict, nav: list[dict], lang: str) -> dict:
     """Variables shared by every page of a country, in one language."""
     return {**base, "root": f"/{p.slug}", "country_id": p.id, "source_lang": p.source_lang, "htmllang": _htmllang(p),
             "countries": nav, "country_name": p.name(lang), "site_name": p.site_name(lang),
-            "privacy_law": p.privacy_law.get(lang, ""), "casos_tab": bool(cases_of(base["casos"], p.id)), "lang": lang}
+            "privacy_law": p.privacy_law.get(lang, ""), "casos_tab": bool(cases_of(base["casos"], p.id)), "lang": lang,
+            # The purpose page describes a working edition, so it exists only where there is one (D91).
+            "con_edicion": p.id in base.get("con_edicion", ()), "P": PURPOSE[lang]}
 
 
 def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dict, nav: list[dict]) -> dict:
@@ -462,9 +465,11 @@ def build_country(s: Session, env: Environment, tmp: Path, p: Profile, base: dic
                 pole_order=[{"slug": e["slug"], "titulo": e["titulo"], "flip": e["flip"]} for e in evs], **cl))
             _write(croot / lang / "contestar.html", env.get_template("dispute.html").render(
                 path="contestar.html", ed=meta, **cl))
+            _write(croot / lang / "proposito.html", env.get_template("purpose.html").render(
+                path="proposito.html", ed=meta, classified=bool(ctx.pole_of[ctx.principal.id]), **cl))
             (croot / lang / "claims.json").write_text(json.dumps(_claims_json(ctx, ed, lang), ensure_ascii=False),
                                                       encoding="utf-8")
-        pages += ["metodologia.html", "contestar.html", "claims.json"] + [f"eventos/{e['slug']}.html" for e in evs]
+        pages += ["metodologia.html", "contestar.html", "proposito.html", "claims.json"] + [f"eventos/{e['slug']}.html" for e in evs]
         pages += [f"eventos/{s.get(m.Event, i).slug}.html" for i in moved]
     # /pe/ -> /pe/es/index.html (the source language of the country).
     _write(croot / "index.html", _redirect_html(f"{root}/{p.source_lang}/index.html"))
@@ -497,6 +502,7 @@ def build_site(s: Session, out: Path | None = None) -> Path:
             # The Casos tab exists in a country only once it has an approved case (D83).
             "casos": load_cases(), "page_langs": None}
     profiles = site_countries(s)
+    base["con_edicion"] = {p.id for p in profiles if published_editions(s, p.id)}
     nav = [{"id": p.id, "root": f"/{p.slug}", "names": {lang: p.name(lang) for lang in LANGS},
             "source_lang": p.source_lang} for p in profiles]
     built = [build_country(s, env, tmp, p, base, nav) for p in profiles]
