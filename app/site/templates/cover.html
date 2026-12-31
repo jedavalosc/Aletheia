@@ -12,5 +12,6 @@
 {% if events|length > 1 %}<ol class="wrap events" start="2">{% for e in events[1:5] %}<li>{% include "_story.html" %}</li>{% endfor %}</ol>{% endif %}
 {% if caso %}{% set c = caso %}<section class="caso-portada" aria-label="{{ t('case', lang) }}"><div class="wrap">{% include "_case_card.html" %}</div></section>{% endif %}
 {% if events|length > 5 %}<ol class="wrap events" start="6">{% for e in events[5:] %}<li>{% include "_story.html" %}</li>{% endfor %}</ol>{% endif %}
+{% include "_videos_band.html" %}
 {% if archive|length > 1 %}<section class="wrap archive"><h2>{{ t('archive', lang) }}</h2><p class="ui small">{% for n in archive[1:] %}{{ t('edition_n', lang, n=n) }}{% if not loop.last %} · {% endif %}{% endfor %}</p></section>{% endif %}
 {% endblock %}

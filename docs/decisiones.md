@@ -219,6 +219,12 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Barra.** País, casos, Internacional, idioma y "Preguntar" viven en una barra que acompaña al lector. El botón de conversar ya no tapa el texto. En el celular, las secciones tienen su propia fila, a la vista.
 - **Medidas.** Ocho tamaños de letra en lugar de veintiuno, en variables al inicio de `aletheia.css`. La primera noticia de la edición abre la portada; el orden no cambia. El caso destacado va después de la quinta noticia.
 
+**D86. Los videos del canal de YouTube, solos en el sitio.** El 30/12/2026 el editor pidió que los videos de [@Aletheia-news_org](https://www.youtube.com/@Aletheia-news_org) aparezcan automáticamente. El proceso web lee el feed público del canal (RSS, sin clave) al arrancar y cada hora, junto con la revisión de D82, y regenera el sitio solo si algo cambió. No usa la base de datos.
+- **Dónde.** Los tres más recientes en la portada de cada país, después de las noticias (también en "Próximamente"), y una pestaña "Videos" con los que trae el feed, que son los 15 últimos. Sin videos no hay pestaña ni banda.
+- **Privacidad.** Las miniaturas se copian al sitio y el reproductor (`youtube-nocookie.com`) se carga recién cuando el lector abre un video. La CSP solo permite ese marco.
+- **Fallos.** Si YouTube no responde, quedan los videos ya leídos; si el sitio acaba de arrancar, no se muestran hasta la lectura siguiente.
+- **Control.** Lo que se publica en el canal sale en el sitio sin otra aprobación; un video oculto o privado en YouTube deja de verse aquí en la lectura siguiente. `YOUTUBE_CHANNEL_ID` cambia el canal, y vacío apaga la función.
+
 **D87. Sin vínculo demostrado, una noticia del exterior no entra en la página de un país.** El 30/12/2026 el editor volvió a encontrar noticias ajenas en las páginas nacionales. En las ediciones del 21 al 27 de diciembre eran tres: la tormenta en Estados Unidos y la boda virtual de agentes de OpenAI en Bolivia, y la misa de Nochebuena del papa en Argentina. D79 tenía dos huecos: ante la duda la noticia se quedaba, y si el modelo no respondía también. Ahora (`cluster-3`):
 
 - El agente dice dónde ocurrió el evento y, si fue afuera, copia de un titular las palabras que nombran a la persona, empresa, institución, territorio, ciudadanos o política del país que participa o resulta afectada. El código comprueba que esas palabras estén en los titulares. Sin ellas, el evento va a Internacional.

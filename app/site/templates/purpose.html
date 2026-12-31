@@ -39,6 +39,7 @@
   <div><h3>{{ P.sections }}</h3><ul>
     {{ item(country_name, P.s_country, here ~ 'index.html') }}
     {% if casos_tab %}{{ item(t('cases', lang), P.s_cases, here ~ 'casos/index.html') }}{% endif %}
+    {% if videos %}{{ item(t('videos', lang), P.s_videos, here ~ 'videos/index.html') }}{% endif %}
     {% if intl_tab %}{{ item(t('intl', lang), P.s_intl, here ~ 'internacional/index.html') }}{% endif %}
   </ul></div>
   <div><h3>{{ P.tools }}</h3><ul>

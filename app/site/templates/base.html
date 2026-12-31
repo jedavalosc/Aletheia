@@ -21,14 +21,16 @@
 {# Editions and cases have a conversation; ck picks the texts of the cases (D88). #}
 {% set con_chat = ed is defined or caso_chat is defined %}{% set ck = 'case_' if caso_chat is defined else '' %}
 {% set en_casos = path.startswith('casos/') %}
+{% set en_videos = path.startswith('videos/') %}
 {% set en_prop = path == 'proposito.html' %}
 {% macro section_links() %}
-  <a href="{{ root }}/{{ lang }}/index.html"{% if not sub and not en_casos and not en_prop %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
+  <a href="{{ root }}/{{ lang }}/index.html"{% if not sub and not en_casos and not en_videos and not en_prop %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
   {% if casos_tab %}<a href="{{ root }}/{{ lang }}/casos/index.html"{% if en_casos %} aria-current="{{ 'page' if path == 'casos/index.html' else 'true' }}"{% endif %}>{{ t('cases', lang) }}</a>{% endif %}
+  {% if videos %}<a href="{{ root }}/{{ lang }}/videos/index.html"{% if en_videos %} aria-current="page"{% endif %}>{{ t('videos', lang) }}</a>{% endif %}
   {% if intl_tab %}<a href="{{ root }}/{{ lang }}/internacional/index.html"{% if sub %} aria-current="{{ 'page' if path == 'internacional/index.html' else 'true' }}"{% endif %}>{{ t('intl', lang) }}</a>{% endif %}
   {% if con_edicion %}<a href="{{ root }}/{{ lang }}/proposito.html"{% if en_prop %} aria-current="page"{% endif %}>{{ P.nav }}</a>{% endif %}
 {% endmacro %}
-{% set tabs = intl_tab or casos_tab or con_edicion %}
+{% set tabs = intl_tab or casos_tab or videos or con_edicion %}
 {# The bar is the only thing that follows the reader: always above the text, never over it. #}
 <header class="bar"{{ self.night_attrs() }}><div class="wrap">
   <a class="name" href="{{ root }}/{{ lang }}/index.html"><svg class="eye-mark" viewBox="0 0 40 24" aria-hidden="true"><path d="M1.5 12.5C8 4.5 14 1.8 20.5 1.8S33 5.5 38.5 12C32.5 19 26.5 22.2 20 22.2S7.5 19 1.5 12.5Z"/><circle cx="20" cy="12" r="6.6"/><circle class="pupil" cx="20" cy="12" r="2.6"/></svg>Aletheia News <span class="smallcaps">{{ country_name }}</span></a>
