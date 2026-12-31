@@ -111,6 +111,12 @@ class Settings:
     # YouTube channel whose videos the site shows (D86). Empty turns it off (tests).
     youtube_channel_id: str = field(default_factory=lambda: os.environ.get(
         "YOUTUBE_CHANNEL_ID", "UCAYdm3kXDq7K0cOUo2Tb7xg").strip())
+    # Weekly edition by email (D90). Without both, the form and the sends stay off. The key needs full access
+    # (it manages the list). CONTACT_EMAIL is public: privacy page, and where replies to the emails go.
+    resend_api_key: str | None = field(default_factory=lambda: os.environ.get("RESEND_API_KEY", "").strip() or None)
+    contact_email: str | None = field(default_factory=lambda: os.environ.get("CONTACT_EMAIL", "").strip() or None)
+    newsletter_from: str = field(default_factory=lambda: os.environ.get(
+        "NEWSLETTER_FROM", "Aletheia News <semana@aletheia-news.org>"))
     # Header with the visitor's ISO country code set by a CDN in front of the site (Cloudflare: CF-IPCountry).
     # Read only to pick the edition on "/"; never stored or logged (D63).
     geo_header: str = field(default_factory=lambda: os.environ.get("GEO_COUNTRY_HEADER", "cf-ipcountry").lower())

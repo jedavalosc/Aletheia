@@ -192,6 +192,58 @@ async def dispute(body: DisputeIn, request: Request):
     return {"ok": True}
 
 
+class SubscriptionIn(BaseModel):
+    correo: str = Field(max_length=254)
+    paises: list[str] = Field(min_length=1, max_length=10)
+    idioma: str = "es"
+    web: str = Field(default="", max_length=200)  # hidden field: only bots fill it
+
+
+@app.post("/api/suscripcion")
+async def subscription(body: SubscriptionIn, request: Request):
+    """Send the confirmation email. The answer is the same whether or not the address is already subscribed."""
+    from . import newsletter as nl
+    if not nl.enabled():
+        raise HTTPException(503)
+    if body.web:
+        return {"ok": True}
+    correo = nl.valid_email(body.correo)
+    paises = [c for c in nl.site_country_ids() if c in body.paises]
+    if correo is None or not paises:
+        raise HTTPException(422)
+    if not (limiter.allow("suscripcion:" + client_key(request), 10) and limiter.allow("correo:" + correo.lower(), 3)
+            and nl.daily_cap.take()):
+        raise HTTPException(429)
+    try:
+        await run_in_threadpool(nl.send_confirmation, correo, paises, body.idioma if body.idioma in LANGS else "es")
+    except nl.NewsletterError as e:
+        log.error("subscription email not sent: %s", e)
+        raise HTTPException(502) from None
+    return {"ok": True}
+
+
+class ConfirmationIn(BaseModel):
+    token: str = Field(max_length=1000)
+
+
+@app.post("/api/suscripcion/confirmar")
+async def confirm_subscription(body: ConfirmationIn, request: Request):
+    from . import newsletter as nl
+    if not nl.enabled():
+        raise HTTPException(503)
+    if not limiter.allow("confirmar:" + client_key(request), 20):
+        raise HTTPException(429)
+    data = nl.read_token(body.token)
+    if data is None:
+        raise HTTPException(422)
+    try:
+        await run_in_threadpool(nl.subscribe, *data)
+    except nl.NewsletterError as e:
+        log.error("subscription not saved: %s", e)
+        raise HTTPException(502) from None
+    return {"ok": True}
+
+
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}

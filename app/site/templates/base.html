@@ -63,6 +63,7 @@
 {% block main %}{% endblock %}
 </main>
 {% block panel %}{% endblock %}
+{% if newsletter %}{% include "_subscribe.html" %}{% endif %}
 <footer class="site"><div class="wrap">
 {% if ed is defined %}
   <p>{{ t('edition_n', lang, n=ed.numero) }} · {{ t('week', lang) }}: {{ ed.semana }} · {{ t('cutoff', lang) }}: {{ ed.corte }}. {{ t('cutoff_note', lang, d=ed.corte_dia) }}</p>
@@ -71,6 +72,7 @@
 {% if ed is defined %}
   <p><a href="{{ root }}/{{ lang }}/{{ sub }}metodologia.html">{{ t('methodology', lang) }}</a> · <a href="{{ root }}/{{ lang }}/{{ sub }}metodologia.html#indice">{{ t('media_index', lang) }}</a> · <a href="{{ root }}/{{ lang }}/{{ sub }}contestar.html">{{ t('dispute_long', lang) }}</a></p>
 {% endif %}
+  <p><a href="{{ root }}/{{ lang }}/privacidad.html">{{ {'pt': 'Privacidade', 'es': 'Privacidad', 'en': 'Privacy'}[lang] }}</a></p>
 </div></footer>
 {% if con_chat %}
 <section class="pan chat" id="chat" aria-labelledby="chat-h" role="dialog">

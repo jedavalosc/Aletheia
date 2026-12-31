@@ -240,4 +240,11 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - **Sin modelo**, o si la respuesta se rechaza dos veces, muestra los párrafos más cercanos a la pregunta, palabra por palabra.
 - **Datos.** `chat_session` y `chat_suggestion` admiten un caso en lugar de una edición (migración 0010).
 
+**D90. Suscripción semanal por correo.** El 30/12/2026 el editor pidió que los lectores puedan recibir Aletheia cada semana y eligió Resend. Instrucciones en `docs/suscripcion.md`.
+- **Confirmación.** Nadie entra en la lista sin tocar el enlace de un correo. Hasta entonces, la dirección viaja solo dentro de ese enlace firmado, después del `#`, así que no llega a los registros del servidor ni a la analítica. Confirmar pide un toque más en el sitio, porque algunos correos abren los enlaces por su cuenta.
+- **Dónde está la lista.** En Resend, un segmento por país. La base de datos no guarda direcciones, y el sitio puede recibir suscripciones aunque la base esté caída.
+- **Envío.** Cada país recibe su última edición publicada, en su idioma, con un caso si salió uno en la semana y hasta tres noticias de Internacional. El editor programa cada envío desde el panel; no hay envío automático.
+- **Límites.** Tres pedidos por dirección y diez por conexión cada hora, y 90 confirmaciones al día, porque el plan gratuito de Resend envía 100. Los contadores viven en memoria y se reinician con el servidor.
+- **Privacidad.** Página nueva en cada país, enlazada al pie. No se miden aperturas ni clics.
+
 **D91. Página de propósito.** El 31/12/2026 el editor pidió una ventana que explique por qué, cómo y qué hace Aletheia (el círculo de oro de Simon Sinek). Cada país con edición tiene ahora `proposito.html`, una pestaña "Propósito" y una franja corta en la portada. Los tres anillos se dibujan como partes del ojo: la pupila es el porqué, el iris el cómo y el contorno el qué. Los textos viven en `app/purpose_text.py`. Son promesas al lector: si cambia una regla del código, cambia el texto. La página dice también lo que falta; el aviso de que los medios no están clasificados desaparece solo cuando el eje principal tiene medios.

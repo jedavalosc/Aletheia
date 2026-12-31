@@ -1,0 +1,30 @@
+{# Weekly edition by email (D90). Shown only when Resend is configured. #}
+{% set L = {
+ 'pt': {'h': 'Receba a Aletheia toda semana', 'p': 'A edição do seu país, aos domingos, no seu e-mail. Grátis e sem anúncios.', 'l': 'Seu e-mail', 'b': 'Assinar', 'c': 'Países',
+        'n': 'Pedimos que você confirme por e-mail. A lista fica guardada na Resend, um serviço fora do seu país. Você pode cancelar em qualquer envio.', 'pr': 'Privacidade',
+        'ok': 'Pronto. Abra o e-mail que enviamos e confirme sua assinatura.', 'bad': 'Confira o endereço e escolha ao menos um país.', 'many': 'Recebemos muitos pedidos hoje. Tente de novo amanhã.', 'err': 'Não foi possível enviar agora. Tente de novo mais tarde.'},
+ 'es': {'h': 'Recibe Aletheia cada semana', 'p': 'La edición de tu país, los domingos, en tu correo. Gratis y sin anuncios.', 'l': 'Tu correo', 'b': 'Suscribirme', 'c': 'Países',
+        'n': 'Te pediremos confirmar por correo. La lista se guarda en Resend, un servicio fuera de tu país. Puedes darte de baja en cualquier envío.', 'pr': 'Privacidad',
+        'ok': 'Listo. Abre el correo que te enviamos y confirma tu suscripción.', 'bad': 'Revisa la dirección y elige al menos un país.', 'many': 'Hoy recibimos muchos pedidos. Inténtalo de nuevo mañana.', 'err': 'No fue posible enviarlo ahora. Inténtalo más tarde.'},
+ 'en': {'h': 'Get Aletheia every week', 'p': 'Your country\'s edition, on Sundays, in its own language. Free and without ads.', 'l': 'Your email', 'b': 'Subscribe', 'c': 'Countries',
+        'n': 'We will ask you to confirm by email. The list is kept at Resend, a service outside your country. You can unsubscribe from any issue.', 'pr': 'Privacy',
+        'ok': 'Done. Open the email we sent you and confirm your subscription.', 'bad': 'Check the address and choose at least one country.', 'many': 'We received many requests today. Try again tomorrow.', 'err': 'It could not be sent right now. Try again later.'}}[lang] %}
+<section class="suscripcion" id="suscripcion" aria-labelledby="sus-h"><div class="wrap">
+  <div><h2 id="sus-h">{{ L.h }}</h2><p>{{ L.p }}</p></div>
+  <form id="sus-form" novalidate>
+    <label for="sus-correo">{{ L.l }}</label>
+    <div class="sus-fila"><input id="sus-correo" name="correo" type="email" autocomplete="email" maxlength="254" required><button type="submit">{{ L.b }}</button></div>
+    <input class="sr" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+    {% if countries|length > 1 %}<fieldset><legend>{{ L.c }}</legend>{% for c in countries %}<label><input type="checkbox" name="pais" value="{{ c.id }}"{% if c.id == country_id %} checked{% endif %}> {{ c.names[lang] }}</label>{% endfor %}</fieldset>
+    {% else %}<input type="hidden" name="pais" value="{{ country_id }}">{% endif %}
+    <p class="small">{{ L.n }} <a href="{{ root }}/{{ lang }}/privacidad.html">{{ L.pr }}</a></p>
+    <p id="sus-estado" role="status" aria-live="polite"></p>
+  </form>
+</div></section>
+<script>
+(function(){var f=document.getElementById("sus-form"),st=document.getElementById("sus-estado"),b=f.querySelector("button");
+f.addEventListener("submit",function(e){e.preventDefault();var d=new FormData(f);b.disabled=true;st.textContent="…";
+fetch("/api/suscripcion",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({correo:d.get("correo"),paises:d.getAll("pais"),idioma:{{ lang|tojson }},web:d.get("web")})})
+.then(function(r){st.textContent=r.ok?{{ L.ok|tojson }}:r.status===422?{{ L.bad|tojson }}:r.status===429?{{ L.many|tojson }}:{{ L.err|tojson }};if(r.ok)f.reset();})
+.catch(function(){st.textContent={{ L.err|tojson }};}).then(function(){b.disabled=false;});});})();
+</script>

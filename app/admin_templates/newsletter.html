@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block main %}
+<h1>E-mail semanal</h1>
+{% if not ligado %}<p>Desligado. Para ligar, defina RESEND_API_KEY e CONTACT_EMAIL no Render (docs/suscripcion.md).</p>{% endif %}
+{% if not mail %}<p>{{ pais_nombre }} ainda não tem edição publicada: não há e-mail para enviar.</p>{% else %}
+<p>Edição {{ mail.numero }}{% if mail.publicada %}, publicada em {{ mail.publicada.strftime('%d/%m/%Y') }}{% endif %}. Assunto: <b>{{ mail.subject }}</b></p>
+{% if ligado %}
+{% if erro %}<p class="bad">{{ erro }}</p>{% endif %}
+<form class="inline" method="post" action="/admin/correo/prueba"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="para" type="email" placeholder="Seu e-mail" required><button>Enviar um teste</button></form>
+{% if feito %}<p class="ok">Esta edição já está no Resend ({{ feito.status }}). Para cancelar um envio programado, use o painel do Resend.</p>
+{% elif mail.demo %}<p class="bad">Edição de demonstração: não pode ser enviada aos assinantes.</p>
+{% else %}<form class="inline" method="post" action="/admin/correo/programar"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="numero" value="{{ mail.numero }}"><button>Programar para {{ quando.strftime('%d/%m/%Y às %H:%M') }} (hora de {{ pais_nombre }})</button></form>{% endif %}
+{% endif %}
+<iframe title="Prévia" sandbox srcdoc="{{ mail.html }}" style="width:100%;max-width:640px;height:900px;border:1px solid #D9D4CA;background:#fff"></iframe>
+{% endif %}{% endblock %}
