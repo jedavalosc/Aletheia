@@ -160,4 +160,4 @@ def test_csp_allows_umami():
     from fastapi.testclient import TestClient
     from app.main import app
     csp = TestClient(app).get("/healthz").headers.get("content-security-policy", "")
-    assert "script-src 'self' 'unsafe-inline' https://cloud.umami.is" in csp and "https://api-gateway.umami.dev" in csp
+    assert "script-src 'self' 'unsafe-inline' https://cloud.umami.is" in csp and " https://gateway.umami.is " in csp
