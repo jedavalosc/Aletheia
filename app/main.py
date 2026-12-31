@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from . import models as m
 from .admin import router as admin_router
+from .chat.cases import handle_case
 from .chat.service import handle
 from .chat.store import limiter, purge_expired
 from .config import LANGS, get_settings
@@ -118,6 +119,7 @@ class ChatIn(BaseModel):
     pais: str | None = Field(default=None, max_length=2)  # BR, PE, BO, AR; default: COUNTRY
     edicao: int | None = None
     evento: str | None = None
+    caso: str | None = Field(default=None, max_length=120)  # a case page (D88); edition and event are ignored
     modo_factual: bool = False
     sessao: str | None = None
 
@@ -134,6 +136,8 @@ async def chat(body: ChatIn, request: Request):
 
     def work():
         with session() as s:
+            if body.caso:
+                return handle_case(s, body.pergunta, lang, body.caso, body.sessao)
             return handle(s, body.pergunta, lang, body.edicao, body.evento, body.modo_factual, body.sessao,
                           body.pais)
 
@@ -146,7 +150,7 @@ async def chat(body: ChatIn, request: Request):
             yield _sse("error", {"mensagem": t("chat_unavailable", lang)})
             return
         if ans is None:
-            yield _sse("error", {"mensagem": t("no_edition", lang)})
+            yield _sse("error", {"mensagem": t("chat_unavailable" if body.caso else "no_edition", lang)})
             return
         yield _sse("session", {"sessao": sid})
         # Segments are streamed only after the whole answer passed verification.

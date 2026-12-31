@@ -23,6 +23,8 @@
 <div class="cr caso">
   <article class="chron relato">
 {{ tx.html }}
+  <aside class="invita"><h2>{{ t('case_chat_invite_h', lang) }}</h2><p>{{ t('case_chat_invite', lang) }}</p>
+    <button class="pregunta" type="button" data-chat-open>{{ t('case_chat_open', lang) }}</button></aside>
   <p class="ui small muted">{{ t('case_authors', lang) }}{% if contestar %} <a href="{{ root }}/{{ lang }}/contestar.html?ref=casos/{{ case.slug }}">{{ t('dispute_long', lang) }}</a>{% endif %}</p>
   </article>
   <nav class="mar origenes toc" aria-labelledby="toc-h"><h2 id="toc-h">{{ t('case_toc', lang) }}</h2>

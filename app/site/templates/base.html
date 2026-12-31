@@ -18,6 +18,8 @@
 </head>
 <body>
 <a class="skip" href="#main">{{ t('skip', lang) }}</a>
+{# Editions and cases have a conversation; ck picks the texts of the cases (D88). #}
+{% set con_chat = ed is defined or caso_chat is defined %}{% set ck = 'case_' if caso_chat is defined else '' %}
 {% set en_casos = path.startswith('casos/') %}
 {% macro section_links() %}
   <a href="{{ root }}/{{ lang }}/index.html"{% if not sub and not en_casos %} aria-current="{{ 'page' if path == 'index.html' else 'true' }}"{% endif %}>{{ country_name }}</a>
@@ -33,7 +35,7 @@
   {% if countries|length > 1 %}<nav class="paises" aria-label="{{ t('countries', lang) }}">{% for c in countries %}<a href="{{ c.root }}/{{ nav_lang(lang, c.source_lang) }}/{{ sub }}index.html"{% if c.root == root %} aria-current="true"{% endif %}>{{ c.names[lang] }}</a> {% endfor %}<a href="/?elegir">{{ t('all_countries', lang) }}</a></nav>{% endif %}
   <nav class="idiomas" aria-label="{{ t('language', lang) }}">{% for l in page_langs or LANGS %}<a href="{{ root }}/{{ l }}/{{ path }}" hreflang="{{ l }}" lang="{{ l }}"{% if l == lang %} aria-current="true"{% endif %}>{{ {'pt': 'Português', 'es': 'Español', 'en': 'English'}[l] }}</a>{% endfor %}</nav>
   </div></details>
-  {% if ed is defined %}<button class="pill" id="chat-open" type="button" title="{{ t('chat_open', lang) }}" aria-expanded="false" aria-controls="chat">{{ t('chat_ask', lang) }}</button>{% endif %}
+  {% if con_chat %}<button class="pill" id="chat-open" type="button" title="{{ t(ck + 'chat_open', lang) }}" aria-expanded="false" aria-controls="chat">{{ t('chat_ask', lang) }}</button>{% endif %}
 </div></header>
 <div class="night{% block night_class %}{% endblock %}"{% block night_attrs %}{% endblock %}>
 {# On a phone the sections do not fit in the bar: they get their own row, in sight. #}
@@ -68,20 +70,21 @@
 {% endif %}
   <p><a href="{{ root }}/{{ lang }}/privacidad.html">{{ {'pt': 'Privacidade', 'es': 'Privacidad', 'en': 'Privacy'}[lang] }}</a></p>
 </div></footer>
-{% if ed is defined %}
+{% if con_chat %}
 <section class="pan chat" id="chat" aria-labelledby="chat-h" role="dialog">
-  <header><h2 id="chat-h">{{ t('chat_title', lang) }}</h2><button class="ic" type="button" data-close aria-label="{{ t('chat_close', lang) }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
+  <header><h2 id="chat-h">{{ t(ck + 'chat_title', lang) }}</h2><button class="ic" type="button" data-close aria-label="{{ t('chat_close', lang) }}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></header>
   <div class="pan-body log" tabindex="0" role="log" aria-live="polite">
-    <p class="intro">{{ t('chat_intro', lang) }} {{ t('cutoff', lang) }}: {{ ed.corte }}.</p>
+    <p class="intro">{{ t(ck + 'chat_intro', lang) }}{% if ed is defined %} {{ t('cutoff', lang) }}: {{ ed.corte }}.{% endif %}</p>
+    {% if sugeridas %}<ul class="sugeridas">{% for q in sugeridas %}<li><button type="button" data-ask>{{ q }}</button></li>{% endfor %}</ul>{% endif %}
   </div>
   <p class="privacy">{{ t('chat_privacy', lang, d=retention, law=privacy_law) }}</p>
-  <form><label class="sr" for="chat-q">{{ t('chat_placeholder', lang) }}</label>
-    <textarea id="chat-q" rows="2" maxlength="800" placeholder="{{ t('chat_placeholder', lang) }}"></textarea>
+  <form><label class="sr" for="chat-q">{{ t(ck + 'chat_placeholder', lang) }}</label>
+    <textarea id="chat-q" rows="2" maxlength="800" placeholder="{{ t(ck + 'chat_placeholder', lang) }}"></textarea>
     <button type="submit">{{ t('chat_send', lang) }}</button></form>
 </section>
-<script>window.ALETHEIA={lang:{{ lang|tojson }},edition:{{ ed.numero|tojson }},event:{% block event_slug %}null{% endblock %},claimsUrl:"{{ root }}/{{ lang }}/{{ sub }}claims.json",country:{{ (chat_country or country_id)|tojson }},
+<script>window.ALETHEIA={lang:{{ lang|tojson }},edition:{{ (ed.numero if ed is defined else none)|tojson }},caso:{{ caso_chat|default(none)|tojson }},event:{% block event_slug %}null{% endblock %},claimsUrl:"{{ root }}/{{ lang }}/{{ sub }}claims.json",country:{{ (chat_country or country_id)|tojson }},
 verifying:{{ t('chat_verifying', lang)|tojson }},unavailable:{{ t('chat_unavailable', lang)|tojson }},
-segLabels:{fato:{{ t('seg_fato', lang)|tojson }},interpretacao:{{ t('seg_interpretacao', lang)|tojson }},metodologia:{{ t('seg_metodologia', lang)|tojson }},cobertura:{{ t('seg_cobertura', lang)|tojson }}}};</script>
+segLabels:{fato:{{ t('seg_fato', lang)|tojson }},interpretacao:{{ t('seg_interpretacao', lang)|tojson }},metodologia:{{ t('seg_metodologia', lang)|tojson }},cobertura:{{ t('seg_cobertura', lang)|tojson }},caso:{{ t('seg_caso', lang)|tojson }},mirada:{{ t('seg_mirada', lang)|tojson }}}};</script>
 {% endif %}
 <script src="{{ asset('aletheia.js') }}" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>

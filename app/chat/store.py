@@ -15,10 +15,10 @@ from .. import models as m
 from ..config import get_settings
 
 
-def new_session(s: Session, edition_id: int, lang: str, factual: bool) -> str:
+def new_session(s: Session, edition_id: int | None, lang: str, factual: bool, case_slug: str | None = None) -> str:
     sid = str(uuid.uuid4())
     days = get_settings().chat_retention_days
-    s.add(m.ChatSession(id=sid, edition_id=edition_id, idioma=lang, modo_factual=factual,
+    s.add(m.ChatSession(id=sid, edition_id=edition_id, case_slug=case_slug, idioma=lang, modo_factual=factual,
                         expira_en=datetime.now(timezone.utc) + timedelta(days=days)))
     s.flush()
     return sid
