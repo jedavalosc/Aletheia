@@ -279,6 +279,19 @@ td.num{font-variant-numeric:tabular-nums}
 .seg-lbl{display:block;margin-top:12px;font-size:var(--t1);color:var(--grey-2)}
 .cite{margin-left:4px;padding:4px 6px;border:1px solid var(--accent);border-radius:6px;background:none;font:400 var(--t1)/1 var(--ui);color:var(--accent)}
 .cite-body{display:block;margin:8px 0;padding:12px 16px;border-radius:12px;background:var(--soft);font-size:var(--t1);color:var(--grey-1)}
+.sugeridas{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.sugeridas li{margin:0}
+.sugeridas button{min-height:44px;padding:10px 16px;border:1px solid var(--grey-2);border-radius:16px;background:none;color:var(--ink);font:400 var(--t2)/1.4 var(--ui);text-align:left}
+.sugeridas button:hover{background:var(--soft)}
+.msg.a .pasajes{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-size:var(--t1)}
+.pasajes a{padding:4px 0}
+.pasajes a::before{content:"→ "}
+.citado{background:var(--soft);box-shadow:0 0 0 8px var(--soft);border-radius:4px;outline:0}
+.invita{margin:56px 0 32px;padding:24px;border-radius:16px;background:var(--soft)}
+.relato .invita h2{margin:0 0 8px;font-size:var(--t4)}
+.invita p{margin:0 0 16px}
+.invita .pregunta{min-height:44px;padding:0 20px;border:0;border-radius:99px;background:var(--ink);color:var(--bg);font:600 var(--t2)/1.2 var(--ui)}
+html:not(.js) .invita{display:none}
 .chat .privacy{margin:0;padding:8px 24px;font-size:var(--t1);line-height:1.45;color:var(--grey-2)}
 .chat form{display:flex;gap:8px;padding:8px 16px 16px}
 .chat textarea{flex:1;min-width:0;min-height:48px;padding:12px 16px;resize:none;border:1px solid var(--grey-2);border-radius:16px;background:var(--bg);color:var(--ink);font:400 1rem/1.4 var(--ui)}
@@ -446,4 +459,4 @@ footer.site p{margin:0 0 8px}
 }
 @media (max-width:350px){.bar .wrap{gap:8px}.bar .eye-mark{width:28px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-@media print{.bar,.pan,.sw,.hint,.seg,.fila{display:none!important}}
+@media print{.invita,.bar,.pan,.sw,.hint,.seg,.fila{display:none!important}}
