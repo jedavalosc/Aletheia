@@ -275,13 +275,14 @@ etapas:
   - id: chat
     estado: implementado
     ejecutor: agente
-    agentes: [chat]
-    codigo: [app/chat/service.py::handle, app/chat/service.py::answer, app/chat/service.py::retrieve, app/chat/corpus.py::build_corpus]
+    agentes: [chat, chat_casos]
+    codigo: [app/chat/service.py::handle, app/chat/service.py::answer, app/chat/service.py::retrieve, app/chat/corpus.py::build_corpus, app/chat/cases.py::handle_case]
     pantalla: POST /api/chat
-    compuertas: [verificador_chat, presupuesto_chat]
+    compuertas: [verificador_chat, verificador_chat_casos, presupuesto_chat]
     pruebas:
       - tests/test_demo_e2e.py::test_chat_offline_answers_are_verified
       - tests/test_demo_e2e.py::test_chat_verifier_rejects_bad_answers
+      - tests/test_case_chat.py::test_verifier_keeps_the_answer_inside_the_case
       - evals/run_eval.py
     spec: ["encargo §9"]
     sigue_a: [sitio]
@@ -360,6 +361,16 @@ agentes:
     prompt_version: app/chat/prompt.py::PROMPT_VERSION
     llamada: app/chat/service.py::call_model
     compuertas: [verificador_chat, presupuesto_chat]
+    cola: []
+
+  - id: chat_casos
+    etapa: chat
+    estado: implementado
+    rol_modelo: chat
+    prompt: app/chat/cases.py::CASE_SYSTEM
+    prompt_version: app/chat/cases.py::CASE_PROMPT_VERSION
+    llamada: app/chat/service.py::call_model
+    compuertas: [verificador_chat_casos, presupuesto_chat]
     cola: []
 
   - id: redactor
@@ -493,6 +504,9 @@ compuertas:
   - id: verificador_chat
     codigo: [app/chat/verify.py::verify_answer]
     pruebas: [tests/test_demo_e2e.py::test_chat_verifier_rejects_bad_answers, tests/test_demo_e2e.py::test_chat_offline_answers_are_verified]
+  - id: verificador_chat_casos
+    codigo: [app/chat/cases.py::verify_case_answer]
+    pruebas: [tests/test_case_chat.py::test_verifier_keeps_the_answer_inside_the_case]
   - id: presupuesto_chat
     codigo: [app/chat/store.py::budget_left, app/main.py::chat]
     pruebas: []

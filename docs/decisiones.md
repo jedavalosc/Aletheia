@@ -232,3 +232,10 @@ Registro de las decisiones que el prompt dejó abiertas o que la implementación
 - Si el modelo no responde, va a Internacional lo que la mayoría de los medios publicó en su sección de mundo, siempre que ningún titular nombre al país.
 - Los casos dudosos quedan en la cola del editor (`exterior_duvidoso`), que puede devolverlos a la página nacional.
 - El editor puede retirar una noticia del exterior de una edición ya publicada (**Retirar: notícia do exterior**). El sitio se regenera en el momento y en la dirección de la nota queda un aviso con la fecha y el motivo. Se puede deshacer. Es la única razón por la que se retira algo ya publicado (D71), y rige el mínimo de seis eventos.
+
+**D88. Conversación en los casos.** El 30/12/2026 el editor pidió que los casos tuvieran un chat para preguntar a la edición de Aletheia. Reusa el de las crónicas (panel, límite por IP, presupuesto diario, retención de 30 días, un reintento), con otra fuente: el texto del caso, y solo ese.
+- **Fuente.** Cada párrafo y cada fila de tabla del caso es un pasaje con su ancla en la página. El modelo recibe el caso entero, unas 5.000 a 8.000 fichas, y la respuesta enlaza a las secciones que cita.
+- **Verificador** (`app/chat/cases.py`). Un caso no tiene afirmaciones atómicas, así que se comprueba contra los pasajes: toda respuesta cita alguno, sus números están en los citados, y los nombres propios y las citas textuales están en el caso. No prueba que la paráfrasis sea fiel; el enlace al párrafo deja comprobarlo.
+- **Opinión.** Lo que sale de "La mirada de Aletheia" se rotula como opinión editorial y no se mezcla con hechos en un mismo segmento. La conversación no agrega opiniones propias.
+- **Sin modelo**, o si la respuesta se rechaza dos veces, muestra los párrafos más cercanos a la pregunta, palabra por palabra.
+- **Datos.** `chat_session` y `chat_suggestion` admiten un caso en lugar de una edición (migración 0010).

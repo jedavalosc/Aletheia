@@ -764,10 +764,13 @@ class Translation(Base):
 # ---------------------------------------------------------------- conversation
 
 class ChatSession(Base):
-    """No persistent reader identifier: a random id lives only in the tab."""
+    """No persistent reader identifier: a random id lives only in the tab.
+    A conversation is about one edition or about one case (D88)."""
     __tablename__ = "chat_session"
+    __table_args__ = (CheckConstraint("(edition_id IS NULL) <> (case_slug IS NULL)", name="ck_chat_session_subject"),)
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
-    edition_id: Mapped[int] = mapped_column(ForeignKey("edition.id"))
+    edition_id: Mapped[int | None] = mapped_column(ForeignKey("edition.id"), nullable=True)
+    case_slug: Mapped[str | None] = mapped_column(String(120), nullable=True)  # folder name in app/casos/
     idioma: Mapped[str] = mapped_column(String(5))
     modo_factual: Mapped[bool] = mapped_column(Boolean, default=False)
     creado_en: Mapped[datetime] = _now()
@@ -791,7 +794,8 @@ class ChatSuggestion(Base):
     Stored without any session link or personal data."""
     __tablename__ = "chat_suggestion"
     id: Mapped[int] = mapped_column(primary_key=True)
-    edition_id: Mapped[int] = mapped_column(ForeignKey("edition.id"))
+    edition_id: Mapped[int | None] = mapped_column(ForeignKey("edition.id"), nullable=True)
+    case_slug: Mapped[str | None] = mapped_column(String(120), nullable=True)
     texto: Mapped[str] = mapped_column(Text)
     estado: Mapped[str] = mapped_column(String(20), default="pendiente")
     creado_en: Mapped[datetime] = _now()
