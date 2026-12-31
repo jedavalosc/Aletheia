@@ -12,13 +12,14 @@ from app.countries import profile
 class FakeResend:
     def __init__(self):
         self.sent, self.contacts, self.segments, self.broadcasts, self.log, self.fail = [], {}, {}, [], [], None
+        self.topics, self.message = {}, "lector@ex.com"
 
     def __call__(self, method, url, json=None, timeout=None, headers=None):
         assert headers["Authorization"] == "Bearer re_test"
         path = url.removeprefix(nl.API).split("?")[0]
         self.log.append((method, path))
         if self.fail:
-            return httpx.Response(self.fail, json={"name": "boom", "message": "lector@ex.com"})
+            return httpx.Response(self.fail, json={"name": "boom", "message": self.message})
         parts = path.strip("/").split("/")
         ok = lambda d: httpx.Response(200, json=d)  # noqa: E731
         if path == "/emails":
@@ -26,16 +27,24 @@ class FakeResend:
             return ok({"id": "e"})
         if path == "/segments":
             if method == "POST":
-                self.segments[json["name"]] = "id-" + json["name"][-2:]
+                if len(self.segments) == 3:  # the free plan's limit
+                    return httpx.Response(403, json={"name": "validation_error", "message": "segment limit"})
+                self.segments[json["name"]] = "seg-" + json["name"]
                 return ok({"id": self.segments[json["name"]]})
             return ok({"data": [{"name": n, "id": i} for n, i in self.segments.items()], "has_more": False})
+        if path == "/topics":
+            if method == "POST":
+                assert json["default_subscription"] == "opt_out"
+                self.topics[json["name"]] = json["name"].removeprefix("Aletheia ")
+                return ok({"id": self.topics[json["name"]]})
+            return ok({"data": [{"name": n, "id": i} for n, i in self.topics.items()], "has_more": False})
         if path == "/broadcasts":
             if method == "POST":
                 self.broadcasts.append({**json, "id": "b", "status": "scheduled"})
                 return ok({"id": "b"})
             return ok({"data": self.broadcasts, "has_more": False})
         if path == "/contacts":
-            self.contacts[json["email"]] = {"unsubscribed": False, "segs": {x["id"] for x in json["segments"]}}
+            self.contacts[json["email"]] = {"unsubscribed": False, "segs": {x["id"] for x in json["segments"]}, "topics": self.opted(json["topics"])}
             return ok({"id": "c"})
         who = parts[1].replace("%40", "@").replace("%2B", "+")
         c = self.contacts.get(who)
@@ -45,10 +54,18 @@ class FakeResend:
             if method == "PATCH":
                 c.update(json)
             return ok({"id": "c", "email": who})
+        if parts[2] == "topics":
+            assert method == "PATCH"
+            c["topics"] = self.opted(json)
+            return ok({"id": "c"})
         if len(parts) == 3:
             return ok({"data": [{"id": i} for i in c["segs"]], "has_more": False})
         (c["segs"].add if method == "POST" else c["segs"].discard)(parts[3])
         return ok({})
+
+    @staticmethod
+    def opted(topics):
+        return {x["id"] for x in topics if x["subscription"] == "opt_in"}
 
 
 @pytest.fixture
@@ -58,7 +75,7 @@ def resend(monkeypatch):
     monkeypatch.setenv("CONTACT_EMAIL", "contacto@ex.com")
     monkeypatch.setenv("PUBLIC_BASE_URL", "https://ex.com")
     monkeypatch.setattr(nl.httpx, "request", fake)
-    monkeypatch.setattr(nl, "_segments", {})
+    monkeypatch.setattr(nl, "_audience", {})
     monkeypatch.setattr(nl, "daily_cap", nl._DailyCap())
     from app.chat.store import limiter
     limiter.hits.clear()
@@ -88,14 +105,28 @@ def test_nobody_is_added_until_they_confirm(resend, client):
     assert mail["to"] == ["lector+a@ex.com"] and "https://ex.com/pe/es/confirmar.html#" in mail["html"]
     r = client.post("/api/suscripcion/confirmar", json={"token": link_token(mail)})
     assert r.status_code == 200
-    assert resend.contacts["lector+a@ex.com"]["segs"] == {"id-PE"}
+    assert resend.contacts["lector+a@ex.com"] == {"unsubscribed": False, "segs": {"seg-Aletheia"}, "topics": {"Perú"}}
 
 
 def test_confirming_again_changes_countries_and_undoes_an_unsubscription(resend):
     nl.subscribe("a@ex.com", ["PE", "BO"])
     resend.contacts["a@ex.com"]["unsubscribed"] = True
     nl.subscribe("a@ex.com", ["BO", "AR"])
-    assert resend.contacts["a@ex.com"] == {"unsubscribed": False, "segs": {"id-BO", "id-AR"}}
+    assert resend.contacts["a@ex.com"] == {"unsubscribed": False, "segs": {"seg-Aletheia"}, "topics": {"Bolivia", "Argentina"}}
+
+
+def test_a_full_free_plan_still_takes_subscribers(resend):
+    """The three segments may already be taken, two of them by the first version of this code."""
+    resend.segments = {"General": "g", "Aletheia BR": "br", "Aletheia PE": "pe"}
+    nl.subscribe("a@ex.com", ["AR"])
+    assert resend.contacts["a@ex.com"]["segs"] == {"br"} and resend.contacts["a@ex.com"]["topics"] == {"Argentina"}
+    assert len(resend.segments) == 3 and len(resend.topics) == 4
+
+
+def test_a_send_only_key_is_named(resend):
+    resend.fail, resend.message = 401, "restricted_api_key"
+    with pytest.raises(nl.NewsletterError, match="Full access"):
+        nl.subscribe("a@ex.com", ["PE"])
 
 
 @pytest.mark.parametrize("token", ["", "x", "x.y", "ñ.ñ"])
@@ -169,7 +200,7 @@ def test_an_edition_is_scheduled_once(resend):
     mail = {"name": "PE edición 1", "subject": "s", "html": "h", "text": "t"}
     at = nl.schedule(mail, profile("PE"))
     b = resend.broadcasts[0]
-    assert b["segment_id"] == "id-PE" and b["send"] is True and at.weekday() == 6 and b["scheduled_at"].endswith("13:00:00.000Z")
+    assert b["segment_id"] == "seg-Aletheia" and b["topic_id"] == "Perú" and b["send"] is True and at.weekday() == 6 and b["scheduled_at"].endswith("13:00:00.000Z")
     with pytest.raises(nl.NewsletterError, match="já foi"):
         nl.schedule(mail, profile("PE"))
     assert len(resend.broadcasts) == 1

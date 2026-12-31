@@ -516,9 +516,10 @@ def newsletter_page(request: Request, user: str = Depends(editor), pais: str = D
     done = error = None
     with session() as s:
         mail = nl.compose(s, p)
-    if mail and nl.enabled():
+    if nl.enabled():
         try:
-            done = nl.sent_broadcast(mail["name"])
+            nl.audience()  # shows here, and not to a reader, what Resend refuses
+            done = nl.sent_broadcast(mail["name"]) if mail else None
         except nl.NewsletterError as e:
             error = str(e)
     return page("newsletter.html", user, pais=pais, mail=mail, ligado=nl.enabled(), feito=done, erro=error,

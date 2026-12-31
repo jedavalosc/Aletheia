@@ -13,6 +13,10 @@ Los lectores dejan su correo en el sitio, lo confirman y reciben la edición de 
    - `NEWSLETTER_FROM` (opcional): remitente. Por defecto, `Aletheia News <semana@aletheia-news.org>`.
 5. En la página de baja de Resend, escribir el texto en español y portugués: es una sola para todos los países.
 
+6. Abrir `/admin/correo`: crea la lista en Resend y, si Resend rechaza algo, muestra el motivo en rojo.
+
+La lista es un segmento de Resend cuyo nombre empieza por "Aletheia", y cada país es un tema ("topic"). No borrar ninguno de ellos en Resend.
+
 Sin `RESEND_API_KEY` y `CONTACT_EMAIL`, el formulario no aparece y no se envía nada.
 
 ## Cada semana

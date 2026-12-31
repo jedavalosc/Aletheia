@@ -1,6 +1,6 @@
 """Weekly edition by email (D90): subscription with confirmation, and one broadcast per country and week.
 
-Resend keeps the list, one segment per country; this server and its database never store an address. Before the
+Resend keeps the list: one segment, and one topic per country (its free plan allows only three segments). This server and its database never store an address. Before the
 reader confirms, the address travels only inside the signed link of the confirmation email. Everything stays off
 until RESEND_API_KEY and CONTACT_EMAIL are set."""
 from __future__ import annotations
@@ -68,7 +68,7 @@ def enabled() -> bool:
     return bool(st.resend_api_key and st.contact_email)
 
 
-def _call(method: str, path: str, body: dict | None = None, ok404: bool = False, **headers) -> dict | None:
+def _call(method: str, path: str, body: dict | list | None = None, ok404: bool = False, **headers) -> dict | None:
     st = get_settings()
     for attempt in (1, 2, 3):
         try:
@@ -83,10 +83,13 @@ def _call(method: str, path: str, body: dict | None = None, ok404: bool = False,
         return None
     if r.status_code >= 400:
         try:
-            name = str(r.json().get("name", ""))[:60]
-        except ValueError:
-            name = ""
-        raise NewsletterError(f"Resend: {r.status_code} {name}".strip())
+            d = r.json()
+            why = f"{d.get('name', '')}: {d.get('message', '')}"
+        except (ValueError, AttributeError):
+            why = ""
+        if "restricted_api_key" in why:
+            why = "a chave só permite enviar; crie outra com Full access e troque RESEND_API_KEY no Render"
+        raise NewsletterError(f"Resend: {r.status_code} {EMAIL.sub('[e-mail]', why)[:300]}".strip())
     return r.json() if r.content else {}
 
 
@@ -149,12 +152,9 @@ def send_confirmation(email: str, countries: list[str], lang: str) -> None:
         "text": f"{x['confirm_h']}\n\n{lead}\n\n{x['confirm_b']}: {link}\n\n{x['confirm_x']}\n"})
 
 
-_segments: dict[str, str] = {}
-_segments_lock = threading.Lock()
-
-
-def segment_name(country: str) -> str:
-    return f"Aletheia {country}"
+LIST_NAME = "Aletheia"
+_audience: dict = {}
+_audience_lock = threading.Lock()
 
 
 def _pages(path: str):
@@ -167,31 +167,36 @@ def _pages(path: str):
         after = f"&after={page['data'][-1]['id']}"
 
 
-def segments() -> dict[str, str]:
-    """{country: Resend segment id}, creating the ones that are missing."""
-    with _segments_lock:
-        if any(c not in _segments for c in site_country_ids()):
-            found = {s["name"]: s["id"] for s in _pages("/segments")}
+def audience() -> tuple[str, dict[str, str]]:
+    """(segment id, {country: topic id}), creating what is missing."""
+    with _audience_lock:
+        if "segment" not in _audience:
+            # Any segment of ours will do: with the three of the free plan taken, a new one is refused.
+            ours = sorted((x["name"], x["id"]) for x in _pages("/segments") if x["name"].startswith(LIST_NAME))
+            _audience["segment"] = ours[0][1] if ours else _call("POST", "/segments", {"name": LIST_NAME})["id"]
+        topics = _audience.setdefault("topics", {})
+        if any(c not in topics for c in site_country_ids()):
+            found = {x["name"]: x["id"] for x in _pages("/topics")}
             for c in site_country_ids():
-                _segments[c] = found.get(segment_name(c)) or _call("POST", "/segments", {"name": segment_name(c)})["id"]
-        return dict(_segments)
+                name = f"Aletheia {profile(c).name(profile(c).source_lang)}"
+                topics[c] = found.get(name) or _call("POST", "/topics", {
+                    "name": name, "default_subscription": "opt_out", "visibility": "public"})["id"]
+        return _audience["segment"], dict(topics)
 
 
 def subscribe(email: str, countries: list[str]) -> None:
-    """Leave the contact in exactly the lists chosen. Confirming again changes them, or undoes an unsubscription."""
-    segs = segments()
-    wanted = {segs[c] for c in countries if c in segs}
-    if not wanted:
+    """Leave the contact with exactly the countries chosen. Confirming again changes them, or undoes an unsubscription."""
+    segment, topics = audience()
+    if not set(countries) & set(topics):
         raise NewsletterError("nenhum país válido")
+    choice = [{"id": t, "subscription": "opt_in" if c in countries else "opt_out"} for c, t in topics.items()]
     who = quote(email, safe="")
     if _call("GET", f"/contacts/{who}", ok404=True) is None:
-        _call("POST", "/contacts", {"email": email, "unsubscribed": False, "segments": [{"id": i} for i in sorted(wanted)]})
+        _call("POST", "/contacts", {"email": email, "unsubscribed": False, "segments": [{"id": segment}], "topics": choice})
         return
-    now = {s["id"] for s in _pages(f"/contacts/{who}/segments")} & set(segs.values())
-    for i in sorted(wanted - now):
-        _call("POST", f"/contacts/{who}/segments/{i}")
-    for i in sorted(now - wanted):
-        _call("DELETE", f"/contacts/{who}/segments/{i}")
+    if segment not in {x["id"] for x in _pages(f"/contacts/{who}/segments")}:
+        _call("POST", f"/contacts/{who}/segments/{segment}")
+    _call("PATCH", f"/contacts/{who}/topics", choice)
     _call("PATCH", f"/contacts/{who}", {"unsubscribed": False})
 
 
@@ -282,8 +287,9 @@ def schedule(mail: dict, p: Profile) -> datetime:
         if sent_broadcast(mail["name"]):
             raise NewsletterError("esta edição já foi programada ou enviada")
         at = next_sunday(p)
+        segment, topics = audience()
         _call("POST", "/broadcasts", {
-            "segment_id": segments()[p.id], "from": st.newsletter_from, "reply_to": st.contact_email, "name": mail["name"],
+            "segment_id": segment, "topic_id": topics[p.id], "from": st.newsletter_from, "reply_to": st.contact_email, "name": mail["name"],
             "subject": mail["subject"], "html": mail["html"], "text": mail["text"], "send": True,
             "scheduled_at": at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")})
         return at
