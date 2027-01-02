@@ -234,3 +234,32 @@ def test_rerunning_coverage_and_visuals_on_same_edition(demo_db):
             counts.append(s.scalar(select(func.count()).select_from(m.Visual).where(m.Visual.edition_id == ed.id)))
         assert counts[0] == counts[1] > 0
         s.rollback()
+
+
+def test_a_figure_without_attribution_is_signed_by_its_outlets(demo_db):
+    """Production failure of 2/1/2027 (Brazil): three figures of one measure, one reported as a plain fact (D92)."""
+    from sqlalchemy import select
+    from app import models as m
+    from app.analytics.visuals import build_standard_visuals, figure_source
+    from app.db import session
+
+    with session() as s:
+        ed = s.scalars(select(m.Edition).where(m.Edition.es_demo.is_(True))).first()
+        ev = ed.events[0].event
+        art = s.scalars(select(m.Article).join(m.ArticleEvent, m.ArticleEvent.article_id == m.Article.id)
+                        .where(m.ArticleEvent.event_id == ev.id)).first()
+        name = s.get(m.Outlet, art.outlet_id).nombre
+        for k, (who, value) in enumerate([(None, 1964.0), ("Fonte B", 1940.0), ("Fonte C", 1900.0), (None, None)]):
+            c = m.Claim(event_id=ev.id, codigo=f"cfig-{k}", texto_normalizado=f"figura {k}", tipo="cifra", verificable=True,
+                        atribucion=who, medida="municípios de teste", valor=value, unidad="municípios",
+                        estado="aceptada", origen="agente")
+            s.add(c)
+            s.flush()
+            s.add(m.ClaimSupport(claim_id=c.id, article_id=art.id, fragmento_fuente="x", postura="afirma"))
+        s.flush()
+        assert figure_source(s, s.scalars(select(m.Claim).where(m.Claim.codigo == "cfig-0")).one()) == name
+        build_standard_visuals(s, ed)
+        v = next(v for v in s.scalars(select(m.Visual).where(m.Visual.event_id == ev.id, m.Visual.tipo == "cifras"))
+                 if v.spec["points"][0]["claim"].startswith("cfig"))
+        assert [p["fuente"] for p in v.spec["points"]] == [name, "Fonte B", "Fonte C"]
+        s.rollback()

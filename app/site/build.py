@@ -19,7 +19,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from .. import models as m
-from ..analytics.visuals import render, texts_for, variants
+from ..analytics.visuals import figure_source, render, texts_for, variants
 from ..config import DEFAULT_LANG, LANGS, get_settings
 from ..countries import INTERNATIONAL, PROFILES, Profile, profile
 from ..editorial import load_terms, moved_abroad
@@ -189,7 +189,7 @@ def disputed_tables(ctx: Ctx, claims: dict[str, m.Claim], lang: str) -> list[dic
         if c.medida and c.valor is not None:
             disputed[c.medida].append(c)
     return [{"medida": ctx.tr.get("claim", group[0].id, "medida", lang, medida),
-             "rows": [{"fonte": c.atribucion, "valor": fmt_num(c.valor, lang), "unidad": c.unidad, "codigo": c.codigo}
+             "rows": [{"fonte": figure_source(ctx.s, c), "valor": fmt_num(c.valor, lang), "unidad": c.unidad, "codigo": c.codigo}
                       for c in group]}
             for medida, group in disputed.items() if len({c.valor for c in group}) >= 2]
 
