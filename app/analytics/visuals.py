@@ -20,6 +20,17 @@ BG = svg.BG
 EDITOR = "sistema (plantilla estándar)"
 
 
+def figure_source(s: Session, c: m.Claim) -> str:
+    """Who gives the figure: its attribution or, when it is reported as a fact, the outlets that state it."""
+    if c.atribucion:
+        return c.atribucion
+    names = sorted(set(s.scalars(
+        select(m.Outlet.nombre).join(m.Article, m.Article.outlet_id == m.Outlet.id)
+        .join(m.ClaimSupport, m.ClaimSupport.article_id == m.Article.id)
+        .where(m.ClaimSupport.claim_id == c.id, m.ClaimSupport.postura != "contradice"))))
+    return ", ".join(names[:2]) + (f" +{len(names) - 2}" if len(names) > 2 else "")
+
+
 def _palette(s: Session, cleavage_id: int) -> dict[str, str]:
     p = s.scalars(select(m.Palette).where(m.Palette.cleavage_id == cleavage_id)).first()
     return p.asignacion_polo_color if p else {}
@@ -237,15 +248,17 @@ def build_standard_visuals(s: Session, ed: m.Edition) -> None:
 
         # 3. Disputed figures: points by source only with >= 3 sources for the same measure
         groups = defaultdict(list)
-        for c in s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id, m.Claim.medida.is_not(None))):
-            groups[c.medida].append(c)
+        for c in s.scalars(select(m.Claim).where(m.Claim.event_id == ev.id, m.Claim.medida.is_not(None),
+                                                 m.Claim.valor.is_not(None))):
+            if figure_source(s, c):  # a point nobody signs cannot be drawn
+                groups[c.medida].append(c)
         for medida, cl in groups.items():
             if len({c.valor for c in cl}) < 3:
                 continue  # two sources -> table in the page, not a chart
             v = m.Visual(event_id=ev.id, edition_id=ed.id, tipo="cifras", forma="puntos", nivel=1, version=1,
                          brief_version=1, fecha_corte=ed.corte_ingesta, estado="borrador",
                          spec={"tipo": "cifras", "forma": "puntos", "origen": 0, "unidad": cl[0].unidad,
-                               "points": [{"claim": c.codigo, "fuente": c.atribucion, "valor": c.valor} for c in cl]})
+                               "points": [{"claim": c.codigo, "fuente": figure_source(s, c), "valor": c.valor} for c in cl]})
             s.add(v)
             s.flush()
             _record(s, v, "¿Cuántos hubo, según quién?", "tres o más cifras de fuentes distintas",
